@@ -48,13 +48,19 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
   const [reflectionText, setReflectionText] = useState(log.evening_reflection ?? '')
   const [reflectionSaved, setReflectionSaved] = useState(false)
 
+  // Reset notes and reflection when the selected date changes
+  useEffect(() => {
+    setReflectionText(log.evening_reflection ?? '')
+  }, [log.evening_reflection, selectedDate])
+
   useEffect(() => {
     if (isDemo) return
-    fetch('/api/goal-note')
+    setNotes({})
+    fetch(`/api/goal-note?date=${selectedDate}`)
       .then((r) => r.ok ? r.json() : {})
       .then((data: Record<string, string>) => setNotes(data))
       .catch(() => {})
-  }, [isDemo])
+  }, [isDemo, selectedDate])
 
   const handleToggle = useCallback((id: string) => {
     setExpandedId((prev) => (prev === id ? null : id))
@@ -64,14 +70,14 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
     setNotes((prev) => ({ ...prev, [goalId]: text }))
   }, [])
 
-  const handleNoteSave = useCallback((goalId: string, currentNotes: Record<string, string>) => {
+  const handleNoteSave = useCallback((goalId: string, currentNotes: Record<string, string>, date: string) => {
     if (isDemo) return
     clearTimeout(saveTimers.current[goalId])
     saveTimers.current[goalId] = setTimeout(() => {
       fetch('/api/goal-note', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ goalId, noteText: currentNotes[goalId] ?? '' }),
+        body: JSON.stringify({ goalId, noteText: currentNotes[goalId] ?? '', date }),
       }).catch(() => {})
     }, 300)
   }, [isDemo])
@@ -130,7 +136,7 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
                 note={notes[goal.id] ?? ''}
                 onToggle={() => handleToggle(goal.id)}
                 onNoteChange={(text) => handleNoteChange(goal.id, text)}
-                onNoteSave={() => handleNoteSave(goal.id, notes)}
+                onNoteSave={() => handleNoteSave(goal.id, notes, selectedDate)}
               />
             ))}
           </div>

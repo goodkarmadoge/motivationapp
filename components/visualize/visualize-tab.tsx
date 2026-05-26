@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { TimeRangePicker, getRangeStartDate } from './time-range-picker'
-import { StreakSection } from './streak-section'
+import { HabitFrequencySection } from './habit-frequency-section'
 import { PillarChart } from './pillar-chart'
 import { HabitHeatmap } from './habit-heatmap'
 import { DataTable } from './data-table'
@@ -23,7 +23,7 @@ export function VisualizeTab({ today, isDemo }: VisualizeTabProps) {
   const [loading, setLoading] = useState(!isDemo)
 
   useEffect(() => {
-    if (isDemo) return // no data to fetch in demo mode
+    if (isDemo) return
     async function load() {
       setLoading(true)
       const [ranged, all] = await Promise.all([
@@ -55,7 +55,7 @@ export function VisualizeTab({ today, isDemo }: VisualizeTabProps) {
       ) : (
         <>
           <AiInsightCard today={today} />
-          <StreakSection logs={allLogs} />
+          <HabitFrequencySection logs={logs} range={range} />
           <PillarChart logs={logs} />
           <HabitHeatmap logs={allLogs} />
           <DataTable logs={allLogs} onLogsChange={setAllLogs} />
