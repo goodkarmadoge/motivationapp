@@ -1,13 +1,27 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from 'recharts'
 import { CORE_PILLARS } from '@/lib/habits'
 import { deleteAiInsightCache } from '@/app/dashboard/actions'
 import type { AiInsight } from '@/types/habit'
 
 interface AiInsightCardProps {
   today: string
+}
+
+function PillarBar({ label, value, color }: { label: string; value: number; color: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-[10px] font-semibold text-white/35 uppercase tracking-[0.15em] w-[64px] shrink-0">{label}</span>
+      <div className="flex-1 h-[3px] rounded-full bg-white/[0.07] overflow-hidden">
+        <div
+          className="h-full rounded-full transition-all duration-700"
+          style={{ width: `${((value - 1) / 4) * 100}%`, backgroundColor: color }}
+        />
+      </div>
+      <span className="text-[11px] font-semibold tabular-nums text-white/50 w-6 text-right">{value.toFixed(1)}</span>
+    </div>
+  )
 }
 
 export function AiInsightCard({ today }: AiInsightCardProps) {
@@ -65,67 +79,81 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
     })
   }
 
-  const predictedData = insight?.predicted_pillars
-    ? CORE_PILLARS.map((p) => ({
-        label: p.label,
-        value: insight.predicted_pillars![p.key] ?? 0,
-        color: p.color,
-      }))
-    : []
+  // Determine which fields to render — v2 structured or v1 fallback
+  const findings: string[] = insight?.insight_findings ?? []
+  const headline = insight?.insight_headline ?? null
+  const textAnalysis = insight?.text_analysis ?? null
+  const narrative = insight?.weekly_narrative ?? null
+  const pillars = insight?.predicted_pillars ?? null
+  const legacyCorrelation = !headline && insight?.correlation_text ? insight.correlation_text : null
 
   return (
     <section className="mb-8 animate-fade-up">
-      <div className="flex items-center justify-between mb-3">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-4">
         <div>
+          <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-1">
+            Intelligence Report
+          </p>
           <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">
             AI Insight
           </h2>
-          <p className="text-white/35 mt-1 text-sm">
-            Powered by Gemini — correlations & predictions
-          </p>
         </div>
         {insight && !generating && (
           <button
             onClick={handleRegenerate}
-            className="text-[11px] uppercase tracking-[0.18em] font-semibold text-white/40 hover:text-white/80 transition-colors"
+            className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/30 hover:text-white/70 transition-colors mt-1 border border-white/[0.08] rounded-lg px-3 py-1.5"
           >
-            Update
+            Refresh
           </button>
         )}
       </div>
 
-      <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] p-5 space-y-5">
+      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] overflow-hidden">
 
+        {/* Loading skeleton */}
         {!cacheChecked && (
-          <div className="space-y-3 animate-pulse">
-            <div className="h-3 bg-white/[0.06] rounded w-3/4" />
-            <div className="h-3 bg-white/[0.06] rounded w-1/2" />
+          <div className="p-6 space-y-4 animate-pulse">
+            <div className="h-5 bg-white/[0.07] rounded w-4/5" />
+            <div className="space-y-2">
+              <div className="h-3 bg-white/[0.05] rounded w-full" />
+              <div className="h-3 bg-white/[0.05] rounded w-3/4" />
+              <div className="h-3 bg-white/[0.05] rounded w-5/6" />
+            </div>
           </div>
         )}
 
+        {/* Empty state */}
         {cacheChecked && !insight && !generating && !error && (
-          <div className="flex flex-col items-center py-5 gap-4">
-            <p className="text-sm text-white/40 text-center leading-relaxed max-w-[260px]">
-              Generate today&apos;s insight to see habit correlations, pillar predictions, and a weekly summary.
-            </p>
+          <div className="p-8 flex flex-col items-center gap-5">
+            <div className="text-center">
+              <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-white/25 mb-3">Ready to analyse</p>
+              <p className="text-sm text-white/45 leading-relaxed max-w-[260px]">
+                Surface correlations between your habits, journal entries, and wellbeing scores.
+              </p>
+            </div>
             <button
               onClick={handleGenerate}
-              className="px-5 py-2.5 rounded-xl bg-[#C8A96E]/[0.1] border border-[#C8A96E]/20 text-[13px] font-semibold text-[#C8A96E]/90 hover:bg-[#C8A96E]/[0.18] transition-all"
+              className="px-6 py-2.5 rounded-xl bg-[#C8A96E]/[0.1] border border-[#C8A96E]/25 text-[13px] font-semibold text-[#C8A96E]/90 hover:bg-[#C8A96E]/[0.18] transition-all"
             >
-              Generate Insights
+              Generate Insight
             </button>
           </div>
         )}
 
+        {/* Generating */}
         {generating && (
-          <div className="flex flex-col items-center py-6 gap-3">
+          <div className="p-8 flex flex-col items-center gap-3">
             <div className="w-5 h-5 rounded-full border-2 border-[#C8A96E]/30 border-t-[#C8A96E] animate-spin" />
-            <p className="text-xs text-white/35">Analyzing your data…</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-white/30">
+              Analysing your data…
+            </p>
           </div>
         )}
 
+        {/* Error */}
         {error && !generating && (
-          <div className="space-y-3">
+          <div className="p-6 space-y-3">
             <p className="text-sm text-red-400/90">{error}</p>
             <button
               onClick={handleGenerate}
@@ -136,45 +164,93 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
           </div>
         )}
 
+        {/* Insight content */}
         {insight && !generating && (
-          <>
-            {insight.correlation_text && (
-              <div>
-                <p className="text-[10px] font-semibold text-white/40 uppercase tracking-[0.2em] mb-2">
-                  Correlations
+          <div>
+            {/* Headline — editorial hero */}
+            {headline && (
+              <div className="px-6 pt-6 pb-5 border-b border-white/[0.06]">
+                <p className="text-[10px] font-semibold text-[#C8A96E]/60 uppercase tracking-[0.22em] mb-2">
+                  Key Finding
                 </p>
-                <p className="text-sm text-white/75 leading-relaxed">{insight.correlation_text}</p>
+                <p
+                  className="text-[1.2rem] font-bold text-white/90 leading-snug tracking-tight"
+                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                >
+                  {headline}
+                </p>
               </div>
             )}
 
-            {predictedData.length > 0 && (
-              <div>
-                <p className="text-[10px] font-semibold text-white/40 uppercase tracking-[0.2em] mb-3">
-                  Predicted Pillars (Today)
+            {/* Numbered findings */}
+            {findings.length > 0 && (
+              <div className="px-6 py-5 border-b border-white/[0.06]">
+                <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-4">
+                  Data Points
                 </p>
-                <ResponsiveContainer width="100%" height={100}>
-                  <BarChart data={predictedData} margin={{ top: 0, right: 0, left: -30, bottom: 0 }}>
-                    <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.4)' }} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} tickLine={false} />
-                    <YAxis domain={[0, 5]} ticks={[0, 5]} tick={{ fontSize: 9, fill: 'rgba(255,255,255,0.25)' }} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} tickLine={false} />
-                    <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                      {predictedData.map((entry, i) => (
-                        <Cell key={i} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <ol className="space-y-4">
+                  {findings.map((f, i) => (
+                    <li key={i} className="flex gap-3.5">
+                      <span
+                        className="text-[22px] font-bold text-[#C8A96E]/30 leading-none tabular-nums shrink-0 mt-[-2px]"
+                        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <p className="text-[13px] text-white/68 leading-relaxed">{f}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
             )}
 
-            {insight.weekly_narrative && (
-              <div className="rounded-xl border border-[#C8A96E]/15 bg-[#C8A96E]/[0.04] p-4">
-                <p className="text-[10px] font-semibold text-[#C8A96E]/85 uppercase tracking-[0.2em] mb-2">
-                  Weekly Summary
-                </p>
-                <p className="text-sm text-white/80 leading-relaxed">{insight.weekly_narrative}</p>
+            {/* Legacy correlation text (v1 cached insights) */}
+            {legacyCorrelation && !findings.length && (
+              <div className="px-6 py-5 border-b border-white/[0.06]">
+                <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-3">Correlations</p>
+                <p className="text-[13px] text-white/68 leading-relaxed">{legacyCorrelation}</p>
               </div>
             )}
-          </>
+
+            {/* Journal text analysis */}
+            {textAnalysis && (
+              <div className="px-6 py-5 border-b border-white/[0.06]">
+                <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-3">
+                  Journal Analysis
+                </p>
+                <p className="text-[13px] text-white/60 leading-relaxed italic">{textAnalysis}</p>
+              </div>
+            )}
+
+            {/* Predicted pillars */}
+            {pillars && (
+              <div className="px-6 py-5 border-b border-white/[0.06]">
+                <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-4">
+                  Predicted Scores
+                </p>
+                <div className="space-y-3">
+                  {CORE_PILLARS.map((p) => (
+                    <PillarBar
+                      key={p.key}
+                      label={p.label}
+                      value={pillars[p.key] ?? 3}
+                      color={p.color}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Editorial narrative */}
+            {narrative && (
+              <div className="px-6 py-5">
+                <p className="text-[10px] font-semibold text-[#C8A96E]/50 uppercase tracking-[0.22em] mb-3">
+                  Weekly Read
+                </p>
+                <p className="text-[13px] text-white/65 leading-relaxed">{narrative}</p>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>

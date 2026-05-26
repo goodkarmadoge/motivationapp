@@ -84,6 +84,11 @@ export interface AiInsight {
   predicted_pillars: Record<PillarKey, number> | null
   weekly_narrative: string | null
 
+  // v2 fields (richer structure)
+  insight_headline: string | null
+  insight_findings: string[] | null
+  text_analysis: string | null
+
   created_at?: string
 }
 

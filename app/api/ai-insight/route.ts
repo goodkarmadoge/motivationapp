@@ -50,15 +50,23 @@ export async function POST(req: NextRequest) {
     const logs = await getLast30Days()
     if (logs.length < 3) {
       return NextResponse.json({
-        correlation_text: 'Keep logging! Once you have at least 3 days of data, I can start identifying patterns in your habits and Core Pillar scores.',
+        insight_headline: 'Keep logging to unlock insights.',
+        findings: [
+          'Log at least 3 days to see data-backed patterns.',
+          'Complete habits and rate your pillars each day.',
+          'Add journal reflections to enable text analysis.',
+        ],
+        text_analysis: 'No journal entries yet. Add reflections in the Goals tab to get text-based correlations.',
         predicted_pillars: { happy: 3, healthy: 3, wealthy: 3, grounded: 3, motivated: 3 },
         weekly_narrative: "You're just getting started — consistency is the foundation. Check back after a few more days for your first insights.",
+        correlation_text: 'Keep logging! Once you have at least 3 days of data, I can start identifying patterns.',
+        weekly_narrative_legacy: '',
       })
     }
 
-    if (!process.env.GEMINI_API_KEY) {
+    if (!process.env.ANTHROPIC_API_KEY) {
       return NextResponse.json(
-        { error: 'GEMINI_API_KEY is not configured in Vercel environment variables.' },
+        { error: 'ANTHROPIC_API_KEY is not configured in environment variables.' },
         { status: 500 }
       )
     }
@@ -69,9 +77,12 @@ export async function POST(req: NextRequest) {
       {
         user_id: user.id,
         insight_date: date,
-        correlation_text: payload.correlation_text,
+        correlation_text: payload.findings?.join(' ') ?? payload.correlation_text ?? '',
         predicted_pillars: payload.predicted_pillars,
         weekly_narrative: payload.weekly_narrative,
+        insight_headline: payload.insight_headline,
+        insight_findings: payload.findings,
+        text_analysis: payload.text_analysis,
       },
       { onConflict: 'user_id,insight_date' }
     )
