@@ -64,9 +64,9 @@ export async function POST(req: NextRequest) {
       })
     }
 
-    if (!process.env.ANTHROPIC_API_KEY) {
+    if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
-        { error: 'ANTHROPIC_API_KEY is not configured in environment variables.' },
+        { error: 'GEMINI_API_KEY is not configured in environment variables.' },
         { status: 500 }
       )
     }
