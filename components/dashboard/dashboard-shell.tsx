@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { TabNav, type Tab } from './tab-nav'
 import { DashboardHeader } from './dashboard-header'
 import { UserHeader } from './user-header'
@@ -15,10 +15,14 @@ import type { DailyLog, WeeklyLog } from '@/types/habit'
 interface DashboardShellProps {
   initialLog: DailyLog
   initialWeeklyLog: WeeklyLog | null
-  today: string
+  today: string          // server UTC fallback
   selectedDate: string
   isDemo?: boolean
   userFirstName?: string
+}
+
+function localDateISO(): string {
+  return new Intl.DateTimeFormat('en-CA').format(new Date())
 }
 
 export function DashboardShell({
@@ -31,6 +35,12 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [activeTab, setActiveTab] = useState<Tab>('habits')
   const [log, setLog] = useState<DailyLog>(initialLog)
+  // Start with server value; immediately corrected to device local date on mount
+  const [clientToday, setClientToday] = useState(today)
+
+  useEffect(() => {
+    setClientToday(localDateISO())
+  }, [])
 
   const averageScore = calculateAverageScore(log)
   const habitScore = calculateHabitScore(log)
@@ -56,28 +66,28 @@ export function DashboardShell({
 
         <DashboardHeader averageScore={averageScore} habitScore={habitScore} date={selectedDate} />
 
-        <DateNav selectedDate={selectedDate} today={today} />
+        <DateNav selectedDate={selectedDate} today={clientToday} serverToday={today} />
 
         {activeTab === 'habits' && (
           <HabitsTab
             log={log}
             weeklyLog={initialWeeklyLog}
             selectedDate={selectedDate}
-            today={today}
+            today={clientToday}
             onLogChange={setLog}
             isDemo={isDemo}
           />
         )}
         {activeTab === 'core-scores' && (
-          <CoreScoresTab log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
+          <CoreScoresTab log={log} today={clientToday} onLogChange={setLog} isDemo={isDemo} />
         )}
-        {activeTab === 'insights' && <VisualizeTab today={today} isDemo={isDemo} />}
+        {activeTab === 'insights' && <VisualizeTab today={clientToday} isDemo={isDemo} />}
         {activeTab === 'goals' && (
           <GoalsTab
             log={log}
             weeklyLog={initialWeeklyLog}
             selectedDate={selectedDate}
-            today={today}
+            today={clientToday}
             onLogChange={setLog}
             isDemo={isDemo}
           />

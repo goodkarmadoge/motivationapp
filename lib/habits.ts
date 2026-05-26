@@ -47,7 +47,12 @@ export function getWeekStart(date: Date): Date {
   const d = new Date(date); const day = d.getDay(); const diff = day===0?-6:1-day
   d.setDate(d.getDate()+diff); d.setHours(0,0,0,0); return d
 }
-export function todayISO(): string { return new Date().toISOString().slice(0,10) }
+// Use Intl formatter so the date matches the device's local clock, not UTC.
+// On the server this falls back to the server timezone (UTC in most deployments);
+// client components override via DashboardShell's clientToday state.
+export function todayISO(): string {
+  return new Intl.DateTimeFormat('en-CA').format(new Date())
+}
 export function weekStartISO(date?: Date): string { return getWeekStart(date??new Date()).toISOString().slice(0,10) }
 export function isFriday(): boolean { return new Date().getDay()===5 }
 export const DEFAULT_DAILY_LOG: Omit<DailyLog,'log_date'> = {
