@@ -1,8 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk'
+import { GoogleGenerativeAI } from '@google/generative-ai'
 import type { DailyLog, PillarKey } from '@/types/habit'
 import { ALL_HABITS, HABIT_BOOLEAN_KEYS } from '@/lib/habits'
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
 
 export interface AiInsightPayload {
   insight_headline: string
@@ -78,13 +78,13 @@ export function parseAiResponse(text: string): AiInsightPayload {
 export async function generateInsight(logs: DailyLog[]): Promise<AiInsightPayload> {
   const prompt = buildHabitPrompt(logs)
 
-  const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 1024,
-    system: 'You are a personal productivity coach. Analyze habit tracking data to find precise, data-backed patterns. Reference actual numbers from the data. When journal text is available, identify themes and correlate them with pillar scores. Always respond with valid JSON only — no preamble, no markdown code fences.',
-    messages: [{ role: 'user', content: prompt }],
+  const model = genAI.getGenerativeModel({
+    model: 'gemini-2.5-flash',
+    systemInstruction:
+      'You are a personal productivity coach. Analyze habit tracking data to find precise, data-backed patterns. Reference actual numbers from the data. When journal text is available, identify themes and correlate them with pillar scores. Always respond with valid JSON only — no preamble, no markdown code fences.',
   })
 
-  const text = message.content[0].type === 'text' ? message.content[0].text : ''
+  const result = await model.generateContent(prompt)
+  const text = result.response.text()
   return parseAiResponse(text)
 }
