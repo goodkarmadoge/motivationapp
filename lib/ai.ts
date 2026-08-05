@@ -15,7 +15,7 @@ export interface AiInsightPayload {
 }
 
 export function buildHabitPrompt(logs: DailyLog[]): string {
-  const header = ['Date,Happy,Healthy,Wealthy,Grounded,Motivated,HabitsCompleted,DailyScore,Reflection']
+  const header = ['Date,Happy,Healthy,Growth,Grounded,Motivated,HabitsCompleted,DailyScore,Reflection']
   const rows = logs.map((l) => {
     const habitsCount = HABIT_BOOLEAN_KEYS.filter((k) => !!(l[k as keyof DailyLog])).length
     const reflection = (l.evening_reflection ?? '').replace(/,/g, ';').replace(/\n/g, ' ')

@@ -2,7 +2,7 @@ import type { CorePillarDefinition, DailyLog, HabitDefinition } from '@/types/ha
 export const CORE_PILLARS: CorePillarDefinition[] = [
   { key: 'happy', dbKey: 'pillar_happy', label: 'Happy', color: '#f59e0b', textClass: 'text-amber-500', bgClass: 'bg-amber-50', borderClass: 'border-amber-300', trackClass: 'accent-amber-500' },
   { key: 'healthy', dbKey: 'pillar_healthy', label: 'Healthy', color: '#10b981', textClass: 'text-emerald-500', bgClass: 'bg-emerald-50', borderClass: 'border-emerald-300', trackClass: 'accent-emerald-500' },
-  { key: 'wealthy', dbKey: 'pillar_wealthy', label: 'Wealthy', color: '#8b5cf6', textClass: 'text-violet-500', bgClass: 'bg-violet-50', borderClass: 'border-violet-300', trackClass: 'accent-violet-500' },
+  { key: 'wealthy', dbKey: 'pillar_wealthy', label: 'Growth', color: '#8b5cf6', textClass: 'text-violet-500', bgClass: 'bg-violet-50', borderClass: 'border-violet-300', trackClass: 'accent-violet-500' },
   { key: 'grounded', dbKey: 'pillar_grounded', label: 'Grounded', color: '#0ea5e9', textClass: 'text-sky-500', bgClass: 'bg-sky-50', borderClass: 'border-sky-300', trackClass: 'accent-sky-500' },
   { key: 'motivated', dbKey: 'pillar_motivated', label: 'Motivated', color: '#f43f5e', textClass: 'text-rose-500', bgClass: 'bg-rose-50', borderClass: 'border-rose-300', trackClass: 'accent-rose-500' },
 ]

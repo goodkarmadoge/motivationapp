@@ -33,7 +33,7 @@ NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
 
 # Optional — AI insights
-ANTHROPIC_API_KEY=sk-ant-...
+GEMINI_API_KEY=...
 
 # Optional — Google Fit step sync
 GOOGLE_CLIENT_ID=...
@@ -50,7 +50,7 @@ app/
 │   └── actions.ts        # All Supabase server actions (upsert, fetch)
 ├── (auth)/               # Sign-in, sign-up pages + server actions
 ├── api/
-│   ├── ai-insight/       # POST — generates/caches Claude insight
+│   ├── ai-insight/       # POST — generates/caches Gemini insight
 │   ├── demo/start|stop   # Sets/clears demo_mode cookie
 │   └── google-fit/       # OAuth flow + step count endpoint
 
@@ -61,7 +61,7 @@ components/
 
 lib/
 ├── habits.ts             # Habit/pillar constants, score calculator, date utils
-├── ai.ts                 # Anthropic SDK — prompt builder + response parser
+├── ai.ts                 # Gemini SDK — prompt builder + response parser
 ├── google-fit.ts         # Token management + step fetch
 ├── supabase.ts           # Supabase client (browser, server, middleware)
 └── utils.ts              # cn() helper
@@ -81,7 +81,7 @@ docs/
 |---|---|
 | `daily_logs` | One row per user per day — all habit booleans, pillar scores, daily score |
 | `weekly_logs` | One row per user per week — end-of-week recap |
-| `ai_insights` | Cached Claude responses keyed by user + date |
+| `ai_insights` | Cached Gemini responses keyed by user + date |
 | `google_fit_tokens` | OAuth tokens for Google Fit step sync |
 
 All tables have RLS enabled — users only access their own rows.
@@ -97,7 +97,7 @@ All tables have RLS enabled — users only access their own rows.
 ```
 Happy     → amber   (#f59e0b)
 Healthy   → emerald (#10b981)
-Wealthy   → violet  (#8b5cf6)
+Growth    → violet  (#8b5cf6)
 Grounded  → sky     (#0ea5e9)
 Motivated → rose    (#f43f5e)
 ```
@@ -116,7 +116,7 @@ Visit `/sign-in` → "Try demo without an account" → sets `demo_mode=1` cookie
 
 ## Files Not to Change Without Good Reason
 
-- `proxy.ts` — auth middleware
+- `middleware.ts` — auth middleware
 - `lib/supabase.ts` — Supabase client setup
 - `next.config.ts` — `serverExternalPackages` for Anthropic SDK
 - `.env.local` — never commit
