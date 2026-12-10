@@ -3,19 +3,22 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TZ_COOKIE, todayISO } from '@/lib/habits'
+import { saveProfileTimeZone } from '@/app/dashboard/actions'
 
 const REFRESH_KEY = 'local-day-refresh'
+const SAVED_KEY = 'local-day-saved-zone'
 
 /**
  * Keeps the server's idea of "today" on the user's local calendar day.
  *
- * - Stores the browser's time zone in the tz cookie, which the dashboard
- *   page reads to work out today.
+ * - Stores the browser's time zone in the tz cookie and, when signed in,
+ *   on the profile (profiles.timezone), which the dashboard page reads
+ *   to work out today. Pass `savedTimeZone` as undefined in demo mode.
  * - Refreshes if the page was rendered for another day: the first visit
  *   (no cookie yet, so the server guessed UTC), at local midnight, and
  *   when a tab left open overnight comes back into view.
  */
-export function useLocalDay(serverToday: string): void {
+export function useLocalDay(serverToday: string, savedTimeZone?: string | null): void {
   const router = useRouter()
 
   useEffect(() => {
@@ -35,7 +38,14 @@ export function useLocalDay(serverToday: string): void {
       sessionStorage.setItem(REFRESH_KEY, key)
       router.refresh()
     }
-    check()
+    if (savedTimeZone !== undefined && zone && zone !== savedTimeZone && sessionStorage.getItem(SAVED_KEY) !== zone) {
+      // New device, travel or first sign-in: save, then re-check the day.
+      // Tried once per session, so a missing profiles table is not retried on every load.
+      sessionStorage.setItem(SAVED_KEY, zone)
+      saveProfileTimeZone(zone).then(check, check)
+    } else {
+      check()
+    }
 
     // Fire just after the next local midnight.
     const now = new Date()
@@ -50,5 +60,5 @@ export function useLocalDay(serverToday: string): void {
       window.clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [serverToday, router])
+  }, [serverToday, savedTimeZone, router])
 }

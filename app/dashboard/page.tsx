@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
-import { getDailyLog, getCurrentWeeklyLog, getGameData } from './actions'
+import { getDailyLog, getCurrentWeeklyLog, getGameData, getProfileTimeZone } from './actions'
 import { DEFAULT_DAILY_LOG, TZ_COOKIE, todayISO } from '@/lib/habits'
 import type { DailyLog } from '@/types/habit'
 
@@ -10,22 +10,23 @@ interface DashboardPageProps {
   searchParams: Promise<{ date?: string }>
 }
 
+/** Today in `timeZone`, and the requested date clamped to it. */
+function resolveDates(timeZone: string | undefined, requested: string | undefined) {
+  const today = todayISO(timeZone)
+  const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : today
+  // Prevent future-date navigation
+  return { today, selectedDate: valid > today ? today : valid }
+}
+
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const cookieStore = await cookies()
   const isDemo = cookieStore.get('demo_mode')?.value === '1'
-  // The user's local day. The dashboard sets the tz cookie and refreshes
-  // if the server's guess (UTC before the cookie exists) was wrong.
-  const today = todayISO(cookieStore.get(TZ_COOKIE)?.value)
-
+  const cookieZone = cookieStore.get(TZ_COOKIE)?.value
   const params = await searchParams
-  let selectedDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today
-
-  // Prevent future-date navigation
-  if (selectedDate > today) {
-    selectedDate = today
-  }
 
   if (isDemo) {
+    // The browser sets the tz cookie and refreshes if this guess was wrong.
+    const { today, selectedDate } = resolveDates(cookieZone, params.date)
     const initialLog: DailyLog = { ...DEFAULT_DAILY_LOG, log_date: selectedDate }
     return (
       <DashboardShell
@@ -43,6 +44,12 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/sign-in')
+
+  // The user's local day: the zone saved on their profile, else the tz
+  // cookie, else the server's zone. The dashboard saves the browser's
+  // zone and refreshes if it differs.
+  const profileZone = await getProfileTimeZone()
+  const { today, selectedDate } = resolveDates(profileZone ?? cookieZone, params.date)
 
   const [existingLog, weeklyLog, game] = await Promise.all([
     getDailyLog(selectedDate),
@@ -77,6 +84,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       today={today}
       selectedDate={selectedDate}
       userFirstName={firstName}
+      savedTimeZone={profileZone}
     />
   )
 }

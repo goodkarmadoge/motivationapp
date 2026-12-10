@@ -11,6 +11,7 @@ import {
   questXp,
 } from './game'
 import type { Habit, Program, SummaryMap } from '../types/game'
+import { localDateISO } from './habits'
 
 const START = '2026-01-01'
 
@@ -280,4 +281,22 @@ test('an abandoned hard program stops applying after it ends', () => {
   // Day 2 is a normal-mode miss (no penalty); day 3 counts at the 50% bar.
   assert.equal(s.currentStreak, 1)
   assert.equal(s.totalXp, 40 + 25 + 2 + 20 + 2)
+})
+
+test('day boundary: a streak follows the local day, not the UTC day', () => {
+  // Quests done on 10 and 11 Dec, Singapore time. At 01:00 SGT on 11 Dec
+  // the UTC date is still 10 Dec; with the local date the second day is
+  // today and the streak is 2.
+  const summaries: SummaryMap = {
+    '2026-12-10': { done: 4, baseXp: 40 },
+    '2026-12-11': { done: 4, baseXp: 40 },
+  }
+  const habits = FOUR.map((h) => ({ ...h, active_from: '2026-12-01' }))
+  const local = computeGameState({ habits, summaries, programs: [], today: localDateISO(new Date('2026-12-10T17:00:00Z'), 'Asia/Singapore') })
+  assert.equal(local.currentStreak, 2)
+  assert.equal(local.todayDone, 4)
+  // Read with the UTC date, the app would still be on 10 Dec: the day
+  // just ticked is not counted yet.
+  const utc = computeGameState({ habits, summaries, programs: [], today: '2026-12-10' })
+  assert.equal(utc.currentStreak, 1)
 })

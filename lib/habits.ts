@@ -30,6 +30,13 @@ export function calculateDailyScore(log: Partial<DailyLog>): { score: number; ma
   const score = [log.pillar_happy??0,log.pillar_healthy??0,log.pillar_wealthy??0,log.pillar_grounded??0,log.pillar_motivated??0].reduce((s,p)=>s+p,0)
   return { score, max: 25 }
 }
+export const PILLAR_DB_KEYS = CORE_PILLARS.map((p) => p.dbKey)
+
+/** True when a write touches a Core Pillar score, the only input to daily_score. */
+export function writesPillars(fields: Partial<DailyLog>): boolean {
+  return PILLAR_DB_KEYS.some((k) => k in fields)
+}
+
 /** Score of a day's log after `fields` are written over the stored row (null if none yet). */
 export function scoreDailyLogUpdate(existing: Partial<DailyLog> | null, fields: Partial<DailyLog>): { score: number; max: number } {
   return calculateDailyScore({ ...DEFAULT_DAILY_LOG, ...existing, ...fields })

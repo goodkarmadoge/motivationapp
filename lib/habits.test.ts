@@ -5,6 +5,7 @@ import {
   isValidTimeZone,
   localDateISO,
   scoreDailyLogUpdate,
+  writesPillars,
   weekStartISO,
 } from './habits'
 
@@ -24,6 +25,13 @@ test('localDateISO rolls over at local midnight', () => {
   assert.equal(localDateISO(new Date('2026-12-10T05:00:00Z'), 'America/New_York'), '2026-12-10')
 })
 
+test('at 01:00 in Singapore the app is on the new day', () => {
+  // 01:00 SGT (UTC+8) on 11 Dec is 17:00 UTC on 10 Dec.
+  const oneAm = new Date('2026-12-10T17:00:00Z')
+  assert.equal(localDateISO(oneAm, 'Asia/Singapore'), '2026-12-11')
+  assert.equal(oneAm.toISOString().slice(0, 10), '2026-12-10') // the old UTC behaviour
+})
+
 test('an invalid zone falls back to the runtime zone instead of throwing', () => {
   assert.equal(isValidTimeZone('Not/AZone'), false)
   assert.equal(isValidTimeZone(undefined), false)
@@ -41,6 +49,13 @@ test('weekStartISO returns the Monday of the week', () => {
 test('isFriday reads the given date', () => {
   assert.equal(isFriday('2026-12-11'), true)
   assert.equal(isFriday('2026-12-10'), false)
+})
+
+test('only writes that include a pillar score recompute daily_score', () => {
+  assert.equal(writesPillars({ habit_step_count: 12000, habit_step_source: 'garmin', habit_10k_steps: true }), false)
+  assert.equal(writesPillars({ evening_reflection: 'ok' }), false)
+  assert.equal(writesPillars({ pillar_grounded: 3 }), true)
+  assert.equal(writesPillars({ pillar_motivated: null }), true)
 })
 
 test('a partial update keeps the stored pillar score', () => {

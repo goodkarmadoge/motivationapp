@@ -34,7 +34,9 @@ Game loop. Habits become daily quests that earn XP, with levels, streaks, streak
 - Saving Core Pillar scores for a past day no longer writes them to today.
 - Hydration error (React #418) for users outside the server's time zone, caused by the time-of-day greeting.
 - All lint errors (refs during render, setState in effects, a component created during render).
-- `lib/habits.test.ts`: 6 tests for local dates and partial-save scoring.
+- Signed-in users' time zone is saved on a new `profiles` row (migration `005_profiles.sql`, **not yet applied**). The server uses it first, then the `tz` cookie. Until 005 is run, the cookie alone keeps working.
+- `upsertDailyLog` recomputes `daily_score` only when the write includes a Core Pillar score. Step syncs and reflections leave the stored score untouched and skip the extra read.
+- Tests: `lib/habits.test.ts` (8) for local dates, Singapore 01:00, and when the score is recomputed; a game test for the local day boundary.
 
 ### Rules
 | Rule | Value |

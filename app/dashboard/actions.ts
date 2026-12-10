@@ -1,7 +1,7 @@
 'use server'
 
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { scoreDailyLogUpdate, weekStartISO } from '@/lib/habits'
+import { isValidTimeZone, scoreDailyLogUpdate, weekStartISO, writesPillars } from '@/lib/habits'
 import { addDays, questXp } from '@/lib/game'
 import { DEFAULT_HABIT_SEEDS, legacyLogFields } from '@/lib/quests'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
@@ -36,11 +36,15 @@ export async function upsertDailyLog(date: string, fields: Partial<DailyLog>): P
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
 
-  // Callers often send only a few fields (a step sync, a reflection), so
-  // the score is worked out from the stored row with those fields on top.
-  // Scoring `fields` alone would reset daily_score to 0.
-  const existing = await getDailyLog(date)
-  const { score, max } = scoreDailyLogUpdate(existing, fields)
+  // daily_score depends only on the pillar scores. A write without them
+  // (a step sync, a reflection) leaves the score as stored; a write with
+  // some of them is scored over the stored row. Scoring `fields` alone
+  // would reset daily_score to 0.
+  let score: { daily_score: number; max_possible_score: number } | null = null
+  if (writesPillars(fields)) {
+    const { score: s, max } = scoreDailyLogUpdate(await getDailyLog(date), fields)
+    score = { daily_score: s, max_possible_score: max }
+  }
 
   const { data, error } = await supabase
     .from('daily_logs')
@@ -49,8 +53,7 @@ export async function upsertDailyLog(date: string, fields: Partial<DailyLog>): P
         user_id: userId,
         log_date: date,
         ...fields,
-        daily_score: score,
-        max_possible_score: max,
+        ...score,
       },
       { onConflict: 'user_id,log_date' }
     )
@@ -160,6 +163,37 @@ export async function deleteAiInsightCache(date: string): Promise<void> {
 export async function getCurrentWeeklyLog(today: string): Promise<WeeklyLog | null> {
   assertDate(today)
   return getWeeklyLog(weekStartISO(today))
+}
+
+// ── Profile: time zone ─────────────────────────────────────────────────────────
+
+/** The user's saved IANA time zone, or null if none is saved or migration 005 has not run. */
+export async function getProfileTimeZone(): Promise<string | null> {
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const { data, error } = await supabase.from('profiles').select('timezone').eq('user_id', userId).maybeSingle()
+  if (error) {
+    console.error('Profile time zone unavailable', error.message)
+    return null
+  }
+  const tz = data?.timezone as string | undefined
+  return isValidTimeZone(tz) ? tz : null
+}
+
+/** Saves the browser's time zone. Returns false if it could not be stored. */
+export async function saveProfileTimeZone(timeZone: string): Promise<boolean> {
+  if (!isValidTimeZone(timeZone)) throw new Error('Invalid time zone')
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ user_id: userId, timezone: timeZone, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  if (error) {
+    console.error('Could not save time zone', error.message)
+    return false
+  }
+  revalidatePath('/dashboard')
+  return true
 }
 
 export async function syncStepsFromGarmin(date: string): Promise<{ steps: number | null }> {

@@ -26,6 +26,8 @@ interface DashboardShellProps {
   selectedDate: string
   isDemo?: boolean
   userFirstName?: string
+  /** Signed in: the time zone saved on the profile (null if none yet). */
+  savedTimeZone?: string | null
 }
 
 export function DashboardShell({
@@ -36,8 +38,9 @@ export function DashboardShell({
   selectedDate,
   isDemo,
   userFirstName,
+  savedTimeZone,
 }: DashboardShellProps) {
-  useLocalDay(today)
+  useLocalDay(today, isDemo ? undefined : savedTimeZone)
   const [activeTab, setActiveTab] = useState<Tab>('habits')
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
