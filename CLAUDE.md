@@ -22,6 +22,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 npm run dev      # Start dev server → http://localhost:3000
 npm run build    # Production build (run before deploying)
 npm run lint     # Lint check
+npm test         # Game rule tests (lib/game.test.ts)
 npm run start    # Run production build locally
 ```
 
@@ -83,6 +84,10 @@ docs/
 | `weekly_logs` | One row per user per week — end-of-week recap |
 | `ai_insights` | Cached Gemini responses keyed by user + date |
 | `google_fit_tokens` | OAuth tokens for Google Fit step sync |
+| `habits` | One row per habit per user — each active habit is a daily quest |
+| `habit_completions` | One row per habit per day — done, count, XP awarded |
+| `programs` | 66-day program runs (normal or Hard Mode) |
+| `daily_quest_summary` | View: quests done and XP per user per day |
 
 All tables have RLS enabled — users only access their own rows.
 
@@ -92,6 +97,11 @@ All tables have RLS enabled — users only access their own rows.
 - 11 habit booleans × 1 point each = max 11
 - Core Pillars bonus: `(avg of 5 pillar scores / 5) × 5` = max 5
 - **Total max: 16**
+
+### Game Loop
+- Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
+- Built-in habits have a `legacy_key` and are written to both `habit_completions` and their `daily_logs` column. `daily_logs` still feeds Insights.
+- Change a rule → update `lib/game.test.ts` and run `npm test`.
 
 ### Core Pillar Colors
 ```

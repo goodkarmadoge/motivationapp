@@ -9,12 +9,18 @@ import { HabitsTab } from '@/components/habits/habits-tab'
 import { CoreScoresTab } from '@/components/core-scores/core-scores-tab'
 import { VisualizeTab } from '@/components/visualize/visualize-tab'
 import { GoalsTab } from '@/components/goals/goals-tab'
+import { LevelBar } from '@/components/game/level-bar'
+import { XpToast } from '@/components/game/xp-toast'
+import { useGame } from '@/components/game/use-game'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
+import type { GameData } from '@/types/game'
 
 interface DashboardShellProps {
   initialLog: DailyLog
   initialWeeklyLog: WeeklyLog | null
+  /** Null when the game tables are missing (migration 004 not run). */
+  initialGame: GameData | null
   today: string
   selectedDate: string
   isDemo?: boolean
@@ -24,6 +30,7 @@ interface DashboardShellProps {
 export function DashboardShell({
   initialLog,
   initialWeeklyLog,
+  initialGame,
   today,
   selectedDate,
   isDemo,
@@ -31,6 +38,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [activeTab, setActiveTab] = useState<Tab>('habits')
   const [log, setLog] = useState<DailyLog>(initialLog)
+  const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
 
   const averageScore = calculateAverageScore(log)
   const habitScore = calculateHabitScore(log)
@@ -56,17 +64,12 @@ export function DashboardShell({
 
         <DashboardHeader averageScore={averageScore} habitScore={habitScore} date={selectedDate} />
 
+        <LevelBar state={game.state} />
+
         <DateNav selectedDate={selectedDate} today={today} />
 
         {activeTab === 'habits' && (
-          <HabitsTab
-            log={log}
-            weeklyLog={initialWeeklyLog}
-            selectedDate={selectedDate}
-            today={today}
-            onLogChange={setLog}
-            isDemo={isDemo}
-          />
+          <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
         )}
         {activeTab === 'core-scores' && (
           <CoreScoresTab log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
@@ -83,6 +86,7 @@ export function DashboardShell({
           />
         )}
       </div>
+      <XpToast totalXp={game.state.totalXp} level={game.state.level} />
       <TabNav active={activeTab} onChange={setActiveTab} />
     </div>
   )

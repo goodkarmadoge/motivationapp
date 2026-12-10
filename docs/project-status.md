@@ -1,6 +1,6 @@
 # Project Status
 
-## Current Version: 0.2.0
+## Current Version: 0.3.0
 
 **Status: In Development — Core features complete, database setup required**
 
@@ -23,6 +23,10 @@
 | Activity Heatmap | ✅ Done | 12-week CSS grid |
 | Data Table | ✅ Done | Sort, filter by date, inline cell edit |
 | AI Insight Card | ✅ Done | Needs `ANTHROPIC_API_KEY` in `.env.local` |
+| Quests, XP, levels | ✅ Done | Needs migration 004 |
+| Streaks + streak freezes | ✅ Done | Derived from completion history |
+| 66-day program + Hard Mode | ✅ Done | One active program at a time |
+| Custom habits in Supabase | ✅ Done | localStorage habits imported once |
 | Google Fit step sync | ✅ Done | Needs Google Cloud OAuth credentials |
 
 ---
@@ -30,6 +34,7 @@
 ## Required Before First Real Use
 
 - [ ] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
+- [ ] **Run `supabase/migrations/004_game_loop.sql`** — turns on quests, XP and programs. Re-run it just before deploying 0.3.0 so habits ticked in the meantime are copied across
 - [ ] **Add `ANTHROPIC_API_KEY`** to `.env.local` for AI insights
 - [ ] **Set up Google Cloud OAuth** and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for step sync (optional)
 

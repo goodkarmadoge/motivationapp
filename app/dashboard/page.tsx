@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
-import { getDailyLog, getCurrentWeeklyLog } from './actions'
+import { getDailyLog, getCurrentWeeklyLog, getGameData } from './actions'
 import { DEFAULT_DAILY_LOG, todayISO } from '@/lib/habits'
 import type { DailyLog } from '@/types/habit'
 
@@ -30,6 +30,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         key={selectedDate}
         initialLog={initialLog}
         initialWeeklyLog={null}
+        initialGame={null}
         today={today}
         selectedDate={selectedDate}
         isDemo
@@ -41,9 +42,15 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/sign-in')
 
-  const [existingLog, weeklyLog] = await Promise.all([
+  const [existingLog, weeklyLog, game] = await Promise.all([
     getDailyLog(selectedDate),
     getCurrentWeeklyLog(),
+    // If the game tables are missing (migration 004 not run yet) the
+    // dashboard still loads and habits keep saving the old way.
+    getGameData(selectedDate, today).catch((err) => {
+      console.error('Game data unavailable', err)
+      return null
+    }),
   ])
 
   const initialLog: DailyLog = existingLog ?? {
@@ -64,6 +71,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       key={selectedDate}
       initialLog={initialLog}
       initialWeeklyLog={weeklyLog}
+      initialGame={game}
       today={today}
       selectedDate={selectedDate}
       userFirstName={firstName}

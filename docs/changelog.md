@@ -4,6 +4,45 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.3.0] — 2026-12-10
+
+Game loop. Habits become daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode.
+
+### Added
+- **Migration `004_game_loop.sql`** — `habits`, `habit_completions` and `programs` tables with RLS, a `daily_quest_summary` view, and a backfill that copies every ticked habit in `daily_logs` into the new tables. Additive and safe to re-run.
+- `lib/game.ts` — the rules, as pure functions of stored data: quest XP, level curve, streaks, freezes, program progress, Hard Mode. `RULES` at the top holds every number.
+- `lib/game.test.ts` — 18 tests for the rules. Run with `npm test`.
+- `lib/quests.ts` — built-in habit seeds and the mapping to legacy `daily_logs` columns.
+- `components/game/` — `LevelBar` (level, XP, streak, freezes on every tab), `ProgramCard` (start, Day X / 66, end), `XpToast`, and the `useGame` hook that holds game state.
+- `components/habits/quest-card.tsx`, `quest-section.tsx` — one card for built-in and custom habits; every habit can be edited or removed.
+- Server Actions: `getGameData`, `setQuestCompletion`, `createHabit`, `updateHabit`, `archiveHabit`, `importLocalHabits`, `startProgram`, `abandonProgram`.
+
+### Changed
+- Custom habits are stored in Supabase. Habits saved in a browser's localStorage are imported once on first load.
+- Built-in habits are written to both `habit_completions` and their `daily_logs` column, so the Insights tab is unchanged.
+- Removing a habit archives it from today, keeping its history and XP.
+- Garmin sync also completes the 10K Steps quest.
+- Create Habit sheet sits above the tab bar (its save button was partly covered).
+- If migration 004 has not been run, the dashboard still loads, habit ticks save the old way, and a notice explains how to turn the game on.
+
+### Removed
+- `components/habits/habit-card.tsx`, `custom-habit-card.tsx` (replaced by `quest-card.tsx`).
+
+### Rules
+| Rule | Value |
+|---|---|
+| Quest | 10 XP, +5 for each count above 1 |
+| Perfect day (every quest) | +25 XP |
+| Day counts toward streak | at least half the day's quests (Hard Mode: all) |
+| Streak bonus | +2 XP × streak length, capped at 10 days |
+| Streak milestones | 7 / 21 / 30 / 66 days → 50 / 150 / 250 / 500 XP |
+| Streak freeze | earned every 7 streak days, hold up to 2, used automatically on a missed day |
+| Level L | starts at 50·L·(L−1) XP |
+| Hard Mode miss | −50 XP, streak and program back to day 1, no freezes |
+| Program complete | up to 500 XP, scaled by days hit |
+
+---
+
 ## [0.2.0] — 2026-05-06
 
 ### Added

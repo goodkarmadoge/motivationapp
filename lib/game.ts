@@ -1,0 +1,248 @@
+// Game rules: XP, levels, streaks, streak freezes, the 66-day program
+// and Hard Mode. Everything here is a pure function of the stored data
+// (habits, per-day summaries, programs), so the game state can never
+// drift from the completion history. No imports besides types — keep
+// it that way so it runs in tests, on the server and in the browser.
+
+import type {
+  DaySummary,
+  GameState,
+  Habit,
+  Program,
+  ProgramProgress,
+  SummaryMap,
+} from '../types/game'
+
+export const RULES = {
+  /** Extra XP for each count above 1 on a count habit. */
+  countStepXp: 5,
+  /** Bonus for finishing every quest in a day. */
+  perfectDayXp: 25,
+  /** Streak bonus per counted day: this × streak length, capped. */
+  streakXpPerDay: 2,
+  streakXpCapDays: 10,
+  /** One-off bonuses when the streak reaches these lengths. */
+  milestones: { 7: 50, 21: 150, 30: 250, 66: 500 } as Record<number, number>,
+  /** A freeze is earned every N streak days, up to maxFreezes held. */
+  freezeEvery: 7,
+  maxFreezes: 2,
+  /** Normal mode: share of the day's quests needed for the day to count. */
+  normalBar: 0.5,
+  /** Hard Mode: XP lost for a missed day (never below zero). */
+  hardMissPenalty: 50,
+  /** Bonus for finishing a program, scaled by days hit. */
+  programCompleteXp: 500,
+  programLength: 66,
+} as const
+
+// ── Dates (YYYY-MM-DD strings, compared as UTC days) ────────────────
+
+export function addDays(date: string, n: number): string {
+  const d = new Date(date + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+export function diffDays(from: string, to: string): number {
+  const a = Date.parse(from + 'T00:00:00Z')
+  const b = Date.parse(to + 'T00:00:00Z')
+  return Math.round((b - a) / 86_400_000)
+}
+
+// ── Quests ──────────────────────────────────────────────────────────
+
+export function isHabitActiveOn(habit: Habit, date: string): boolean {
+  return habit.active_from <= date && (habit.archived_on === null || date < habit.archived_on)
+}
+
+export function activeHabitsOn(habits: Habit[], date: string): Habit[] {
+  return habits
+    .filter((h) => isHabitActiveOn(h, date))
+    .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
+}
+
+/** XP a single quest pays when ticked. */
+export function questXp(habit: Pick<Habit, 'xp_value' | 'type'>, count: number | null): number {
+  const extra = habit.type === 'count' ? Math.max((count ?? 1) - 1, 0) : 0
+  return habit.xp_value + extra * RULES.countStepXp
+}
+
+/** Quests needed for a day to count toward the streak. */
+export function dayTarget(total: number, hardMode: boolean): number {
+  if (total <= 0) return 0
+  return hardMode ? total : Math.max(1, Math.ceil(total * RULES.normalBar))
+}
+
+// ── Levels ──────────────────────────────────────────────────────────
+// Level L starts at 50·L·(L−1) XP: 0, 100, 300, 600, 1000 …
+// so level L takes 100·L XP to clear.
+
+export function levelStartXp(level: number): number {
+  return 50 * level * (level - 1)
+}
+
+export function levelFromXp(xp: number): number {
+  const level = Math.floor((1 + Math.sqrt(1 + (4 * Math.max(xp, 0)) / 50)) / 2)
+  return Math.max(1, level)
+}
+
+// ── Game state ──────────────────────────────────────────────────────
+
+interface ComputeInput {
+  habits: Habit[]
+  summaries: SummaryMap
+  programs: Program[]
+  today: string
+}
+
+interface Run {
+  program: Program
+  run: number
+  daysHit: number
+  restarts: number
+  completedOn: string | null
+}
+
+const EMPTY_DAY: DaySummary = { done: 0, baseXp: 0 }
+const MAX_DAYS = 3660
+
+function firstDay(summaries: SummaryMap, programs: Program[], today: string): string {
+  let first = today
+  for (const date of Object.keys(summaries)) if (date < first) first = date
+  for (const p of programs) if (p.start_date < first) first = p.start_date
+  return diffDays(first, today) > MAX_DAYS ? addDays(today, -MAX_DAYS) : first
+}
+
+function lastDayOf(run: Run): string {
+  return addDays(run.program.start_date, run.program.length_days - 1)
+}
+
+/** The program run that applies on `date`, if any. */
+function runOn(runs: Run[], date: string): Run | null {
+  for (const r of runs) {
+    const p = r.program
+    if (date < p.start_date) continue
+    if (p.ended_on !== null && date > p.ended_on) continue
+    if (r.completedOn !== null && date > r.completedOn) continue
+    if (!p.hard_mode && date > lastDayOf(r)) continue
+    return r
+  }
+  return null
+}
+
+export function computeGameState({ habits, summaries, programs, today }: ComputeInput): GameState {
+  const runs: Run[] = [...programs]
+    .sort((a, b) => b.start_date.localeCompare(a.start_date))
+    .map((program) => ({ program, run: 0, daysHit: 0, restarts: 0, completedOn: null }))
+
+  let xp = 0
+  let streak = 0
+  let best = 0
+  let freezes = 0
+  const frozenDays: string[] = []
+  let todayDone = 0
+  let todayTotal = 0
+  let todayTarget = 0
+  let todayCounts = false
+
+  const start = firstDay(summaries, programs, today)
+  for (let date = start; date <= today; date = addDays(date, 1)) {
+    const day = summaries[date] ?? EMPTY_DAY
+    const total = habits.filter((h) => isHabitActiveOn(h, date)).length
+    const run = runOn(runs, date)
+    const hard = run?.program.hard_mode ?? false
+    const target = dayTarget(total, hard)
+    const counts = total > 0 && day.done >= target
+    const isToday = date === today
+
+    xp += day.baseXp
+    if (total > 0 && day.done >= total) xp += RULES.perfectDayXp
+
+    if (isToday) {
+      todayDone = day.done
+      todayTotal = total
+      todayTarget = target
+      todayCounts = counts
+    }
+
+    if (counts) {
+      streak += 1
+      best = Math.max(best, streak)
+      xp += Math.min(streak, RULES.streakXpCapDays) * RULES.streakXpPerDay
+      xp += RULES.milestones[streak] ?? 0
+      if (!hard && streak % RULES.freezeEvery === 0 && freezes < RULES.maxFreezes) freezes += 1
+      if (run) {
+        run.run += 1
+        run.daysHit += 1
+      }
+    } else if (total > 0 && !isToday) {
+      // A finished day that missed the bar. Today is still in progress.
+      if (hard) {
+        xp = Math.max(0, xp - RULES.hardMissPenalty)
+        streak = 0
+        if (run) {
+          run.run = 0
+          run.restarts += 1
+        }
+      } else if (freezes > 0 && streak > 0) {
+        freezes -= 1
+        frozenDays.push(date)
+      } else {
+        streak = 0
+      }
+    }
+
+    // Program completion: Hard Mode needs `length` counted days in a row;
+    // normal mode completes once its last calendar day is over or met.
+    if (run && run.completedOn === null) {
+      const p = run.program
+      const done = p.hard_mode
+        ? run.run >= p.length_days
+        : date === lastDayOf(run) && (!isToday || counts)
+      if (done) {
+        run.completedOn = date
+        xp += Math.round((RULES.programCompleteXp * run.daysHit) / p.length_days)
+      }
+    }
+  }
+
+  const level = levelFromXp(xp)
+  return {
+    totalXp: xp,
+    level,
+    xpIntoLevel: xp - levelStartXp(level),
+    xpForLevel: levelStartXp(level + 1) - levelStartXp(level),
+    currentStreak: streak,
+    bestStreak: best,
+    freezes,
+    frozenDays,
+    todayDone,
+    todayTotal,
+    todayTarget,
+    todayCounts,
+    program: currentProgram(runs, today, todayCounts),
+  }
+}
+
+/** Progress of the program shown on the dashboard: the active one, or one finished today. */
+function currentProgram(runs: Run[], today: string, todayCounts: boolean): ProgramProgress | null {
+  const r = runs.find((x) => x.program.status === 'active' && x.program.start_date <= today)
+  if (!r) return null
+  const p = r.program
+  const completed = r.completedOn !== null
+  let day: number
+  if (completed) day = p.length_days
+  else if (p.hard_mode) day = r.run + (todayCounts ? 0 : 1)
+  else day = diffDays(p.start_date, today) + 1
+  return {
+    id: p.id,
+    name: p.name,
+    hardMode: p.hard_mode,
+    length: p.length_days,
+    day: Math.min(Math.max(day, 1), p.length_days),
+    daysHit: r.daysHit,
+    restarts: r.restarts,
+    completed,
+    completedOn: r.completedOn,
+  }
+}
