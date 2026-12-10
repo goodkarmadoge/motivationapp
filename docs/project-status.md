@@ -28,6 +28,7 @@
 | 66-day program + Hard Mode | ✅ Done | One active program at a time |
 | Custom habits in Supabase | ✅ Done | localStorage habits imported once |
 | Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
+| Offline quest ticks | ✅ Done | IndexedDB queue, replayed on reconnect |
 | Local day (user's time zone) | ✅ Done | Cookie now; `profiles.timezone` after migration 005 |
 
 ---
@@ -48,7 +49,7 @@
 - **Garmin** step sync uses one account's credentials from env vars; no Apple Health support
 - **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Gemini
 - **Data table** shows all habit columns but only the first 5 habit emoji columns to keep it readable on mobile
-- **No offline support** — all saves require an internet connection to Supabase
+- **Offline** — only quest ticks are queued offline (IndexedDB) and replayed on reconnect. Pillars, reflections, habit edits and programs still need a connection
 
 ---
 

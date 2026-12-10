@@ -115,6 +115,11 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
             Supabase to turn them on. Habit ticks still save as before.
           </p>
         )}
+        {game.offlinePending > 0 && (
+          <p role="status" className="mb-6 text-xs text-white/45">
+            Saved offline. {game.offlinePending} {game.offlinePending === 1 ? 'tick' : 'ticks'} will sync when you’re back online.
+          </p>
+        )}
         {(error ?? game.saveError) && (
           <p role="alert" className="mb-6 rounded-xl border border-rose-400/25 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-300">
             {error ?? game.saveError}

@@ -5,7 +5,6 @@ import {
   abandonProgram as abandonProgramAction,
   archiveHabit,
   createHabit,
-  setQuestCompletion,
   startProgram as startProgramAction,
   updateHabit,
   upsertDailyLog,
@@ -14,6 +13,7 @@ import {
 import { activeHabitsOn, addDays, computeGameState, questXp } from '@/lib/game'
 import { completionsFromLog, demoHabits, entryFor, legacyLogFields, localHabit, localProgram } from '@/lib/quests'
 import { useLocalHabitImport } from './use-local-habit-import'
+import { useOfflineQuests } from './use-offline-quests'
 import type { DailyLog } from '@/types/habit'
 import type { DayCompletions, GameData, GameState, Habit, Program, QuestEntry } from '@/types/game'
 
@@ -35,6 +35,8 @@ export interface Game {
   quests: Habit[]
   completions: DayCompletions
   saveError: string | null
+  /** Quest ticks saved on this device, waiting for a connection. */
+  offlinePending: number
   setEntry: (habit: Habit, entry: QuestEntry) => void
   addHabit: (input: HabitInput) => Promise<void>
   editHabit: (habit: Habit, input: HabitInput) => Promise<void>
@@ -57,6 +59,7 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
     logRef.current = log
   }, [log])
   const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const { pending: offlinePending, submit: submitTick } = useOfflineQuests(mode === 'db')
 
   /** Runs saves one at a time so quick taps land in order. */
   const save = useCallback((job: () => Promise<unknown>) => {
@@ -109,10 +112,10 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
         logRef.current = nextLog
         onLogChange(nextLog)
       }
-      if (mode === 'db') save(() => setQuestCompletion(habit.id, selectedDate, entry))
+      if (mode === 'db') save(() => submitTick(habit.id, selectedDate, entry))
       else if (mode === 'legacy' && habit.legacy_key) save(() => upsertDailyLog(selectedDate, nextLog))
     },
-    [mode, onLogChange, save, selectedDate]
+    [mode, onLogChange, save, selectedDate, submitTick]
   )
 
   useLocalHabitImport(mode === 'db', selectedDate, today, setData)
@@ -193,6 +196,7 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
     quests,
     completions,
     saveError,
+    offlinePending,
     setEntry,
     addHabit,
     editHabit,

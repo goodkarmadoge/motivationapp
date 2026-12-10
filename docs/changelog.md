@@ -25,6 +25,8 @@ Game loop. Habits become daily quests that earn XP, with levels, streaks, streak
 - Create Habit sheet sits above the tab bar (its save button was partly covered).
 - If migration 004 has not been run, the dashboard still loads, habit ticks save the old way, and a notice explains how to turn the game on.
 
+- **Offline quest ticks.** Every tick is stored in IndexedDB (`lib/offline-queue.ts`), then sent. A tick that fails for lack of a connection stays queued and is replayed in order when the browser is back online or the dashboard next loads. One entry per habit per day: the last write wins. A "Saved offline" line shows while ticks are waiting. Ticks the server refuses are dropped and reported as a save error. Tests in `lib/offline-queue.test.ts`.
+
 ### Removed
 - `components/habits/habit-card.tsx`, `custom-habit-card.tsx` (replaced by `quest-card.tsx`).
 - `@anthropic-ai/sdk` and its `serverExternalPackages` entry in `next.config.ts`: nothing imported it.

@@ -73,6 +73,7 @@ lib/
 ├── quests.ts             # Built-in habit seeds + mapping to legacy daily_logs columns
 ├── ai.ts                 # Gemini SDK — prompt builder + response parser
 ├── garmin-connect.ts     # Garmin step fetch
+├── offline-queue.ts      # IndexedDB queue for quest ticks (offline writes)
 ├── supabase.ts           # Supabase client (browser, server, middleware)
 └── utils.ts              # cn() helper
 
