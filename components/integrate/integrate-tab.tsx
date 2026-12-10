@@ -53,7 +53,7 @@ export function IntegrateTab({ log, weeklyLog, today, onLogChange, isDemo }: Int
         onChange={handleChange}
       />
       <EveningReflectionSection log={log} today={today} onChange={handleChange} />
-      <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday()} />
+      <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday(today)} today={today} />
     </div>
   )
 }

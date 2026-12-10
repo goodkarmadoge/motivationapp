@@ -12,6 +12,7 @@ import { GoalsTab } from '@/components/goals/goals-tab'
 import { LevelBar } from '@/components/game/level-bar'
 import { XpToast } from '@/components/game/xp-toast'
 import { useGame } from '@/components/game/use-game'
+import { useLocalDay } from './use-local-day'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type { GameData } from '@/types/game'
@@ -36,6 +37,7 @@ export function DashboardShell({
   isDemo,
   userFirstName,
 }: DashboardShellProps) {
+  useLocalDay(today)
   const [activeTab, setActiveTab] = useState<Tab>('habits')
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/game.test.ts"
+    "test": "tsx --test lib/game.test.ts lib/habits.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.98.0",

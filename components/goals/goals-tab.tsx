@@ -166,7 +166,7 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
           </section>
 
           {/* End of Week Recap */}
-          <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday()} />
+          <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday(today)} today={today} />
         </>
       )}
 

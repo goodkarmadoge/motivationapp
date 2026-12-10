@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { getDailyLog, getCurrentWeeklyLog, getGameData } from './actions'
-import { DEFAULT_DAILY_LOG, todayISO } from '@/lib/habits'
+import { DEFAULT_DAILY_LOG, TZ_COOKIE, todayISO } from '@/lib/habits'
 import type { DailyLog } from '@/types/habit'
 
 interface DashboardPageProps {
@@ -13,13 +13,15 @@ interface DashboardPageProps {
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const cookieStore = await cookies()
   const isDemo = cookieStore.get('demo_mode')?.value === '1'
-  const today = todayISO()
+  // The user's local day. The dashboard sets the tz cookie and refreshes
+  // if the server's guess (UTC before the cookie exists) was wrong.
+  const today = todayISO(cookieStore.get(TZ_COOKIE)?.value)
 
   const params = await searchParams
-  let selectedDate = params.date || today
+  let selectedDate = params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today
 
   // Prevent future-date navigation
-  if (new Date(selectedDate) > new Date(today)) {
+  if (selectedDate > today) {
     selectedDate = today
   }
 
@@ -44,7 +46,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
   const [existingLog, weeklyLog, game] = await Promise.all([
     getDailyLog(selectedDate),
-    getCurrentWeeklyLog(),
+    getCurrentWeeklyLog(today),
     // If the game tables are missing (migration 004 not run yet) the
     // dashboard still loads and habits keep saving the old way.
     getGameData(selectedDate, today).catch((err) => {

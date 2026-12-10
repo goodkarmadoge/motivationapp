@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 interface WeekRecapSectionProps {
   weeklyLog: WeeklyLog | null
   isFriday: boolean
+  /** The user's local date; the recap is saved against its week. */
+  today: string
 }
 
 function UsersIcon() {
@@ -56,7 +58,7 @@ const QUESTIONS: { key: keyof WeeklyLog; label: string; Icon: React.ComponentTyp
   { key: 'gym_4_plus_times', label: 'Hit the Gym 4+ Times This Week', Icon: DumbbellIcon },
 ]
 
-export function WeekRecapSection({ weeklyLog, isFriday }: WeekRecapSectionProps) {
+export function WeekRecapSection({ weeklyLog, isFriday, today }: WeekRecapSectionProps) {
   const [open, setOpen] = useState(isFriday)
   const [form, setForm] = useState<Partial<WeeklyLog>>({
     had_social_event: weeklyLog?.had_social_event ?? null,
@@ -71,7 +73,7 @@ export function WeekRecapSection({ weeklyLog, isFriday }: WeekRecapSectionProps)
 
   function handleSave() {
     startTransition(async () => {
-      await upsertWeeklyLog(weekStartISO(), { ...form, weekly_recap_note: note })
+      await upsertWeeklyLog(weekStartISO(today), { ...form, weekly_recap_note: note })
       setSaved(true)
     })
   }

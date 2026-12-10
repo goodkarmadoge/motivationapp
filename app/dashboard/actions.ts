@@ -92,19 +92,20 @@ export async function upsertWeeklyLog(weekStart: string, fields: Partial<WeeklyL
   return data as WeeklyLog
 }
 
-export async function getLast30Days(): Promise<DailyLog[]> {
+/** The 30 days up to and including `today` (the user's local date). */
+export async function getLast30Days(today: string): Promise<DailyLog[]> {
+  assertDate(today)
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
 
-  const from = new Date()
-  from.setDate(from.getDate() - 30)
-  const fromStr = from.toISOString().slice(0, 10)
+  const fromStr = addDays(today, -30)
 
   const { data, error } = await supabase
     .from('daily_logs')
     .select('*')
     .eq('user_id', userId)
     .gte('log_date', fromStr)
+    .lte('log_date', today)
     .order('log_date', { ascending: true })
 
   if (error) throw error
@@ -152,8 +153,9 @@ export async function deleteAiInsightCache(date: string): Promise<void> {
     .eq('insight_date', date)
 }
 
-export async function getCurrentWeeklyLog(): Promise<WeeklyLog | null> {
-  return getWeeklyLog(weekStartISO())
+export async function getCurrentWeeklyLog(today: string): Promise<WeeklyLog | null> {
+  assertDate(today)
+  return getWeeklyLog(weekStartISO(today))
 }
 
 export async function syncStepsFromGarmin(date: string): Promise<{ steps: number | null }> {
