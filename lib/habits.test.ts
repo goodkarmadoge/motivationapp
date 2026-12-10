@@ -4,6 +4,7 @@ import {
   isFriday,
   isValidTimeZone,
   localDateISO,
+  scoreDailyLogUpdate,
   weekStartISO,
 } from './habits'
 
@@ -40,4 +41,17 @@ test('weekStartISO returns the Monday of the week', () => {
 test('isFriday reads the given date', () => {
   assert.equal(isFriday('2026-12-11'), true)
   assert.equal(isFriday('2026-12-10'), false)
+})
+
+test('a partial update keeps the stored pillar score', () => {
+  const stored = { pillar_happy: 4, pillar_healthy: 3, pillar_wealthy: 5, pillar_grounded: 2, pillar_motivated: 4 }
+  // A step sync sends only step fields.
+  assert.deepEqual(
+    scoreDailyLogUpdate(stored, { habit_step_count: 12000, habit_step_source: 'garmin', habit_10k_steps: true }),
+    { score: 18, max: 25 }
+  )
+  // A new pillar value is scored over the stored row.
+  assert.equal(scoreDailyLogUpdate(stored, { pillar_happy: 1 }).score, 15)
+  // No stored row yet.
+  assert.equal(scoreDailyLogUpdate(null, { habit_step_count: 500 }).score, 0)
 })

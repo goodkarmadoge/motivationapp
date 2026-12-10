@@ -30,6 +30,10 @@ export function calculateDailyScore(log: Partial<DailyLog>): { score: number; ma
   const score = [log.pillar_happy??0,log.pillar_healthy??0,log.pillar_wealthy??0,log.pillar_grounded??0,log.pillar_motivated??0].reduce((s,p)=>s+p,0)
   return { score, max: 25 }
 }
+/** Score of a day's log after `fields` are written over the stored row (null if none yet). */
+export function scoreDailyLogUpdate(existing: Partial<DailyLog> | null, fields: Partial<DailyLog>): { score: number; max: number } {
+  return calculateDailyScore({ ...DEFAULT_DAILY_LOG, ...existing, ...fields })
+}
 export function calculateAverageScore(log: Partial<DailyLog>): number {
   const pillars = [log.pillar_happy,log.pillar_healthy,log.pillar_wealthy,log.pillar_grounded,log.pillar_motivated].filter((v): v is number => v !== null && v !== undefined && v > 0)
   if (pillars.length === 0) return 0

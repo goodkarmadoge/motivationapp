@@ -1,7 +1,7 @@
 'use server'
 
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { calculateDailyScore, DEFAULT_DAILY_LOG, weekStartISO } from '@/lib/habits'
+import { scoreDailyLogUpdate, weekStartISO } from '@/lib/habits'
 import { addDays, questXp } from '@/lib/game'
 import { DEFAULT_HABIT_SEEDS, legacyLogFields } from '@/lib/quests'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
@@ -32,11 +32,15 @@ export async function getDailyLog(date: string): Promise<DailyLog | null> {
 }
 
 export async function upsertDailyLog(date: string, fields: Partial<DailyLog>): Promise<DailyLog> {
+  assertDate(date)
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
 
-  const merged = { ...DEFAULT_DAILY_LOG, ...fields }
-  const { score, max } = calculateDailyScore(merged)
+  // Callers often send only a few fields (a step sync, a reflection), so
+  // the score is worked out from the stored row with those fields on top.
+  // Scoring `fields` alone would reset daily_score to 0.
+  const existing = await getDailyLog(date)
+  const { score, max } = scoreDailyLogUpdate(existing, fields)
 
   const { data, error } = await supabase
     .from('daily_logs')
