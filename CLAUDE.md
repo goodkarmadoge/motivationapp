@@ -23,8 +23,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 npm run dev      # Start dev server → http://localhost:3000
 npm run build    # Production build (run before deploying)
 npm run lint     # Lint check
-npm test         # Unit tests (lib/game.test.ts, lib/habits.test.ts)
-npm test         # Game rule tests (lib/game.test.ts)
+npm test         # Unit tests (lib/*.test.ts: game rules, dates, offline queue)
 npm run start    # Run production build locally
 ```
 
@@ -99,12 +98,9 @@ docs/
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
 | `programs` | 66-day program runs, incl. Hard Mode |
 | `daily_quest_summary` (view) | Per-day quest count and XP, read by the game rules |
+| `profiles` | One row per user — `timezone` (migration 005, not yet applied) |
 
 `google_fit_tokens` is left over from the removed Google Fit sync and is unused.
-| `habits` | One row per habit per user — each active habit is a daily quest |
-| `habit_completions` | One row per habit per day — done, count, XP awarded |
-| `programs` | 66-day program runs (normal or Hard Mode) |
-| `daily_quest_summary` | View: quests done and XP per user per day |
 
 All tables have RLS enabled — users only access their own rows.
 
@@ -113,20 +109,19 @@ All tables have RLS enabled — users only access their own rows.
 ### Dates
 A day is the user's **local** calendar day (`YYYY-MM-DD`), never the UTC date.
 - Browser: `todayISO()` (no argument) from `lib/habits.ts`.
-- Server: `todayISO(tz)` with the `tz` cookie (`TZ_COOKIE`), set by `useLocalDay` on the dashboard. Server Actions take `today` from the client.
+- Server: `todayISO(tz)` with `profiles.timezone`, else the `tz` cookie (`TZ_COOKIE`); `useLocalDay` on the dashboard sets both. Server Actions take `today` from the client.
 - Date maths on `YYYY-MM-DD` strings: `addDays` / `diffDays` in `lib/game.ts`, `weekStartISO` in `lib/habits.ts`. Don't use `toISOString().slice(0, 10)` for a calendar day.
 
 ### Daily Score
 - `daily_score` = sum of the 5 Core Pillar scores (1–5 each), **max 25** (`calculateDailyScore`).
-- `upsertDailyLog` scores the stored row with the new fields on top, so partial saves (step sync, reflection) keep the score.
+- `upsertDailyLog` recomputes it only when a write includes a pillar field, scoring the stored row with the new values on top. Other writes (step sync, reflection) leave it as stored.
 
 ### Game Loop
-Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode. All numbers live in `RULES` in `lib/game.ts`; see `docs/changelog.md` 0.3.0 for the table.
-
-### Game Loop
+Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode (see `docs/changelog.md` 0.3.0 for the rules table).
 - Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
 - Built-in habits have a `legacy_key` and are written to both `habit_completions` and their `daily_logs` column. `daily_logs` still feeds Insights.
 - Change a rule → update `lib/game.test.ts` and run `npm test`.
+- Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.
 
 ### Core Pillar Colors
 ```
