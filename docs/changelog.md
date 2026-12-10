@@ -28,6 +28,14 @@ Game loop. Habits become daily quests that earn XP, with levels, streaks, streak
 ### Removed
 - `components/habits/habit-card.tsx`, `custom-habit-card.tsx` (replaced by `quest-card.tsx`).
 
+### Fixed
+- "Today" is the user's local date, not the UTC date, so days roll over at local midnight. The dashboard stores the browser's time zone in a `tz` cookie, the server reads it, and `useLocalDay` refreshes the page at local midnight or when an open tab comes back on a new day. Date nav, heatmap, Insights ranges, Week Recap and the AI insight window use the local date too.
+- Garmin step sync, evening reflections and other partial saves no longer reset `daily_score` to 0.
+- Saving Core Pillar scores for a past day no longer writes them to today.
+- Hydration error (React #418) for users outside the server's time zone, caused by the time-of-day greeting.
+- All lint errors (refs during render, setState in effects, a component created during render).
+- `lib/habits.test.ts`: 6 tests for local dates and partial-save scoring.
+
 ### Rules
 | Rule | Value |
 |---|---|

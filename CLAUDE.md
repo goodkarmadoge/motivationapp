@@ -2,7 +2,7 @@
 
 ## Project Goal
 
-A personal productivity web app that motivates daily habit adherence by breaking goals into trackable habits and Core Pillar scores. Users log habits each day, rate their wellbeing across 5 dimensions, and visualise trends over time. AI (Claude) surfaces correlations between habits and outcomes.
+A personal productivity web app that motivates daily habit adherence by breaking goals into trackable habits and Core Pillar scores. Users complete habits as daily quests that earn XP, rate their wellbeing across 5 dimensions, and visualise trends over time. AI (Google Gemini) surfaces correlations between habits and outcomes.
 
 ## Tech Stack
 
@@ -12,8 +12,9 @@ A personal productivity web app that motivates daily habit adherence by breaking
 | Styling | Tailwind CSS 4 (black & white, accent colors for Core Pillars only) |
 | Auth + Database | Supabase (Postgres + RLS) |
 | Charts | Recharts |
-| AI | Anthropic Claude API (`claude-sonnet-4-6`) |
-| Health Data | Google Fit REST API (OAuth 2.0) |
+| AI | Google Gemini (`@google/generative-ai`) — insights and trip images |
+| Health Data | Garmin Connect (`garmin-connect`) — daily step count |
+| Tests | `node:test` via `tsx` |
 | Deployment | Vercel |
 
 ## Key Commands
@@ -22,6 +23,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 npm run dev      # Start dev server → http://localhost:3000
 npm run build    # Production build (run before deploying)
 npm run lint     # Lint check
+npm test         # Unit tests (lib/game.test.ts, lib/habits.test.ts)
 npm test         # Game rule tests (lib/game.test.ts)
 npm run start    # Run production build locally
 ```
@@ -33,13 +35,12 @@ npm run start    # Run production build locally
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
 
-# Optional — AI insights
+# Optional — AI insights and trip images (Gemini)
 GEMINI_API_KEY=...
 
-# Optional — Google Fit step sync
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-GOOGLE_REDIRECT_URI=http://localhost:3000/api/google-fit/callback
+# Optional — Garmin step sync
+GARMIN_EMAIL=...
+GARMIN_PASSWORD=...
 ```
 
 ## Project Structure
@@ -51,24 +52,33 @@ app/
 │   └── actions.ts        # All Supabase server actions (upsert, fetch)
 ├── (auth)/               # Sign-in, sign-up pages + server actions
 ├── api/
-│   ├── ai-insight/       # POST — generates/caches Gemini insight
+│   ├── ai-insight/       # GET cached / POST generate Gemini insight
+│   ├── trip-image/       # Gemini-generated trip images
+│   ├── goal-note/        # Per-day goal notes
 │   ├── demo/start|stop   # Sets/clears demo_mode cookie
-│   └── google-fit/       # OAuth flow + step count endpoint
+│   └── health/           # Health check
 
 components/
-├── dashboard/            # Shell, header, tab nav
-├── integrate/            # Core Pillars, Habit cards, Reflection, Week Recap
+├── dashboard/            # Shell, header, tab nav, useLocalDay (tz cookie + midnight rollover)
+├── habits/               # Habits tab: quest cards/sections, Create Habit sheet, Garmin banner
+├── game/                 # LevelBar, ProgramCard, XpToast, useGame, localStorage habit import
+├── core-scores/          # Core Pillar scoring tab
+├── goals/                # Goals, journal, reflection, Week Recap
+├── integrate/            # Older Integrate tab pieces (Week Recap still used)
 └── visualize/            # Charts, Streaks, Heatmap, Data Table, AI card
 
 lib/
-├── habits.ts             # Habit/pillar constants, score calculator, date utils
+├── habits.ts             # Habit/pillar constants, score calculator, local-date utils
+├── game.ts               # Game rules (XP, levels, streaks, freezes, program, Hard Mode) — pure
+├── quests.ts             # Built-in habit seeds + mapping to legacy daily_logs columns
 ├── ai.ts                 # Gemini SDK — prompt builder + response parser
-├── google-fit.ts         # Token management + step fetch
+├── garmin-connect.ts     # Garmin step fetch
 ├── supabase.ts           # Supabase client (browser, server, middleware)
 └── utils.ts              # cn() helper
 
 types/
-└── habit.ts              # DailyLog, WeeklyLog, AiInsight, HabitDefinition, etc.
+├── habit.ts              # DailyLog, WeeklyLog, AiInsight, HabitDefinition, etc.
+└── game.ts               # Habit, Program, GameState, GameData, etc.
 
 docs/
 ├── architecture.md       # System design and data flow
@@ -80,10 +90,16 @@ docs/
 
 | Table | Purpose |
 |---|---|
-| `daily_logs` | One row per user per day — all habit booleans, pillar scores, daily score |
+| `daily_logs` | One row per user per day — built-in habit booleans, pillar scores, daily score |
 | `weekly_logs` | One row per user per week — end-of-week recap |
 | `ai_insights` | Cached Gemini responses keyed by user + date |
-| `google_fit_tokens` | OAuth tokens for Google Fit step sync |
+| `goal_notes_daily` | Per-day notes on goals |
+| `habits` | Every habit (built-in and custom), with `active_from` / `archived_on` |
+| `habit_completions` | One row per habit per day — done, count, XP awarded |
+| `programs` | 66-day program runs, incl. Hard Mode |
+| `daily_quest_summary` (view) | Per-day quest count and XP, read by the game rules |
+
+`google_fit_tokens` is left over from the removed Google Fit sync and is unused.
 | `habits` | One row per habit per user — each active habit is a daily quest |
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
 | `programs` | 66-day program runs (normal or Hard Mode) |
@@ -93,10 +109,18 @@ All tables have RLS enabled — users only access their own rows.
 
 ## Core Concepts
 
+### Dates
+A day is the user's **local** calendar day (`YYYY-MM-DD`), never the UTC date.
+- Browser: `todayISO()` (no argument) from `lib/habits.ts`.
+- Server: `todayISO(tz)` with the `tz` cookie (`TZ_COOKIE`), set by `useLocalDay` on the dashboard. Server Actions take `today` from the client.
+- Date maths on `YYYY-MM-DD` strings: `addDays` / `diffDays` in `lib/game.ts`, `weekStartISO` in `lib/habits.ts`. Don't use `toISOString().slice(0, 10)` for a calendar day.
+
 ### Daily Score
-- 11 habit booleans × 1 point each = max 11
-- Core Pillars bonus: `(avg of 5 pillar scores / 5) × 5` = max 5
-- **Total max: 16**
+- `daily_score` = sum of the 5 Core Pillar scores (1–5 each), **max 25** (`calculateDailyScore`).
+- `upsertDailyLog` scores the stored row with the new fields on top, so partial saves (step sync, reflection) keep the score.
+
+### Game Loop
+Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode. All numbers live in `RULES` in `lib/game.ts`; see `docs/changelog.md` 0.3.0 for the table.
 
 ### Game Loop
 - Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
