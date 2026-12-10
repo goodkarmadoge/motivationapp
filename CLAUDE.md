@@ -152,7 +152,7 @@ Visit `/sign-in` → "Try demo without an account" → sets `demo_mode=1` cookie
 
 - `middleware.ts` — auth middleware
 - `lib/supabase.ts` — Supabase client setup
-- `next.config.ts` — `serverExternalPackages` for Anthropic SDK
+- `next.config.ts` — Next.js config
 - `.env.local` — never commit
 
 ## Deployment Checklist

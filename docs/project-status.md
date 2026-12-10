@@ -22,12 +22,13 @@
 | Core Pillar Line Chart | ✅ Done | Recharts, 4 time range options |
 | Activity Heatmap | ✅ Done | 12-week CSS grid |
 | Data Table | ✅ Done | Sort, filter by date, inline cell edit |
-| AI Insight Card | ✅ Done | Needs `ANTHROPIC_API_KEY` in `.env.local` |
+| AI Insight Card | ✅ Done | Gemini; needs `GEMINI_API_KEY` in `.env.local` |
 | Quests, XP, levels | ✅ Done | Needs migration 004 |
 | Streaks + streak freezes | ✅ Done | Derived from completion history |
 | 66-day program + Hard Mode | ✅ Done | One active program at a time |
 | Custom habits in Supabase | ✅ Done | localStorage habits imported once |
-| Google Fit step sync | ✅ Done | Needs Google Cloud OAuth credentials |
+| Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
+| Local day (user's time zone) | ✅ Done | Cookie now; `profiles.timezone` after migration 005 |
 
 ---
 
@@ -35,16 +36,17 @@
 
 - [ ] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
 - [ ] **Run `supabase/migrations/004_game_loop.sql`** — turns on quests, XP and programs. Re-run it just before deploying 0.3.0 so habits ticked in the meantime are copied across
-- [ ] **Add `ANTHROPIC_API_KEY`** to `.env.local` for AI insights
-- [ ] **Set up Google Cloud OAuth** and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for step sync (optional)
+- [ ] **Run `supabase/migrations/005_profiles.sql`** — saves each user's time zone on the server
+- [ ] **Add `GEMINI_API_KEY`** to `.env.local` for AI insights and trip images (optional)
+- [ ] **Add `GARMIN_EMAIL` / `GARMIN_PASSWORD`** for step sync (optional)
 
 ---
 
 ## Known Limitations
 
 - **Visualize tab in demo mode** shows empty charts (no seed data — by design)
-- **Google Fit** only works on web with Google accounts; no Apple Health support
-- **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Claude
+- **Garmin** step sync uses one account's credentials from env vars; no Apple Health support
+- **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Gemini
 - **Data table** shows all habit columns but only the first 5 habit emoji columns to keep it readable on mobile
 - **No offline support** — all saves require an internet connection to Supabase
 
@@ -91,10 +93,9 @@ npm install
 # 2. Configure .env.local
 NEXT_PUBLIC_SUPABASE_URL=https://dzjnlzgjpbfvwbidfgvl.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
-ANTHROPIC_API_KEY=sk-ant-...          # optional
-GOOGLE_CLIENT_ID=...                   # optional
-GOOGLE_CLIENT_SECRET=...               # optional
-GOOGLE_REDIRECT_URI=http://localhost:3000/api/google-fit/callback
+GEMINI_API_KEY=...                     # optional
+GARMIN_EMAIL=...                       # optional
+GARMIN_PASSWORD=...                    # optional
 
 # 3. Run Supabase SQL (see README for the full block)
 
