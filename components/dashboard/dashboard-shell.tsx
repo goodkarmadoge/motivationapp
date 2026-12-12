@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TabNav, type Tab } from './tab-nav'
 import { DashboardHeader } from './dashboard-header'
 import { UserHeader } from './user-header'
@@ -9,9 +9,12 @@ import { HabitsTab } from '@/components/habits/habits-tab'
 import { CoreScoresTab } from '@/components/core-scores/core-scores-tab'
 import { VisualizeTab } from '@/components/visualize/visualize-tab'
 import { GoalsTab } from '@/components/goals/goals-tab'
-import { LevelBar } from '@/components/game/level-bar'
+import { Hud } from '@/components/game/hud'
+import { KarmaCard } from '@/components/game/karma-card'
 import { XpToast } from '@/components/game/xp-toast'
 import { useGame } from '@/components/game/use-game'
+import { useCharacter } from '@/components/game/use-character'
+import { HeroTab } from '@/components/hero/hero-tab'
 import { useLocalDay } from './use-local-day'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
@@ -41,9 +44,16 @@ export function DashboardShell({
   savedTimeZone,
 }: DashboardShellProps) {
   useLocalDay(today, isDemo ? undefined : savedTimeZone)
-  const [activeTab, setActiveTab] = useState<Tab>('habits')
+  const [activeTab, setActiveTab] = useState<Tab>('quests')
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
+  const character = useCharacter(game, selectedDate, today)
+  const { textScale, hudMode } = character.profile
+
+  // Text size scales the root font, so every rem-based size follows.
+  useEffect(() => {
+    document.documentElement.style.fontSize = textScale === 100 ? '' : `${textScale}%`
+  }, [textScale])
 
   const averageScore = calculateAverageScore(log)
   const habitScore = calculateHabitScore(log)
@@ -69,27 +79,37 @@ export function DashboardShell({
 
         <DashboardHeader averageScore={averageScore} habitScore={habitScore} date={selectedDate} />
 
-        <LevelBar state={game.state} />
+        <Hud state={game.state} mode={hudMode} tier={character.rank.tier} rankName={character.rank.name} />
 
         <DateNav selectedDate={selectedDate} today={today} />
 
-        {activeTab === 'habits' && (
-          <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
+        {activeTab === 'quests' && (
+          <>
+            {selectedDate === today && <KarmaCard game={game} isToday />}
+            <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
+          </>
         )}
-        {activeTab === 'core-scores' && (
-          <CoreScoresTab log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
-        )}
-        {activeTab === 'insights' && <VisualizeTab today={today} isDemo={isDemo} />}
-        {activeTab === 'goals' && (
-          <GoalsTab
-            log={log}
-            weeklyLog={initialWeeklyLog}
-            selectedDate={selectedDate}
+        {activeTab === 'hero' && (
+          <HeroTab
+            game={game}
+            character={character}
             today={today}
-            onLogChange={setLog}
-            isDemo={isDemo}
+            oaths={
+              <GoalsTab
+                log={log}
+                weeklyLog={initialWeeklyLog}
+                selectedDate={selectedDate}
+                today={today}
+                onLogChange={setLog}
+                isDemo={isDemo}
+              />
+            }
           />
         )}
+        {activeTab === 'camp' && (
+          <CoreScoresTab log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
+        )}
+        {activeTab === 'chronicle' && <VisualizeTab today={today} isDemo={isDemo} />}
       </div>
       <XpToast totalXp={game.state.totalXp} level={game.state.level} />
       <TabNav active={activeTab} onChange={setActiveTab} />

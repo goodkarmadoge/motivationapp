@@ -1,5 +1,6 @@
 export type TimeOfDay = 'morning' | 'afternoon' | 'evening'
 export type QuestType = 'yes-no' | 'count'
+export type Domain = 'hearth' | 'court' | 'trail' | 'desk' | 'stillness' | 'company' | 'devotion'
 
 /** A habit row. Each active habit is one daily quest. */
 export interface Habit {
@@ -15,6 +16,12 @@ export interface Habit {
   sort_order: number
   active_from: string // YYYY-MM-DD
   archived_on: string | null // YYYY-MM-DD, first day the habit no longer counts
+  /** Domain the quest belongs to; feeds an attribute. Null for unsorted custom habits. */
+  domain?: Domain | null
+  /** Free tags. A tag matching a Sworn Foe earns the foe bonus. */
+  tags?: string[]
+  /** Optional quests earn XP but never count toward the day's bar. */
+  optional?: boolean
 }
 
 /** Completion state of one habit on one day. */
@@ -66,6 +73,8 @@ export interface ProgramProgress {
 
 export interface GameState {
   totalXp: number
+  /** XP earned since the current season began (all XP if no season was given). */
+  seasonXp: number
   level: number
   /** XP earned inside the current level. */
   xpIntoLevel: number
@@ -85,9 +94,44 @@ export interface GameState {
   program: ProgramProgress | null
 }
 
+export type HudMode = 'full' | 'minimal' | 'off'
+export type TextScale = 100 | 115 | 130
+
+/** The character's saved choices (profiles row). */
+export interface ProfileSettings {
+  swornFoes: string[]
+  homeGrounds: Domain[]
+  hudMode: HudMode
+  textScale: TextScale
+}
+
+/** One done quest on one day, for attributes and mastery. */
+export interface HistoryRow {
+  habitId: string
+  date: string
+  count: number | null
+}
+
+export interface CharacterHistory {
+  /** Every done quest, all time. */
+  completions: HistoryRow[]
+  weekly: {
+    week_start: string
+    had_social_event: boolean | null
+    did_pickleball_cardio: boolean | null
+    planned_hosted_event: boolean | null
+    gym_4_plus_times: boolean | null
+  }[]
+  /** Days with an evening reflection, last 66 days. */
+  reflectionDays: string[]
+}
+
 export interface GameData {
   habits: Habit[]
   summaries: SummaryMap
   programs: Program[]
   dayCompletions: DayCompletions
+  /** Null before migration 006 or in demo mode: defaults apply. */
+  profile?: ProfileSettings | null
+  history?: CharacterHistory
 }

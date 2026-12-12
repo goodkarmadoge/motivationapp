@@ -8,6 +8,8 @@ interface QuestSectionProps {
   title: string
   quests: Habit[]
   completions: DayCompletions
+  /** Extra XP (Sworn Foe, Home Ground, mastery) a quest earns today. */
+  bonusFor?: (habit: Habit) => number
   onChange: (habit: Habit, entry: QuestEntry) => void
   onEdit: (habit: Habit) => void
   onRemove: (habit: Habit) => void
@@ -16,16 +18,17 @@ interface QuestSectionProps {
 }
 
 /** A time-of-day block of quests (Morning, Afternoon, Evening). */
-export function QuestSection({ title, quests, completions, onChange, onEdit, onRemove, indexOffset = 0 }: QuestSectionProps) {
+export function QuestSection({ title, quests, completions, bonusFor, onChange, onEdit, onRemove, indexOffset = 0 }: QuestSectionProps) {
   if (quests.length === 0) return null
-  const done = quests.filter((q) => entryFor(completions, q.id).done).length
+  const required = quests.filter((q) => !q.optional)
+  const done = required.filter((q) => entryFor(completions, q.id).done).length
 
   return (
     <section className="mb-8">
       <div className="flex items-center justify-between mb-4 animate-fade-up">
         <h3 className="text-[10px] font-semibold text-white/28 uppercase tracking-[0.2em]">{title}</h3>
         <p className="text-[10px] text-white/20 tabular-nums">
-          {done} / {quests.length}
+          {done} / {required.length}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
@@ -34,6 +37,7 @@ export function QuestSection({ title, quests, completions, onChange, onEdit, onR
             key={habit.id}
             habit={habit}
             entry={entryFor(completions, habit.id)}
+            bonus={bonusFor?.(habit) ?? 0}
             onChange={(entry) => onChange(habit, entry)}
             onEdit={() => onEdit(habit)}
             onRemove={() => onRemove(habit)}

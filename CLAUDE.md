@@ -23,7 +23,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 npm run dev      # Start dev server → http://localhost:3000
 npm run build    # Production build (run before deploying)
 npm run lint     # Lint check
-npm test         # Unit tests (lib/*.test.ts: game rules, dates, offline queue)
+npm test         # Unit tests (lib/*.test.ts: game and character rules, dates, offline queue)
 npm run start    # Run production build locally
 ```
 
@@ -60,7 +60,8 @@ app/
 components/
 ├── dashboard/            # Shell, header, tab nav, useLocalDay (tz cookie + midnight rollover)
 ├── habits/               # Habits tab: quest cards/sections, Create Habit sheet, Garmin banner
-├── game/                 # LevelBar, ProgramCard, XpToast, useGame, localStorage habit import
+├── game/                 # LevelBar, Hud, KarmaCard, ProgramCard, XpToast, useGame, useCharacter, localStorage import
+├── hero/                 # Hero tab: character card, attributes, Sworn Foe, Home Ground, mastery, display settings
 ├── core-scores/          # Core Pillar scoring tab
 ├── goals/                # Goals, journal, reflection, Week Recap
 ├── integrate/            # Older Integrate tab pieces (Week Recap still used)
@@ -69,6 +70,7 @@ components/
 lib/
 ├── habits.ts             # Habit/pillar constants, score calculator, local-date utils
 ├── game.ts               # Game rules (XP, levels, streaks, freezes, program, Hard Mode) — pure
+├── character.ts          # Attributes, mastery, season rank, quest bonuses, Karma's mood — pure
 ├── quests.ts             # Built-in habit seeds + mapping to legacy daily_logs columns
 ├── ai.ts                 # Gemini SDK — prompt builder + response parser
 ├── garmin-connect.ts     # Garmin step fetch
@@ -95,11 +97,11 @@ docs/
 | `weekly_logs` | One row per user per week — end-of-week recap |
 | `ai_insights` | Cached Gemini responses keyed by user + date |
 | `goal_notes_daily` | Per-day notes on goals |
-| `habits` | Every habit (built-in and custom), with `active_from` / `archived_on` |
+| `habits` | Every habit (built-in and custom), with `active_from` / `archived_on`, `domain`, `tags`, `optional` (006) |
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
 | `programs` | 66-day program runs, incl. Hard Mode |
-| `daily_quest_summary` (view) | Per-day quest count and XP, read by the game rules |
-| `profiles` | One row per user — `timezone` (migration 005) |
+| `daily_quest_summary` (view) | Per-day quest count (optional quests excluded) and XP, read by the game rules |
+| `profiles` | One row per user: `timezone` (005); `class`, `sworn_foes`, `home_grounds`, `hud_mode`, `text_scale` (006) |
 
 `google_fit_tokens` is left over from the removed Google Fit sync and is unused.
 
@@ -122,6 +124,9 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
 - Built-in habits have a `legacy_key` and are written to both `habit_completions` and their `daily_logs` column. `daily_logs` still feeds Insights.
 - Change a rule → update `lib/game.test.ts` and run `npm test`.
+- Character rules (attributes, mastery, rank, Sworn Foe / Home Ground bonuses, Karma's mood) live in `lib/character.ts` (`CHARACTER` holds the numbers). Bonus XP is added to `xp_awarded` when a quest is completed. Change a rule → update `lib/character.test.ts`.
+- Optional quests (`habits.optional`, e.g. the Warriors quest) earn XP but don't count toward the day's bar or the streak.
+- Tabs: Quests, Hero, Camp (Core Pillars), Chronicle (charts, AI).
 - Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.
 
 ### Core Pillar Colors

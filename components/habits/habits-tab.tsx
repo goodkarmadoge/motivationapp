@@ -46,8 +46,9 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   const [error, setError] = useState<string | null>(null)
   const { quests, completions } = game
 
-  const total = quests.length
-  const done = quests.filter((q) => completions[q.id]?.done).length
+  const required = quests.filter((q) => !q.optional)
+  const total = required.length
+  const done = required.filter((q) => completions[q.id]?.done).length
   const pct = total > 0 ? done / total : 0
 
   // The server does not know the user's clock, so the greeting is a
@@ -134,6 +135,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
               title={title}
               quests={list}
               completions={completions}
+              bonusFor={game.bonusFor}
               onChange={game.setEntry}
               onEdit={(habit) => setModal({ mode: 'edit', habit })}
               onRemove={(habit) => guard(() => game.removeHabit(habit))}

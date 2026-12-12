@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.3.0
+## Current Version: 0.4.0
 
-**Status: In Development — 0.3.0 complete on branch; migrations 004 and 005 applied to Supabase (Good Karma), 2026-12-12**
+**Status: In Development: 0.3.0 is live on `main`. 0.4.0 (Phase 1, Character) is in review. Migration 006 is written but not applied yet (2026-12-12).**
 
 ---
 
@@ -30,6 +30,10 @@
 | Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
 | Offline quest ticks | ✅ Done | IndexedDB queue, replayed on reconnect |
 | Local day (user's time zone) | ✅ Done | `profiles.timezone`, else the `tz` cookie |
+| Hero sheet: attributes, mastery, rank | ✅ Done | Needs migration 006 |
+| Sworn Foes + Home Grounds | ✅ Done | Bonus XP stored at completion |
+| HUD modes + text size | ✅ Done | Saved on `profiles` |
+| Karma card | ✅ Done | Six poses in `public/karma/` |
 
 ---
 
@@ -38,6 +42,7 @@
 - [x] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
 - [x] **Run `supabase/migrations/004_game_loop.sql`** — applied and re-run on 2026-12-12 (11 habits, 139 completions). Re-run once more just before deploying 0.3.0 if habits are ticked on the live 0.2.0 app in the meantime; it skips rows already copied
 - [x] **Run `supabase/migrations/005_profiles.sql`** — applied 2026-12-12
+- [ ] **Run `supabase/migrations/006_character.sql`**: apply it just before deploying 0.4.0, not earlier. Applied early, the live 0.3.0 app would count the Warriors quest toward the day's bar. Deployed first, the habit query fails and the dashboard falls back to legacy mode.
 - [ ] **Add `GEMINI_API_KEY`** to `.env.local` for AI insights and trip images (optional)
 - [ ] **Add `GARMIN_EMAIL` / `GARMIN_PASSWORD`** for step sync (optional)
 
@@ -55,7 +60,11 @@
 
 ## Next Stage: Motivation Game (PRD)
 
-Scope and the decisions taken on it are in [`docs/game-design-decisions.md`](game-design-decisions.md). Phase 1 starts once PR #5 is merged to `main` and deployed.
+Scope and decisions are in [`docs/game-design-decisions.md`](game-design-decisions.md).
+
+- [x] Phase 1: Character (0.4.0)
+- [ ] Next: the remaining PRD phases, in the order set out in the design decisions
+- [ ] `app/dashboard/actions.ts` is now over 700 lines. Split it into `actions/` modules (habits, quests, profile, logs).
 
 ---
 

@@ -2,10 +2,32 @@
 
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { isValidTimeZone, scoreDailyLogUpdate, weekStartISO, writesPillars } from '@/lib/habits'
-import { addDays, questXp } from '@/lib/game'
-import { DEFAULT_HABIT_SEEDS, legacyLogFields } from '@/lib/quests'
+import { addDays, computeGameState, questXp } from '@/lib/game'
+import { DEFAULT_HABIT_SEEDS, DEVOTION_SEED, legacyLogFields } from '@/lib/quests'
+import {
+  CHARACTER,
+  DOMAINS,
+  bonusXp,
+  homeGroundsForLevel,
+  normalizeTag,
+  questBonus,
+  slotsForLevel,
+} from '@/lib/character'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
-import type { DayCompletions, GameData, Habit, Program, QuestEntry, SummaryMap } from '@/types/game'
+import type {
+  CharacterHistory,
+  DayCompletions,
+  Domain,
+  GameData,
+  Habit,
+  HistoryRow,
+  HudMode,
+  ProfileSettings,
+  Program,
+  QuestEntry,
+  SummaryMap,
+  TextScale,
+} from '@/types/game'
 import { revalidatePath } from 'next/cache'
 
 async function getUserId(): Promise<string> {
@@ -223,7 +245,8 @@ export async function syncStepsFromGarmin(date: string): Promise<{ steps: number
 // ── Game loop: habits, quest completions, programs ─────────────────────────────
 
 const HABIT_COLUMNS =
-  'id, legacy_key, name, icon_key, time_of_day, type, xp_value, sort_order, active_from, archived_on'
+  'id, legacy_key, name, icon_key, time_of_day, type, xp_value, sort_order, active_from, archived_on, domain, tags, optional'
+const PROFILE_COLUMNS = 'sworn_foes, home_grounds, hud_mode, text_scale'
 const PROGRAM_COLUMNS = 'id, name, start_date, length_days, hard_mode, status, ended_on'
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const PAGE = 1000
@@ -232,18 +255,30 @@ export interface HabitInput {
   name: string
   timeOfDay: Habit['time_of_day']
   type: Habit['type']
+  domain?: Domain | null
+  tags?: string[]
 }
 
 function assertDate(date: string): void {
   if (!ISO_DATE.test(date)) throw new Error('Invalid date')
 }
 
-function cleanHabitInput(input: HabitInput): { name: string; time_of_day: string; type: string } {
+function cleanHabitInput(input: HabitInput): Record<string, unknown> {
   const name = input.name.trim().slice(0, 60)
   if (!name) throw new Error('Habit name is required')
   if (!['morning', 'afternoon', 'evening'].includes(input.timeOfDay)) throw new Error('Invalid time of day')
   if (!['yes-no', 'count'].includes(input.type)) throw new Error('Invalid habit type')
-  return { name, time_of_day: input.timeOfDay, type: input.type }
+  const out: Record<string, unknown> = { name, time_of_day: input.timeOfDay, type: input.type }
+  if (input.domain !== undefined) {
+    if (input.domain !== null && !(input.domain in DOMAINS)) throw new Error('Invalid domain')
+    out.domain = input.domain
+  }
+  if (input.tags !== undefined) out.tags = cleanTags(input.tags, 8)
+  return out
+}
+
+function cleanTags(tags: string[], max: number): string[] {
+  return [...new Set(tags.map(normalizeTag).filter(Boolean))].slice(0, max)
 }
 
 /** Loads everything the game loop needs. Seeds the built-in habits on first use. */
@@ -272,7 +307,17 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     habits = seeded.data
   }
 
-  const [programs, completions, summaries] = await Promise.all([
+  if (!(habits ?? []).some((h) => h.domain === 'devotion')) {
+    const devotion = await supabase
+      .from('habits')
+      .insert({ ...DEVOTION_SEED, user_id: userId, active_from: today })
+      .select(HABIT_COLUMNS)
+      .single()
+    if (devotion.error) throw devotion.error
+    habits = [...(habits ?? []), devotion.data]
+  }
+
+  const [programs, completions, summaries, profile, history] = await Promise.all([
     supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId),
     supabase
       .from('habit_completions')
@@ -280,6 +325,8 @@ export async function getGameData(selectedDate: string, today: string): Promise<
       .eq('user_id', userId)
       .eq('log_date', selectedDate),
     loadSummaries(userId),
+    loadProfile(userId),
+    loadHistory(userId, today),
   ])
   if (programs.error) throw programs.error
   if (completions.error) throw completions.error
@@ -294,6 +341,87 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     programs: (programs.data ?? []) as Program[],
     summaries,
     dayCompletions,
+    profile,
+    history,
+  }
+}
+
+const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100 }
+
+function toProfile(row: Record<string, unknown> | null): ProfileSettings {
+  if (!row) return DEFAULT_PROFILE
+  return {
+    swornFoes: (row.sworn_foes as string[]) ?? [],
+    homeGrounds: ((row.home_grounds as Domain[]) ?? ['hearth']).filter((d) => d in DOMAINS),
+    hudMode: (row.hud_mode as HudMode) ?? 'full',
+    textScale: (row.text_scale as TextScale) ?? 100,
+  }
+}
+
+async function loadProfile(userId: string): Promise<ProfileSettings> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('user_id', userId).maybeSingle()
+  if (error) throw error
+  return toProfile(data)
+}
+
+/** Every done quest (for mastery) plus the weekly recaps and reflections attributes read. */
+async function loadHistory(userId: string, today: string): Promise<CharacterHistory> {
+  const supabase = await createServerSupabaseClient()
+  const windowStart = addDays(today, -(CHARACTER.windowDays + 6))
+  const completions: HistoryRow[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('habit_completions')
+      .select('habit_id, log_date, count')
+      .eq('user_id', userId)
+      .eq('done', true)
+      .order('log_date', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (error) throw error
+    for (const r of data ?? []) {
+      completions.push({ habitId: r.habit_id as string, date: r.log_date as string, count: r.count as number | null })
+    }
+    if (!data || data.length < PAGE) break
+  }
+  const [weekly, reflections] = await Promise.all([
+    supabase
+      .from('weekly_logs')
+      .select('week_start, had_social_event, did_pickleball_cardio, planned_hosted_event, gym_4_plus_times')
+      .eq('user_id', userId)
+      .gte('week_start', windowStart),
+    supabase
+      .from('daily_logs')
+      .select('log_date')
+      .eq('user_id', userId)
+      .gte('log_date', windowStart)
+      .not('evening_reflection', 'is', null)
+      .neq('evening_reflection', ''),
+  ])
+  if (weekly.error) throw weekly.error
+  if (reflections.error) throw reflections.error
+  return {
+    completions,
+    weekly: (weekly.data ?? []) as CharacterHistory['weekly'],
+    reflectionDays: (reflections.data ?? []).map((r) => r.log_date as string),
+  }
+}
+
+/** Lifetime weighted completions of one habit, not counting `exceptDate`. */
+async function habitLifetimeTotal(habitId: string, type: string, exceptDate: string): Promise<number> {
+  const supabase = await createServerSupabaseClient()
+  let total = 0
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('habit_completions')
+      .select('count')
+      .eq('habit_id', habitId)
+      .eq('done', true)
+      .neq('log_date', exceptDate)
+      .range(from, from + PAGE - 1)
+    if (error) throw error
+    for (const r of data ?? []) total += type === 'count' ? Math.max((r.count as number | null) ?? 1, 1) : 1
+    if (!data || data.length < PAGE) return total
   }
 }
 
@@ -324,13 +452,22 @@ export async function setQuestCompletion(habitId: string, date: string, entry: Q
 
   const { data: habit, error: habitError } = await supabase
     .from('habits')
-    .select('id, legacy_key, type, xp_value')
+    .select('id, legacy_key, type, xp_value, domain, tags')
     .eq('id', habitId)
     .eq('user_id', userId)
     .single()
   if (habitError) throw habitError
 
   const count = entry.done && habit.type === 'count' ? entry.count : null
+  // The character bonus is fixed now, at completion time.
+  let bonus = 0
+  if (entry.done) {
+    const [profile, lifetime] = await Promise.all([
+      loadProfile(userId),
+      habitLifetimeTotal(habitId, habit.type as string, date),
+    ])
+    bonus = bonusXp(questBonus(habit as Pick<Habit, 'tags' | 'domain'>, profile, lifetime))
+  }
   const { error } = await supabase.from('habit_completions').upsert(
     {
       user_id: userId,
@@ -338,7 +475,7 @@ export async function setQuestCompletion(habitId: string, date: string, entry: Q
       log_date: date,
       done: entry.done,
       count,
-      xp_awarded: entry.done ? questXp(habit as Pick<Habit, 'xp_value' | 'type'>, count) : 0,
+      xp_awarded: entry.done ? questXp(habit as Pick<Habit, 'xp_value' | 'type'>, count, bonus) : 0,
     },
     { onConflict: 'habit_id,log_date' }
   )
@@ -500,4 +637,71 @@ export async function abandonProgram(programId: string, today: string): Promise<
     .eq('id', programId)
     .eq('user_id', userId)
   if (error) throw error
+}
+
+// ── Character ─────────────────────────────────────────────────────
+
+async function saveProfile(fields: Record<string, unknown>): Promise<void> {
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ user_id: userId, ...fields, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  if (error) throw error
+}
+
+/** Current level, derived the same way the dashboard derives it. */
+async function currentLevel(today: string): Promise<number> {
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const [habits, programs, summaries] = await Promise.all([
+    supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId),
+    supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId),
+    loadSummaries(userId),
+  ])
+  if (habits.error) throw habits.error
+  if (programs.error) throw programs.error
+  return computeGameState({
+    habits: (habits.data ?? []) as Habit[],
+    programs: (programs.data ?? []) as Program[],
+    summaries,
+    today,
+  }).level
+}
+
+/** Names the Sworn Foes. Slots open at levels 1, 6 and 10. */
+export async function saveSwornFoes(foes: string[], today: string): Promise<string[]> {
+  assertDate(today)
+  const slots = slotsForLevel(await currentLevel(today))
+  const clean = cleanTags(foes, slots)
+  await saveProfile({ sworn_foes: clean })
+  return clean
+}
+
+/** Brings the stored Home Grounds up to the ones the current level has earned. */
+export async function syncHomeGrounds(today: string): Promise<Domain[]> {
+  assertDate(today)
+  const grounds = homeGroundsForLevel(await currentLevel(today))
+  await saveProfile({ home_grounds: grounds })
+  return grounds
+}
+
+export async function saveDisplaySettings(hudMode: HudMode, textScale: TextScale): Promise<void> {
+  if (!['full', 'minimal', 'off'].includes(hudMode)) throw new Error('Invalid HUD mode')
+  if (![100, 115, 130].includes(textScale)) throw new Error('Invalid text size')
+  await saveProfile({ hud_mode: hudMode, text_scale: textScale })
+}
+
+/** Sets the tags on a quest (a tag matching a Sworn Foe earns the foe bonus). */
+export async function setHabitTags(habitId: string, tags: string[]): Promise<string[]> {
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const clean = cleanTags(tags, 8)
+  const { error } = await supabase
+    .from('habits')
+    .update({ tags: clean, updated_at: new Date().toISOString() })
+    .eq('id', habitId)
+    .eq('user_id', userId)
+  if (error) throw error
+  return clean
 }

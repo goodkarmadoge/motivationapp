@@ -12,6 +12,7 @@ interface QuestCardProps {
   onChange: (entry: QuestEntry) => void
   onEdit: () => void
   onRemove: () => void
+  bonus?: number
   index?: number
 }
 
@@ -28,11 +29,11 @@ function DotsIcon() {
 const MENU_ITEM = 'w-full px-4 py-2.5 text-left text-xs transition-colors'
 
 /** One daily quest: tap to complete, pick a count, or edit it from the menu. */
-export function QuestCard({ habit, entry, onChange, onEdit, onRemove, index = 0 }: QuestCardProps) {
+export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0, index = 0 }: QuestCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const done = entry.done
   const isCount = habit.type === 'count'
-  const xp = questXp(habit, done ? entry.count : null)
+  const xp = questXp(habit, done ? entry.count : null, bonus)
 
   function toggle() {
     if (menuOpen) return setMenuOpen(false)
@@ -136,7 +137,11 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, index = 0 
 
       <p className={cn('mt-3 text-[10px] uppercase tracking-widest font-semibold tabular-nums transition-colors duration-300', done ? 'text-[#C8A96E]/70' : 'text-white/18')}>
         {done ? `+${xp} XP` : `${xp} XP`}
+        {bonus > 0 && <span className="ml-1 normal-case tracking-normal text-[#C8A96E]/60">(+{bonus} bonus)</span>}
       </p>
+      {habit.optional && (
+        <p className="mt-1 text-[9px] uppercase tracking-widest text-white/25">Optional · no streak</p>
+      )}
     </div>
   )
 }

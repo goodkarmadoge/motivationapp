@@ -4,6 +4,41 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.4.0] — 2026-12-12
+
+Phase 1 of the Motivation Game: Character. The hero gets a sheet, attributes, mastery and a season rank, and Karma reacts to the day.
+
+### Added
+- **Migration `006_character.sql`**
+  - `habits` gains `domain`, `tags` and `optional`. Built-in habits are given domains.
+  - Each user gets an optional quest, "Watched or followed the Warriors" (Devotion). It earns XP but does not count toward the day's bar or the streak.
+  - `daily_quest_summary` leaves optional quests out of `done_count`.
+  - `profiles` gains `class`, `sworn_foes`, `home_grounds`, `hud_mode` and `text_scale`.
+- `lib/character.ts` — pure rules, with tests in `lib/character.test.ts`:
+  - **Seven attributes** (1–20), each read from the last 66 days: Vigor, Craft, Focus, Spirit, Presence, Bond and Devotion. A stat reaches 20 when its quests are done on about 70% of days, or 35% for Devotion. A habit younger than 14 days is judged on 14 days, so one tick can't max a stat.
+  - **Mastery** M1–M7 per quest (1, 7, 21, 45, 66, 150, 365 completions). M5 and above earn +1 XP.
+  - **Season rank** from XP earned in the current 66-day season: Ember, Kindled, Tempered, Forged, Gilded, Radiant.
+  - **Sworn Foes** (+2 XP on quests tagged against them) and **Home Grounds** (+1 XP). Hearth comes first and Court opens at level 6. A second and third slot open at levels 6 and 10.
+  - **Karma's mood** (asleep, alert, proud, zoomies, waiting) from the day's progress, the walk and the hour.
+- **Four tabs:** Quests, Hero, Camp and Chronicle.
+  - **Hero** holds the character card, attributes, Sworn Foe, Home Ground and Mastery. Goals, Reflection and Week Recap sit under Oaths, with display settings last.
+  - **Camp** holds the Core Pillars.
+  - **Chronicle** holds the charts and AI insight.
+- **HUD** in three modes: Full, Minimal and Off.
+  - **Full:** the level bar in a rank-coloured frame, plus a thin line pinned to the top after scrolling.
+  - **Minimal:** the line only.
+  - **Off:** nothing.
+- **Text size** setting: 100%, 115% or 130%.
+- **Karma card** on today's Quests tab, using the six poses in `public/karma/`.
+- Quest cards show bonus XP and mark optional quests. Rank tier colours are `--color-tier-1..6` in `globals.css`. The UI respects `prefers-reduced-motion`.
+- Server Actions: `saveSwornFoes`, `syncHomeGrounds`, `saveDisplaySettings` and `setHabitTags`. `setQuestCompletion` now stores the bonus in `xp_awarded`.
+
+### Changed
+- Optional quests don't count toward the day's quest total, the section counts or the streak.
+- `computeGameState` also returns `seasonXp`.
+
+---
+
 ## [0.3.0] — 2026-12-10
 
 Game loop. Habits become daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode.

@@ -55,16 +55,25 @@ export function isHabitActiveOn(habit: Habit, date: string): boolean {
   return habit.active_from <= date && (habit.archived_on === null || date < habit.archived_on)
 }
 
+/** Active quests that count toward the day's bar (optional quests never do). */
+export function requiredHabitsOn(habits: Habit[], date: string): Habit[] {
+  return habits.filter((h) => !h.optional && isHabitActiveOn(h, date))
+}
+
 export function activeHabitsOn(habits: Habit[], date: string): Habit[] {
   return habits
     .filter((h) => isHabitActiveOn(h, date))
     .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
 }
 
-/** XP a single quest pays when ticked. */
-export function questXp(habit: Pick<Habit, 'xp_value' | 'type'>, count: number | null): number {
+/**
+ * XP a single quest pays when ticked. `bonus` is the character bonus
+ * (Sworn Foe, Home Ground, mastery) from lib/character.ts, fixed at
+ * completion time like the rest of the award.
+ */
+export function questXp(habit: Pick<Habit, 'xp_value' | 'type'>, count: number | null, bonus = 0): number {
   const extra = habit.type === 'count' ? Math.max((count ?? 1) - 1, 0) : 0
-  return habit.xp_value + extra * RULES.countStepXp
+  return habit.xp_value + extra * RULES.countStepXp + bonus
 }
 
 /** Quests needed for a day to count toward the streak. */
@@ -93,6 +102,8 @@ interface ComputeInput {
   summaries: SummaryMap
   programs: Program[]
   today: string
+  /** First day of the current season; season XP is XP earned from this day on. */
+  seasonStart?: string
 }
 
 interface Run {
@@ -130,7 +141,7 @@ function runOn(runs: Run[], date: string): Run | null {
   return null
 }
 
-export function computeGameState({ habits, summaries, programs, today }: ComputeInput): GameState {
+export function computeGameState({ habits, summaries, programs, today, seasonStart }: ComputeInput): GameState {
   const runs: Run[] = [...programs]
     .sort((a, b) => b.start_date.localeCompare(a.start_date))
     .map((program) => ({ program, run: 0, daysHit: 0, restarts: 0, completedOn: null }))
@@ -145,10 +156,12 @@ export function computeGameState({ habits, summaries, programs, today }: Compute
   let todayTarget = 0
   let todayCounts = false
 
+  let xpBeforeSeason = 0
   const start = firstDay(summaries, programs, today)
   for (let date = start; date <= today; date = addDays(date, 1)) {
+    if (date === seasonStart) xpBeforeSeason = xp
     const day = summaries[date] ?? EMPTY_DAY
-    const total = habits.filter((h) => isHabitActiveOn(h, date)).length
+    const total = requiredHabitsOn(habits, date).length
     const run = runOn(runs, date)
     const hard = run?.program.hard_mode ?? false
     const target = dayTarget(total, hard)
@@ -207,8 +220,10 @@ export function computeGameState({ habits, summaries, programs, today }: Compute
   }
 
   const level = levelFromXp(xp)
+  const seasonBegun = seasonStart !== undefined && seasonStart >= start
   return {
     totalXp: xp,
+    seasonXp: Math.max(0, xp - (seasonBegun ? xpBeforeSeason : 0)),
     level,
     xpIntoLevel: xp - levelStartXp(level),
     xpForLevel: levelStartXp(level + 1) - levelStartXp(level),
