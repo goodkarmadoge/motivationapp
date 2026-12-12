@@ -21,7 +21,7 @@ export function YesNoToggle({ value, onChange, size = 'md' }: YesNoToggleProps) 
         className={cn(
           base,
           value
-            ? 'bg-white/90 text-[#0E0C0A]'
+            ? 'bg-white/90 text-[#0B0A09]'
             : 'bg-white/[0.05] text-white/30 border border-white/[0.07] hover:bg-white/[0.09] hover:text-white/55'
         )}
       >
@@ -33,7 +33,7 @@ export function YesNoToggle({ value, onChange, size = 'md' }: YesNoToggleProps) 
         className={cn(
           base,
           !value
-            ? 'bg-white/90 text-[#0E0C0A]'
+            ? 'bg-white/90 text-[#0B0A09]'
             : 'bg-white/[0.05] text-white/30 border border-white/[0.07] hover:bg-white/[0.09] hover:text-white/55'
         )}
       >

@@ -41,7 +41,7 @@ export function MotivationWordmark({ size = 'md', className, orientation = 'hori
       )}
     >
       <MotivationLogoMark size={logoSize} />
-      <span className={cn(textClass, 'journal-title leading-none')}>Motivation</span>
+      <span className={cn(textClass, 'rpg-title leading-none')}>Motivation</span>
     </div>
   )
 }

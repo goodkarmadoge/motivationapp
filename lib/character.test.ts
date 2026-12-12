@@ -5,6 +5,10 @@ import {
   attributeScore,
   bonusXp,
   computeAttributes,
+  computeBond,
+  traitRatings,
+  habitStreak,
+  ATTRIBUTES,
   homeGroundsForLevel,
   karmaMood,
   lifetimeTotals,
@@ -47,7 +51,7 @@ function daily(habitId: string, n: number, count: number | null = null): Complet
 
 test('a fresh character has every attribute at 1', () => {
   const a = computeAttributes({ habits: [], completions: [], weekly: [], reflectionDays: [], today: TODAY })
-  assert.deepEqual(Object.values(a), [1, 1, 1, 1, 1, 1, 1])
+  assert.deepEqual(Object.values(a), [1, 1, 1, 1, 1])
 })
 
 test('attribute score: 1 + round(19 × points / target), clamped', () => {
@@ -91,32 +95,32 @@ test('a habit younger than 14 days is judged on 14', () => {
   assert.equal(half.focus, 11)
 })
 
-test('cooking counts weigh more toward Craft, capped at 3', () => {
+test('cooking counts weigh more toward Discipline, capped at 3', () => {
   const cook = habit('cook', { domain: 'hearth', type: 'count' })
   // 10 days × count 3 = 30 points of 46.2 → 1 + round(12.34) = 13
   const a = computeAttributes({ habits: [cook], completions: daily('cook', 10, 3), weekly: [], reflectionDays: [], today: TODAY })
-  assert.equal(a.craft, 13)
+  assert.equal(a.discipline, 13)
   const b = computeAttributes({ habits: [cook], completions: daily('cook', 10, 9), weekly: [], reflectionDays: [], today: TODAY })
-  assert.equal(b.craft, 13)
+  assert.equal(b.discipline, 13)
 })
 
-test('Walk Karma feeds both Vigor and Bond', () => {
+test('Walk Karma feeds both Strength and Bond', () => {
   const walk = habit('walk', { domain: 'trail', legacy_key: 'habit_walk_karma' })
   const a = computeAttributes({ habits: [walk], completions: daily('walk', 47), weekly: [], reflectionDays: [], today: TODAY })
-  assert.equal(a.bond, 20)
-  // Vigor's target also carries the weekly cardio/gym flags:
+  assert.equal(computeBond({ habits: [walk], completions: daily('walk', 47), weekly: [], reflectionDays: [], today: TODAY }), 20)
+  // Strength's target also carries the weekly cardio/gym flags:
   // 46.2 + 2 × (10 weeks × 0.7 × 3) = 46.2 + 42 = 88.2; 47 / 88.2 → 1 + round(10.12) = 11
-  assert.equal(a.vigor, 11)
+  assert.equal(a.strength, 11)
 })
 
-test('Devotion needs about 2–3 game days a week, and the quest is optional', () => {
+test('game days followed feed Confidence at the Devotion pace (2–3 a week)', () => {
   const dev = habit('dev', { domain: 'devotion', optional: true })
-  // target = 66 × 0.35 = 23.1 → 24 game days is a 20
+  // target = 66 × 0.35 = 23.1, plus Confidence's social flags (42) = 65.1; 24 days → 1 + round(7.0) = 8
   const a = computeAttributes({ habits: [dev], completions: daily('dev', 24), weekly: [], reflectionDays: [], today: TODAY })
-  assert.equal(a.devotion, 20)
+  assert.equal(a.confidence, 8)
 })
 
-test('weekly recap flags feed Presence; reflections feed Spirit', () => {
+test('weekly recap flags feed Confidence; reflections feed Wisdom', () => {
   const weekly = Array.from({ length: 4 }, (_, i) => ({
     week_start: addDays(TODAY, -7 * i - 1),
     had_social_event: true,
@@ -126,10 +130,10 @@ test('weekly recap flags feed Presence; reflections feed Spirit', () => {
   }))
   const reflections = Array.from({ length: 23 }, (_, i) => addDays(TODAY, -i))
   const a = computeAttributes({ habits: [], completions: [], weekly, reflectionDays: reflections, today: TODAY })
-  // Presence: (4 + 1) × 3 = 15 of 42 → 1 + round(6.79) = 8
-  assert.equal(a.presence, 8)
-  // Spirit: 23 of 46.2 → 10
-  assert.equal(a.spirit, 10)
+  // Confidence: (4 + 1) × 3 = 15 of 42 → 1 + round(6.79) = 8
+  assert.equal(a.confidence, 8)
+  // Wisdom: 23 of 46.2 → 10
+  assert.equal(a.wisdom, 10)
 })
 
 test('mastery levels follow 1, 7, 21, 45, 66, 150, 365', () => {
@@ -229,6 +233,35 @@ test('CHARACTER window is 66 days', () => {
 test('a brand-new habit cannot max its attribute in one day', () => {
   const fan = habit('fan', { domain: 'devotion', optional: true, active_from: TODAY })
   const a = computeAttributes({ habits: [fan], completions: daily('fan', 1), weekly: [], reflectionDays: [], today: TODAY })
-  // target = 14 days × 0.35 = 4.9 → 1 + round(19 / 4.9) = 5
-  assert.equal(a.devotion, 5)
+  // target = 14 days × 0.35 + 42 (flags) = 46.9 → 1 + round(19 / 46.9) = 1
+  assert.equal(a.confidence, 1)
+})
+
+test('the five traits are Wisdom, Confidence, Strength, Discipline, Focus', () => {
+  assert.deepEqual(ATTRIBUTES.map((a) => a.key), ['wisdom', 'confidence', 'strength', 'discipline', 'focus'])
+})
+
+test('reading feeds both Focus and Wisdom', () => {
+  const read = habit('read', { domain: 'desk', legacy_key: 'habit_read_podcast' })
+  const a = computeAttributes({ habits: [read], completions: daily('read', 47), weekly: [], reflectionDays: [], today: TODAY })
+  assert.equal(a.focus, 20)
+  // Wisdom's target is the reading days plus reflections: 46.2 + 46.2 → 47 / 92.4 → 1 + round(9.66) = 11
+  assert.equal(a.wisdom, 11)
+})
+
+test('trait rating: 10 a point, lifetime; gained counts the last 7 days', () => {
+  const desk = habit('desk', { domain: 'desk' })
+  // 100 days of Desk, every day: rating 1,000, gained 70, form 20
+  const r = traitRatings({ habits: [desk], completions: daily('desk', 100), weekly: [], reflectionDays: [], today: TODAY })
+  assert.deepEqual(r.focus, { rating: 1000, gained: 70, form: 20 })
+  assert.deepEqual(r.strength, { rating: 0, gained: 0, form: 1 })
+})
+
+test('quest streak counts back from today, or from yesterday before today is ticked', () => {
+  const rows = daily('desk', 5)
+  assert.equal(habitStreak(rows, 'desk', TODAY), 5)
+  const notToday = rows.filter((r) => r.date !== TODAY)
+  assert.equal(habitStreak(notToday, 'desk', TODAY), 4)
+  assert.equal(habitStreak(rows, 'other', TODAY), 0)
+  assert.equal(habitStreak(rows.filter((r) => r.date !== addDays(TODAY, -2)), 'desk', TODAY), 2)
 })

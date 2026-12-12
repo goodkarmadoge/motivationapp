@@ -76,41 +76,41 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
     <section className="mb-8 animate-fade-up">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 className="journal-title text-lg leading-tight">Ledger</h2>
-          <p className="mt-0.5 font-serif text-[13px] italic text-[#E3CB92]/45">Tap a pillar score to correct it</p>
+          <h2 className="rpg-title text-lg leading-tight">Ledger</h2>
+          <p className="mt-1 rpg-hint">Tap a pillar score to correct it</p>
         </div>
         <div className="flex items-center gap-2 text-[11px]">
-          <span className="journal-label">From</span>
+          <span className="rpg-label">From</span>
           <input
             type="date"
             value={filterFrom}
             onChange={(e) => setFilterFrom(e.target.value)}
-            className="border border-[#C8A96E]/15 bg-[#17130F] text-white/80 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-[#C8A96E]/40 transition-colors"
+            className="border border-[#FF6B1A]/15 bg-[#1B1815] text-white/80 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-[#FF6B1A]/40 transition-colors"
             style={{ colorScheme: 'dark' }}
           />
-          <span className="journal-label">To</span>
+          <span className="rpg-label">To</span>
           <input
             type="date"
             value={filterTo}
             onChange={(e) => setFilterTo(e.target.value)}
-            className="border border-[#C8A96E]/15 bg-[#17130F] text-white/80 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-[#C8A96E]/40 transition-colors"
+            className="border border-[#FF6B1A]/15 bg-[#1B1815] text-white/80 rounded-full px-2.5 py-1 text-xs focus:outline-none focus:border-[#FF6B1A]/40 transition-colors"
             style={{ colorScheme: 'dark' }}
           />
         </div>
       </div>
 
-      <div className="journal-card overflow-x-auto">
+      <div className="rpg-card overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="border-b border-[#C8A96E]/15">
+            <tr className="border-b border-[#FF6B1A]/15">
               <th
-                className="px-3 py-2.5 text-left journal-label cursor-pointer whitespace-nowrap hover:text-[#F6EBCB] transition-colors"
+                className="px-3 py-2.5 text-left rpg-label cursor-pointer whitespace-nowrap hover:text-[#F3EAD8] transition-colors"
                 onClick={() => toggleSort('log_date')}
               >
                 Date <SortIcon active={sortKey === 'log_date'} dir={sortDir} />
               </th>
               <th
-                className="px-3 py-2.5 text-left journal-label cursor-pointer whitespace-nowrap hover:text-[#F6EBCB] transition-colors"
+                className="px-3 py-2.5 text-left rpg-label cursor-pointer whitespace-nowrap hover:text-[#F3EAD8] transition-colors"
                 onClick={() => toggleSort('daily_score')}
               >
                 Score <SortIcon active={sortKey === 'daily_score'} dir={sortDir} />
@@ -140,13 +140,13 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
               </tr>
             )}
             {filtered.map((log) => (
-              <tr key={log.log_date} className="border-b border-[#C8A96E]/[0.06] last:border-0 hover:bg-[#C8A96E]/[0.04] transition-colors">
-                <td className="px-3 py-2 font-serif text-[#E3CB92]/70 whitespace-nowrap">{shortDate(log.log_date)}</td>
+              <tr key={log.log_date} className="border-b border-[#FF6B1A]/[0.06] last:border-0 hover:bg-[#FF6B1A]/[0.04] transition-colors">
+                <td className="px-3 py-2 font-display text-[#F3EAD8]/70 whitespace-nowrap">{shortDate(log.log_date)}</td>
                 <td className="px-3 py-2">
                   <span className="flex items-center gap-2">
-                    <span className="w-5 font-semibold text-[#F6EBCB] tabular-nums">{log.daily_score}</span>
-                    <span className="h-1 w-10 overflow-hidden rounded-full bg-[#C8A96E]/10">
-                      <span className="block h-full rounded-full bg-[#C8A96E]" style={{ width: `${Math.min(100, (log.daily_score / Math.max(log.max_possible_score || 25, 1)) * 100)}%` }} />
+                    <span className="w-5 font-semibold text-[#F3EAD8] tabular-nums">{log.daily_score}</span>
+                    <span className="h-1 w-10 overflow-hidden rounded-full bg-[#FF6B1A]/10">
+                      <span className="block h-full rounded-full bg-[#FF6B1A]" style={{ width: `${Math.min(100, (log.daily_score / Math.max(log.max_possible_score || 25, 1)) * 100)}%` }} />
                     </span>
                   </span>
                 </td>
@@ -183,7 +183,7 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
                     <td key={h.key} className="px-3 py-2 text-center">
                       <span
                         aria-label={done ? 'done' : 'not done'}
-                        className={cn('inline-block h-2 w-2 rounded-full', done ? 'bg-[#C8A96E]' : 'border border-white/15')}
+                        className={cn('inline-block h-2 w-2 rounded-full', done ? 'bg-[#FF6B1A]' : 'border border-white/15')}
                       />
                     </td>
                   )

@@ -94,7 +94,7 @@ export function CreateHabitModal({ habit, onSave, onClose }: CreateHabitModalPro
                 onClick={() => setTimeOfDay(t)}
                 className={`py-2.5 rounded-xl text-sm font-medium transition-all capitalize ${
                   timeOfDay === t
-                    ? 'bg-[#C8A96E]/15 border border-[#C8A96E]/40 text-[#C8A96E]'
+                    ? 'bg-[#FF6B1A]/15 border border-[#FF6B1A]/40 text-[#FF6B1A]'
                     : 'bg-white/[0.04] border border-white/[0.07] text-white/45 hover:border-white/[0.15] hover:text-white/70'
                 }`}
               >
@@ -117,7 +117,7 @@ export function CreateHabitModal({ habit, onSave, onClose }: CreateHabitModalPro
                 onClick={() => setType(t)}
                 className={`py-2.5 rounded-xl text-sm font-medium transition-all ${
                   type === t
-                    ? 'bg-[#C8A96E]/15 border border-[#C8A96E]/40 text-[#C8A96E]'
+                    ? 'bg-[#FF6B1A]/15 border border-[#FF6B1A]/40 text-[#FF6B1A]'
                     : 'bg-white/[0.04] border border-white/[0.07] text-white/45 hover:border-white/[0.15] hover:text-white/70'
                 }`}
               >

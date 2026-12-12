@@ -4,7 +4,7 @@ import { trialByKey } from '@/lib/deeds'
 import type { Feats } from '@/components/game/use-feats'
 
 /** Tier colours: unearned, then bronze, silver, gold (the rank palette). */
-const TIER = ['rgba(255,255,255,0.12)', '#B9825A', '#A9AEB4', '#E3CB92']
+const TIER = ['rgba(255,255,255,0.12)', '#B9825A', '#A9AEB4', '#F3EAD8']
 
 function Medallion({ tier, oneOff }: { tier: number; oneOff: boolean }) {
   const color = TIER[oneOff && tier > 0 ? 3 : tier]
@@ -27,9 +27,9 @@ export function DeedsCard({ feats }: { feats: Feats }) {
   const earned = feats.deeds.filter((d) => d.tier > 0).length
 
   return (
-    <section className="mb-5 journal-card p-4">
+    <section className="mb-5 rpg-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="journal-label">Deeds</h3>
+        <h3 className="rpg-label">Deeds</h3>
         <span className="text-[10px] tabular-nums text-white/30">{earned} of {feats.deeds.length}</span>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
@@ -48,7 +48,7 @@ export function DeedsCard({ feats }: { feats: Feats }) {
         ))}
       </ul>
 
-      <h4 className="mb-2 mt-5 journal-label">Trophies</h4>
+      <h4 className="mb-2 mt-5 rpg-label">Trophies</h4>
       {feats.trophies.length === 0 ? (
         <p className="text-xs text-white/35">Finish a Weekly Trial to earn one.</p>
       ) : (
@@ -59,7 +59,7 @@ export function DeedsCard({ feats }: { feats: Feats }) {
               <li
                 key={t.weekStart}
                 title={trial?.flavour}
-                className="flex items-center gap-1.5 rounded-full border border-[#C8A96E]/30 bg-[#C8A96E]/[0.08] px-2.5 py-1 text-[11px] text-[#E3CB92]"
+                className="flex items-center gap-1.5 rounded-full border border-[#FF6B1A]/30 bg-[#FF6B1A]/[0.08] px-2.5 py-1 text-[11px] text-[#F3EAD8]"
               >
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M8 4h8v5a4 4 0 0 1-8 0V4zM12 13v4M9 20h6" />

@@ -4,7 +4,7 @@ import { TRAILCRAFT, type RollResult } from '@/lib/trailcraft'
 import type { Habit } from '@/types/game'
 import type { Trail } from './use-trail'
 
-const GOLD = '#C8A96E'
+const GOLD = '#FF6B1A'
 
 const RESULT_STYLE: Record<RollResult, { color: string; line: (quest: string) => string }> = {
   map: { color: '#F43F5E', line: () => 'Karma ate the map. No bonus today.' },
@@ -48,11 +48,11 @@ export function RollCard({ trail, habits }: { trail: Trail; habits: Habit[] }) {
   const modTotal = day?.roll ? day.modifier : trail.modifiers.reduce((s, m) => s + m.value, 0)
 
   return (
-    <section className="mb-6 flex items-center gap-4 journal-card p-4 animate-fade-up">
+    <section className="mb-6 flex items-center gap-4 rpg-card p-4 animate-fade-up">
       <Die value={day?.roll ?? null} color={style?.color ?? GOLD} rolling={busy} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="journal-label">Trail roll</h3>
+          <h3 className="rpg-label">Trail roll</h3>
           <SparkPips held={trail.sparks} />
         </div>
         {outcome && style ? (

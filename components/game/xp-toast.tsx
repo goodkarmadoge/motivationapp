@@ -40,7 +40,7 @@ export function XpToast({ totalXp, level }: XpToastProps) {
         key={toast.id}
         className={`animate-scale-in rounded-full border px-4 py-2 text-sm font-semibold tabular-nums shadow-xl backdrop-blur ${
           gained
-            ? 'border-[#C8A96E]/40 bg-[#1a1711]/95 text-[#C8A96E]'
+            ? 'border-[#FF6B1A]/40 bg-[#1a1711]/95 text-[#FF6B1A]'
             : 'border-white/[0.1] bg-[#161616]/95 text-white/55'
         }`}
       >

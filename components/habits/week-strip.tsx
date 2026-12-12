@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Ring } from '@/components/ui/ring'
+import { Bar } from '@/components/ui/bar'
 import { addDays, dayTarget, requiredHabitsOn } from '@/lib/game'
 import { RING_COLORS } from '@/lib/palette'
 import { cn } from '@/lib/utils'
@@ -15,7 +15,7 @@ interface WeekStripProps {
   today: string
 }
 
-/** The last seven days as small rings. A full ring met the bar; tap a day to open it. */
+/** The last seven days as small bars. A tick means the day met the bar; tap a day to open it. */
 export function WeekStrip({ game, selectedDate, today }: WeekStripProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -52,13 +52,14 @@ export function WeekStrip({ game, selectedDate, today }: WeekStripProps) {
             <span className={cn('text-[10px] font-semibold', selected ? 'text-white/85' : 'text-white/30')}>
               {LETTERS[dow]}
             </span>
-            <Ring value={total > 0 ? shownDone / total : 0} color={RING_COLORS.quests} size={30} stroke={4}>
+            <span className="flex h-3 items-center" aria-hidden="true">
               {counts && (
-                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke={RING_COLORS.quests} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke={RING_COLORS.quests} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 13l4 4L19 7" />
                 </svg>
               )}
-            </Ring>
+            </span>
+            <Bar value={total > 0 ? shownDone / total : 0} color={RING_COLORS.quests} height={5} className="w-7" />
             <span className={cn('text-[10px] tabular-nums', selected ? 'text-white/70' : 'text-white/25')}>
               {Number(date.slice(8))}
             </span>

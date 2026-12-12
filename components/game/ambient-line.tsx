@@ -6,7 +6,7 @@ export function AmbientLine({ line }: { line: string | null }) {
   return (
     <p
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-40 mx-auto w-fit rounded-full border border-white/[0.08] bg-[#0E0C0A]/90 px-4 py-2 text-xs italic text-white/60 animate-fade-up"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-40 mx-auto w-fit rounded-full border border-white/[0.08] bg-[#0B0A09]/90 px-4 py-2 text-xs italic text-white/60 animate-fade-up"
     >
       {line}
     </p>

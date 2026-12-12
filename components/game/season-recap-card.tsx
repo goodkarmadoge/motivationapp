@@ -18,7 +18,7 @@ interface SeasonRecapCardProps {
 
 function Stat({ value, label }: { value: number | string; label: string }) {
   return (
-    <div className="flex-1 journal-tile px-2 py-2.5 text-center">
+    <div className="flex-1 rpg-tile px-2 py-2.5 text-center">
       <p className="text-xl font-bold tabular-nums text-white/90">{value}</p>
       <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-white/35">{label}</p>
     </div>
@@ -33,10 +33,10 @@ export function SeasonRecapCard({ feats, dismissible }: SeasonRecapCardProps) {
   const maxPoints = recap.attributes[0]?.points ?? 1
 
   return (
-    <section className="mb-6 journal-card p-4 animate-fade-up" aria-label={`Season ${recap.number} recap`}>
+    <section className="mb-6 rpg-card p-4 animate-fade-up" aria-label={`Season ${recap.number} recap`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="journal-label">Season {recap.number} recap</h3>
+          <h3 className="rpg-label">Season {recap.number} recap</h3>
           <p className="mt-0.5 text-[11px] text-white/35">
             {formatShortDate(recap.start)} – {formatShortDate(recap.end)}
           </p>
@@ -80,7 +80,7 @@ export function SeasonRecapCard({ feats, dismissible }: SeasonRecapCardProps) {
       {recap.deeds.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {recap.deeds.map((d) => (
-            <li key={`${d.key}${d.tier}`} className="rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: `${GOLD}55`, color: '#E3CB92' }}>
+            <li key={`${d.key}${d.tier}`} className="rounded-full border px-2 py-0.5 text-[11px]" style={{ borderColor: `${GOLD}55`, color: '#F3EAD8' }}>
               {d.name}{d.oneOff ? '' : ` ${DEEDS_RULES.tierNames[d.tier - 1]}`}
             </li>
           ))}

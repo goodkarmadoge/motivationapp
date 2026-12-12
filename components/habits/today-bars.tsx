@@ -1,5 +1,6 @@
 'use client'
 
+import { Bar } from '@/components/ui/bar'
 import { RING_COLORS } from '@/lib/palette'
 import { RULES } from '@/lib/game'
 import type { GameState } from '@/types/game'
@@ -21,43 +22,8 @@ interface Band {
   pct: number
 }
 
-const SIZE = 148
-const STROKE = 13
-const GAP = 3
-
-/** Three nested arcs, outermost first, drawn from 12 o'clock. */
-function Rings({ bands }: { bands: Band[] }) {
-  return (
-    <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="-rotate-90 shrink-0" aria-hidden>
-      {bands.map((b, i) => {
-        const r = SIZE / 2 - STROKE / 2 - i * (STROKE + GAP)
-        const c = 2 * Math.PI * r
-        const pct = Math.min(Math.max(b.pct, 0), 1)
-        return (
-          <g key={b.key}>
-            <circle cx={SIZE / 2} cy={SIZE / 2} r={r} fill="none" stroke={b.color} strokeOpacity={0.2} strokeWidth={STROKE} />
-            <circle
-              cx={SIZE / 2}
-              cy={SIZE / 2}
-              r={r}
-              fill="none"
-              stroke={b.color}
-              strokeWidth={STROKE}
-              strokeLinecap="round"
-              strokeDasharray={c}
-              strokeDashoffset={c * (1 - pct)}
-              className="transition-[stroke-dashoffset] duration-700 ease-out"
-              style={pct > 0 ? { filter: `drop-shadow(0 0 5px ${b.color}80)` } : undefined}
-            />
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
-
 /** Today at a glance: quests toward the bar, XP toward the next level, and the streak or program. */
-export function TodayRings({ state }: { state: GameState }) {
+export function TodayBars({ state }: { state: GameState }) {
   const { todayDone, todayTotal, todayTarget, xpIntoLevel, xpForLevel, level, currentStreak, program } = state
   const goal = nextMilestone(currentStreak)
   const inProgram = program && !program.completed && program.fallenOnDay === null
@@ -86,20 +52,22 @@ export function TodayRings({ state }: { state: GameState }) {
 
   return (
     <section
-      className="mb-6 flex items-center gap-5 journal-card p-5 animate-fade-up"
+      className="mb-6 rpg-card p-5 animate-fade-up"
       aria-label={bands.map((b) => `${b.label} ${b.value}${b.of}`).join(', ')}
     >
-      <Rings bands={bands} />
-      <ul className="flex-1 space-y-3">
+      <ul className="space-y-3.5">
         {bands.map((b) => (
           <li key={b.key}>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: b.color }}>
-              {b.label}
-            </p>
-            <p className="tabular-nums leading-tight">
-              <span className="text-2xl font-semibold text-white/90">{b.value}</span>
-              <span className="text-sm text-white/30">{b.of}</span>
-            </p>
+            <div className="flex items-baseline justify-between">
+              <span className="rpg-label" style={{ color: b.color }}>
+                {b.label}
+              </span>
+              <span className="tabular-nums leading-none">
+                <span className="font-display text-xl font-black text-white/90">{b.value}</span>
+                <span className="font-mono text-xs text-white/30">{b.of}</span>
+              </span>
+            </div>
+            <Bar value={b.pct} color={b.color} segments={b.key === 'quests' ? Math.max(Number(b.of.slice(1)), 1) : undefined} height={8} className="mt-1.5" />
           </li>
         ))}
       </ul>
