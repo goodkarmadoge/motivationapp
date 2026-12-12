@@ -24,7 +24,7 @@ export function PillarChart({ logs }: PillarChartProps) {
   if (data.length === 0) {
     return (
       <section className="mb-8 animate-fade-up">
-        <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] p-6">
+        <div className="journal-tile p-6">
           <p className="text-sm text-white/40 text-center">
             No pillar data yet — start logging to see trends.
           </p>
@@ -43,7 +43,7 @@ export function PillarChart({ logs }: PillarChartProps) {
           Daily scores (1–5) over time
         </p>
       </div>
-      <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] p-4">
+      <div className="journal-tile p-4">
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />

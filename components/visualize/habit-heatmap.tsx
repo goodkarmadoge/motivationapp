@@ -52,7 +52,7 @@ export function HabitHeatmap({ logs }: HabitHeatmapProps) {
           Daily score intensity — last 12 weeks
         </p>
       </div>
-      <div className="rounded-2xl border border-white/[0.05] bg-white/[0.03] p-4">
+      <div className="journal-tile p-4">
         <div className="overflow-x-auto pb-1">
           <div
             className="grid gap-1"

@@ -8,9 +8,9 @@ import type { Character } from '@/components/game/use-character'
 export function HomeGroundCard({ character }: { character: Character }) {
   const owned = character.profile.homeGrounds
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+    <section className="mb-5 journal-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Home Ground</h3>
+        <h3 className="journal-label">Home Ground</h3>
         <span className="text-[10px] text-white/30">+{CHARACTER.homeGroundBonusXp} XP each</span>
       </div>
       <ul className="mt-3 flex gap-2">

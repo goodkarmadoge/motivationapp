@@ -27,9 +27,9 @@ export function DeedsCard({ feats }: { feats: Feats }) {
   const earned = feats.deeds.filter((d) => d.tier > 0).length
 
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+    <section className="mb-5 journal-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Deeds</h3>
+        <h3 className="journal-label">Deeds</h3>
         <span className="text-[10px] tabular-nums text-white/30">{earned} of {feats.deeds.length}</span>
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
@@ -48,7 +48,7 @@ export function DeedsCard({ feats }: { feats: Feats }) {
         ))}
       </ul>
 
-      <h4 className="mb-2 mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Trophies</h4>
+      <h4 className="mb-2 mt-5 journal-label">Trophies</h4>
       {feats.trophies.length === 0 ? (
         <p className="text-xs text-white/35">Finish a Weekly Trial to earn one.</p>
       ) : (

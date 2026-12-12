@@ -12,9 +12,9 @@ export function PerkCard({ trail, level, perks }: { trail: Trail; level: number;
   const left = points - perkCost(perks)
 
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+    <section className="mb-5 journal-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Trailcraft</h3>
+        <h3 className="journal-label">Trailcraft</h3>
         <span className="text-[10px] tabular-nums" style={{ color: left > 0 ? GOLD : 'rgba(255,255,255,0.3)' }}>
           {left} of {points} {points === 1 ? 'point' : 'points'} left
         </span>

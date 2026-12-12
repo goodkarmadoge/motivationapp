@@ -45,7 +45,7 @@ export function KarmaCard({ game, companion, isToday }: KarmaCardProps) {
   const showScout = isToday && scout && hour >= COMPANION.scoutHour
 
   return (
-    <div className="mb-5 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+    <div className="mb-5 journal-tile px-3 py-2.5">
       <div className="flex items-center gap-4">
         <button
           type="button"

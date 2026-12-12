@@ -52,7 +52,7 @@ export function GoalCard({ category, headline, subline, imageUrl, index, expande
       </button>
 
       <div className={cn('overflow-hidden transition-all duration-300 ease-in-out', expanded ? 'max-h-64 opacity-100 mt-2' : 'max-h-0 opacity-0 mt-0')}>
-        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4">
+        <div className="journal-tile p-4">
           <p className="text-[10px] font-semibold text-white/35 uppercase tracking-[0.2em] mb-3">Journal Notes</p>
           <textarea
             ref={textareaRef}

@@ -32,7 +32,7 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
 
   return (
     <section
-      className="mb-5 flex items-center gap-5 rounded-[28px] border border-white/[0.06] p-5 animate-fade-up"
+      className="mb-5 flex items-center gap-5 journal-card p-5 animate-fade-up"
       style={{ background: `radial-gradient(120% 90% at 0% 0%, ${color}1f 0%, rgba(255,255,255,0.015) 60%)` }}
     >
       <Ring
@@ -48,7 +48,7 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
         </span>
       </Ring>
       <div className="min-w-0">
-        <h2 className="text-2xl font-semibold tracking-tight text-white/92">Ranger</h2>
+        <h2 className="journal-title text-[26px]">Ranger</h2>
         <p className="mt-1 text-sm font-semibold" style={{ color }}>
           {rank.name}
           {rank.next && <span className="font-normal text-white/30"> → {rank.next.name}</span>}

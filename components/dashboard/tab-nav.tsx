@@ -39,8 +39,8 @@ export function TabNav({ active, onChange }: TabNavProps) {
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div
-        className="mx-auto flex max-w-[400px] gap-1 rounded-[1.75rem] border border-white/[0.08] p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.7)]"
-        style={{ backgroundColor: 'rgba(24,24,24,0.92)', backdropFilter: 'blur(16px)' }}
+        className="mx-auto flex max-w-[400px] gap-1 rounded-[1.75rem] border border-[#C8A96E]/15 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.7)]"
+        style={{ backgroundColor: 'rgba(20,17,13,0.94)', backdropFilter: 'blur(16px)' }}
       >
         {TABS.map((tab) => {
           const isActive = active === tab.value

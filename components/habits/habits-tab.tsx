@@ -79,7 +79,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
       <div>
         <div className="mb-5 animate-fade-up flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight text-white/88">{greeting}</h2>
+            <h2 className="journal-title text-2xl">{greeting}</h2>
             {total === 0 && <p className="mt-1 text-sm text-white/35">Create a habit to start.</p>}
           </div>
           <button

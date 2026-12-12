@@ -43,7 +43,7 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
     <div>
       {seasons}
       <div className="flex items-center justify-between mb-6 animate-fade-up">
-        <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/40">
+        <p className="journal-label">
           Trend window
         </p>
         <TimeRangePicker value={range} onChange={setRange} />

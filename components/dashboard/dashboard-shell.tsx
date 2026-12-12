@@ -68,7 +68,7 @@ export function DashboardShell({
   }, [textScale])
 
   return (
-    <div className="min-h-screen bg-[#0C0C0C]">
+    <div className="min-h-screen bg-[#0E0C0A]">
       <div className="max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-32">
         {isDemo ? (
           <div className="mb-4 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 animate-fade-up">

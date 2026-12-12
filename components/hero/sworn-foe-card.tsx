@@ -25,9 +25,9 @@ export function SwornFoeCard({ game, character }: SwornFoeCardProps) {
   }
 
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+    <section className="mb-5 journal-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Sworn Foe</h3>
+        <h3 className="journal-label">Sworn Foe</h3>
         <span className="text-[10px] text-white/30">+{CHARACTER.foeBonusXp} XP on quests that fight it</span>
       </div>
 

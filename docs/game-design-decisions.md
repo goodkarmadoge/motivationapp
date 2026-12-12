@@ -85,3 +85,11 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Deed tiers | Three tiers, I/II/III, coloured bronze, silver, gold from the rank palette. Unbroken uses days in a row that counted, not the freeze-protected streak. |
 | End-of-day summary | Shown once the day counts, dismissed per day on the device. The "after the evening rest" showing waits for rests (Phase 5). |
 | Season recap | Covers the 66-day season just ended. "Attributes gained" is shown as quests that fed each attribute, since attribute scores are a rolling window and not stored per season. |
+
+## Visual overhaul (0.9.0)
+
+| Topic | Decision |
+|---|---|
+| Logo | Derek picked Karma's head from six Higgsfield concepts (mountain trail, Karma's head, flame hexagon, "M" peaks, Karma on the summit, rings). The refined version with bold cream cheeks reads at 16–48px. |
+| Direction | "Ranger's field journal": keep near-black and gold; add serif type, paper grain and hairline-gold panels. No gradients on surfaces. |
+| Icon tile | Warm ink `#1A1611` so the dog's dark coat stands off the tile; the "any" icon has a faint gold inner border, the maskable one keeps the head inside the safe zone. |

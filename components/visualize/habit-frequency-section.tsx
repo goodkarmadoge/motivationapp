@@ -50,7 +50,7 @@ export function HabitFrequencySection({ logs, range }: HabitFrequencySectionProp
           return (
             <li
               key={habit.key}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-white/[0.05] bg-white/[0.025] px-2 py-3.5 animate-fade-up"
+              className="flex flex-col items-center gap-2 journal-tile px-2 py-3.5 animate-fade-up"
               style={{ animationDelay: `${i * 30}ms` }}
             >
               <Ring

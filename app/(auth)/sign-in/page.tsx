@@ -11,20 +11,20 @@ export default async function SignInPage({
   const { error } = await searchParams;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0C0C0C] py-12 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#0E0C0A] py-12 px-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-10 animate-fade-up">
           <MotivationWordmark size="lg" orientation="vertical" />
-          <p className="text-white/30 text-sm mt-4 tracking-wide">Track your habits. Build your life.</p>
+          <p className="mt-4 font-serif text-sm italic text-[#E3CB92]/60">Your habits are quests. Karma keeps you honest.</p>
         </div>
 
         {isSupabaseConfigured ? (
           <div
-            className="rounded-2xl border border-white/[0.08] p-6 animate-fade-up"
-            style={{ animationDelay: '80ms', backgroundColor: 'rgba(255,255,255,0.03)' }}
+            className="journal-card p-6 animate-fade-up"
+            style={{ animationDelay: '80ms' }}
           >
             <div className="text-center mb-6">
-              <h1 className="text-lg font-semibold text-white/85">Welcome back</h1>
+              <h1 className="journal-title text-2xl">Welcome back</h1>
               <p className="text-white/35 text-sm mt-1">Sign in to continue</p>
             </div>
 
@@ -47,8 +47,8 @@ export default async function SignInPage({
           </div>
         ) : (
           <div
-            className="rounded-2xl border border-white/[0.08] p-6 animate-fade-up"
-            style={{ animationDelay: '80ms', backgroundColor: 'rgba(255,255,255,0.03)' }}
+            className="journal-card p-6 animate-fade-up"
+            style={{ animationDelay: '80ms' }}
           >
             <h2 className="text-lg font-semibold text-white/85 mb-3">Authentication Not Configured</h2>
             <p className="text-white/40 text-sm mb-4">
