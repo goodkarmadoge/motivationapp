@@ -12,6 +12,7 @@ import {
 } from '@/app/dashboard/actions'
 import { activeHabitsOn, addDays, computeGameState, questXp } from '@/lib/game'
 import { bonusXp, lifetimeTotals, questBonus, seasonAnchor, seasonFor } from '@/lib/character'
+import { perkEffects, rollBonusXp, rollOutcome } from '@/lib/trailcraft'
 import { completionsFromLog, demoHabits, entryFor, legacyLogFields, localHabit, localProgram } from '@/lib/quests'
 import { useLocalHabitImport } from './use-local-habit-import'
 import { useOfflineQuests } from './use-offline-quests'
@@ -28,7 +29,7 @@ import type {
   QuestEntry,
 } from '@/types/game'
 
-export const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100 }
+export const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100, perks: [], perksRespecOn: null }
 
 /** db: saved to the new tables. demo: in memory. legacy: migration 004 not run yet. */
 export type GameMode = 'db' | 'demo' | 'legacy'
@@ -114,9 +115,17 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
     () => lifetimeTotals(data.habits, (data.history?.completions ?? []).filter((r) => r.date !== selectedDate)),
     [data.habits, data.history, selectedDate]
   )
+  const rollDay = data.trail?.days[selectedDate]
+  const roll = useMemo(
+    () =>
+      rollDay?.roll
+        ? rollOutcome({ natural: rollDay.roll, modifier: rollDay.modifier, rerolls: rollDay.rerolls, habits: data.habits, date: selectedDate })
+        : null,
+    [rollDay, data.habits, selectedDate]
+  )
   const bonusFor = useCallback(
-    (h: Habit) => bonusXp(questBonus(h, profile, pastTotals[h.id] ?? 0)),
-    [profile, pastTotals]
+    (h: Habit) => bonusXp(questBonus(h, profile, pastTotals[h.id] ?? 0)) + rollBonusXp(roll, h),
+    [profile, pastTotals, roll]
   )
 
   // The day's summary always follows the entries on screen. Optional
@@ -140,8 +149,18 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
   )
 
   const state = useMemo(
-    () => computeGameState({ habits: data.habits, summaries, programs: data.programs, today, seasonStart: season.start }),
-    [data.habits, data.programs, summaries, today, season.start]
+    () => {
+      const fx = perkEffects(profile.perks)
+      return computeGameState({
+        habits: data.habits,
+        summaries,
+        programs: data.programs,
+        today,
+        seasonStart: season.start,
+        tuning: { maxFreezes: fx.maxFreezes, recoverDays: fx.recoverDays },
+      })
+    },
+    [data.habits, data.programs, summaries, today, season.start, profile.perks]
   )
 
   const setEntry = useCallback(

@@ -72,6 +72,7 @@ lib/
 ├── game.ts               # Game rules (XP, levels, streaks, freezes, program modes) — pure
 ├── character.ts          # Attributes, mastery, season rank, quest bonuses, Karma's mood — pure
 ├── companion.ts          # Heart band, pet responses, Bond tricks, gifts, ambient lines — pure
+├── trailcraft.ts         # Daily d20 roll, Sparks, Trailcraft perks — pure
 ├── palette.ts            # Colour system: domain, time-of-day, attribute and ring colours
 ├── quests.ts             # Built-in habit seeds + mapping to legacy daily_logs columns
 ├── ai.ts                 # Gemini SDK — prompt builder + response parser
@@ -103,9 +104,9 @@ docs/
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
 | `programs` | 66-day program runs; `mode` normal / hard / last_stand and `lives` (008) |
 | `daily_quest_summary` (view) | Per-day quest count (optional quests excluded) and XP, read by the game rules |
-| `profiles` | One row per user: `timezone` (005); `class`, `sworn_foes`, `home_grounds`, `hud_mode`, `text_scale` (006); `companion_name` (007) |
+| `profiles` | One row per user: `timezone` (005); `class`, `sworn_foes`, `home_grounds`, `hud_mode`, `text_scale` (006); `companion_name` (007); `perks`, `perks_respec_on` (009) |
 | `unlocks` | Things found or earned once (trinkets; later deeds, eggs, trophies) (007) |
-| `daily_state` | Random or one-off results of a day, stored once: gift roll; later d20 roll, rests (007) |
+| `daily_state` | Random or one-off results of a day, stored once: gift roll (007); d20 `roll`, `roll_mod`, `rerolls`, `sparks_spent`, `free_reroll` (009); later rests |
 
 `google_fit_tokens` is left over from the removed Google Fit sync and is unused.
 
@@ -131,6 +132,7 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Change a rule → update `lib/game.test.ts` and run `npm test`.
 - Character rules (attributes, mastery, rank, Sworn Foe / Home Ground bonuses, Karma's mood) live in `lib/character.ts` (`CHARACTER` holds the numbers). Bonus XP is added to `xp_awarded` when a quest is completed. Change a rule → update `lib/character.test.ts`.
 - Companion rules live in `lib/companion.ts` (`COMPANION` holds the numbers). Heart is derived from lifetime acts on the server; only its band (1–5) is sent to the client and it is never shown as a number. Random results (gifts) are rolled once on the server and stored in `daily_state`. Change a rule → update `lib/companion.test.ts`.
+- Trailcraft rules live in `lib/trailcraft.ts` (`TRAILCRAFT` holds the numbers, `PERKS` the perks). The day's d20 is rolled on the server and stored once in `daily_state`; its bonus XP goes into `xp_awarded` (quests already done are re-paid after a roll). Sparks held are derived from completions minus `sparks_spent`. Perk points are level − 1; perks tune `computeGameState` via `tuning`. Change a rule → update `lib/trailcraft.test.ts`.
 - Optional quests (`habits.optional`, e.g. the Warriors quest) earn XP but don't count toward the day's bar or the streak.
 - Tabs: Quests, Hero, Camp (Core Pillars), Chronicle (charts, AI).
 - Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.

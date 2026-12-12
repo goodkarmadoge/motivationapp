@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.7.0] — 2026-12-12
+
+Phase 3b of the Motivation Game: the daily trail roll, Sparks and Trailcraft perks.
+
+### Added
+- **Migration `009_trailcraft.sql`:** `profiles.perks`, `profiles.perks_respec_on`; `daily_state.roll_mod`, `daily_state.free_reroll` and a 1–20 check on `roll`. Until it runs, the roll card and perks are hidden and everything else works.
+- **Trail roll (Quests, today):** tap Roll for a d20. +1 for each full Home Ground set yesterday and +1 "Rested" if yesterday counted. 10+ pays +3 XP on one quest, 15+ pays +5, 20 (or a natural 20) doubles that quest's XP. A natural 1: Karma ate the map, no bonus, and the deed is kept. The roll is stored once on the server; quests already done that day are re-paid at the new roll.
+- **Sparks:** earned by a Sworn Foe quest, each full Home Ground set and the walk with Karma, one each, held up to 4. One Spark buys a re-roll; the modifier stays the same.
+- **Trailcraft perks (Hero):** one point a level from level 2. Live now: Deep Pockets (3 freezes), Steady Hand (a free re-roll a week), Long Memory (two days to win back a Hard Mode drop), Pack Leader (Karma's gifts twice as likely). Second Wind, Pathfinder and Keen Nose show as "Soon". One respec a season.
+- `lib/trailcraft.ts` and `lib/trailcraft.test.ts` (10 tests).
+
+### Changed
+- `computeGameState` takes `tuning` (`maxFreezes`, `recoverDays`) for perks. Hard Mode drops are a list, so with Long Memory two drops can be open at once.
+- `rollGift` takes a chance multiplier.
+
+---
+
 ## [0.6.0] — 2026-12-12
 
 Phase 3a of the Motivation Game: program modes. A program run is now played in Normal, Last Stand or Hard Mode. Also a visual pass: fewer words, more rings, dots and shapes.

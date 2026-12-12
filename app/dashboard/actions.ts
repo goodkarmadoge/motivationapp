@@ -23,6 +23,18 @@ import {
   rollGift,
   type HeartActs,
 } from '@/lib/companion'
+import {
+  TRAILCRAFT,
+  canRespec,
+  freeRerollsLeft,
+  perkEffects,
+  rollBonusXp,
+  rollModifiers,
+  rollOutcome,
+  sparksHeld,
+  validPerks,
+} from '@/lib/trailcraft'
+import { seasonAnchor, seasonFor } from '@/lib/character'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type {
   CharacterHistory,
@@ -39,6 +51,8 @@ import type {
   QuestEntry,
   SummaryMap,
   TextScale,
+  TrailData,
+  TrailDay,
 } from '@/types/game'
 import { revalidatePath } from 'next/cache'
 
@@ -258,7 +272,9 @@ export async function syncStepsFromGarmin(date: string): Promise<{ steps: number
 
 const HABIT_COLUMNS =
   'id, legacy_key, name, icon_key, time_of_day, type, xp_value, sort_order, active_from, archived_on, domain, tags, optional'
-const PROFILE_COLUMNS = 'sworn_foes, home_grounds, hud_mode, text_scale'
+const PROFILE_COLUMNS = 'sworn_foes, home_grounds, hud_mode, text_scale, perks, perks_respec_on'
+/** Before migration 009: no perks. */
+const PROFILE_COLUMNS_V1 = 'sworn_foes, home_grounds, hud_mode, text_scale'
 const PROGRAM_COLUMNS = 'id, name, start_date, length_days, hard_mode, mode, lives, status, ended_on'
 /** Columns before migration 008; mode is then read from hard_mode. */
 const PROGRAM_COLUMNS_V1 = 'id, name, start_date, length_days, hard_mode, status, ended_on'
@@ -345,7 +361,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     habits = [...(habits ?? []), devotion.data]
   }
 
-  const [programs, completions, summaries, profile, history, companion] = await Promise.all([
+  const [programs, completions, summaries, profile, history, companion, trail] = await Promise.all([
     loadPrograms(supabase, userId),
     supabase
       .from('habit_completions')
@@ -356,6 +372,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     loadProfile(userId),
     loadHistory(userId, today),
     loadCompanion(userId).catch(() => null),
+    loadTrail(userId).catch(() => null),
   ])
   if (completions.error) throw completions.error
 
@@ -372,10 +389,11 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     profile,
     history,
     companion,
+    trail,
   }
 }
 
-const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100 }
+const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100, perks: [], perksRespecOn: null }
 
 function toProfile(row: Record<string, unknown> | null): ProfileSettings {
   if (!row) return DEFAULT_PROFILE
@@ -384,14 +402,19 @@ function toProfile(row: Record<string, unknown> | null): ProfileSettings {
     homeGrounds: ((row.home_grounds as Domain[]) ?? ['hearth']).filter((d) => d in DOMAINS),
     hudMode: (row.hud_mode as HudMode) ?? 'full',
     textScale: (row.text_scale as TextScale) ?? 100,
+    perks: (row.perks as string[] | undefined) ?? [],
+    perksRespecOn: (row.perks_respec_on as string | null | undefined) ?? null,
   }
 }
 
 async function loadProfile(userId: string): Promise<ProfileSettings> {
   const supabase = await createServerSupabaseClient()
-  const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('user_id', userId).maybeSingle()
-  if (error) throw error
-  return toProfile(data)
+  const res = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('user_id', userId).maybeSingle()
+  if (!res.error) return toProfile(res.data)
+  if (res.error.code !== '42703') throw res.error
+  const old = await supabase.from('profiles').select(PROFILE_COLUMNS_V1).eq('user_id', userId).maybeSingle()
+  if (old.error) throw old.error
+  return toProfile(old.data)
 }
 
 /** Every done quest (for mastery) plus the weekly recaps and reflections attributes read. */
@@ -489,14 +512,7 @@ export async function setQuestCompletion(habitId: string, date: string, entry: Q
 
   const count = entry.done && habit.type === 'count' ? entry.count : null
   // The character bonus is fixed now, at completion time.
-  let bonus = 0
-  if (entry.done) {
-    const [profile, lifetime] = await Promise.all([
-      loadProfile(userId),
-      habitLifetimeTotal(habitId, habit.type as string, date),
-    ])
-    bonus = bonusXp(questBonus(habit as Pick<Habit, 'tags' | 'domain'>, profile, lifetime))
-  }
+  const xp = entry.done ? await awardFor(userId, habit as AwardHabit, date, count) : 0
   const { error } = await supabase.from('habit_completions').upsert(
     {
       user_id: userId,
@@ -504,7 +520,7 @@ export async function setQuestCompletion(habitId: string, date: string, entry: Q
       log_date: date,
       done: entry.done,
       count,
-      xp_awarded: entry.done ? questXp(habit as Pick<Habit, 'xp_value' | 'type'>, count, bonus) : 0,
+      xp_awarded: xp,
     },
     { onConflict: 'habit_id,log_date' }
   )
@@ -521,6 +537,41 @@ export async function setQuestCompletion(habitId: string, date: string, entry: Q
       { onConflict: 'user_id,log_date' }
     )
     if (logError) throw logError
+  }
+}
+
+type AwardHabit = Pick<Habit, 'id' | 'type' | 'xp_value' | 'tags' | 'domain'>
+
+/** XP a done quest earns on `date`: its own XP, character bonus and the day's roll. */
+async function awardFor(userId: string, habit: AwardHabit, date: string, count: number | null): Promise<number> {
+  const [profile, lifetime, roll] = await Promise.all([
+    loadProfile(userId),
+    habitLifetimeTotal(habit.id, habit.type, date),
+    rollBonusFor(userId, habit, date),
+  ])
+  return questXp(habit, count, bonusXp(questBonus(habit, profile, lifetime)) + roll)
+}
+
+/** After a roll or re-roll, quests already done today are paid again at the new roll. */
+async function rescoreDay(userId: string, date: string): Promise<void> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('habit_completions')
+    .select('habit_id, count, habits!inner(id, type, xp_value, tags, domain)')
+    .eq('user_id', userId)
+    .eq('log_date', date)
+    .eq('done', true)
+  if (error) throw error
+  for (const row of data ?? []) {
+    const habit = (Array.isArray(row.habits) ? row.habits[0] : row.habits) as AwardHabit
+    const xp = await awardFor(userId, habit, date, (row.count as number | null) ?? null)
+    const res = await supabase
+      .from('habit_completions')
+      .update({ xp_awarded: xp })
+      .eq('user_id', userId)
+      .eq('habit_id', row.habit_id as string)
+      .eq('log_date', date)
+    if (res.error) throw res.error
   }
 }
 
@@ -688,20 +739,30 @@ async function saveProfile(fields: Record<string, unknown>): Promise<void> {
 
 /** Current level, derived the same way the dashboard derives it. */
 async function currentLevel(today: string): Promise<number> {
+  return (await levelAndSeason(today)).level
+}
+
+/** Level (with perk tuning) and the current season, derived as the dashboard does. */
+async function levelAndSeason(today: string): Promise<{ level: number; seasonStart: string; profile: ProfileSettings }> {
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
-  const [habits, programs, summaries] = await Promise.all([
+  const [habits, programs, summaries, profile] = await Promise.all([
     supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId),
     loadPrograms(supabase, userId),
     loadSummaries(userId),
+    loadProfile(userId),
   ])
   if (habits.error) throw habits.error
-  return computeGameState({
+  const effects = perkEffects(profile.perks)
+  const level = computeGameState({
     habits: (habits.data ?? []) as Habit[],
     programs,
     summaries,
     today,
+    tuning: { maxFreezes: effects.maxFreezes, recoverDays: effects.recoverDays },
   }).level
+  const season = seasonFor(seasonAnchor(programs, Object.keys(summaries), today), today)
+  return { level, seasonStart: season.start, profile }
 }
 
 /** Names the Sworn Foes. Slots open at levels 1, 6 and 10. */
@@ -848,7 +909,9 @@ export async function openCompanionDay(today: string): Promise<string | null> {
   if (owned.error) throw owned.error
   const habits = (habitRows.data ?? []) as Habit[]
   const bond = computeAttributes({ habits, ...history, today }).bond
+  const profile = await loadProfile(userId)
   const gift = rollGift({
+    chanceMultiplier: perkEffects(profile.perks).giftChanceMultiplier,
     bond,
     restedLastNight: await dayCounted(userId, habits, addDays(today, -1)),
     owned: (owned.data ?? []).map((r) => r.key as string),
@@ -887,4 +950,183 @@ export async function saveCompanionName(name: string): Promise<string> {
   const clean = cleanCompanionName(name)
   await saveProfile({ companion_name: clean })
   return clean
+}
+
+// ── Trailcraft: daily roll, Sparks, perks ─────────────────────────
+
+const TRAIL_COLUMNS = 'log_date, roll, roll_mod, rerolls, sparks_spent, free_reroll'
+
+/** Every stored day state (one row per day); null-safe before migration 009. */
+async function loadTrail(userId: string): Promise<TrailData> {
+  const supabase = await createServerSupabaseClient()
+  const days: Record<string, TrailDay> = {}
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('daily_state')
+      .select(TRAIL_COLUMNS)
+      .eq('user_id', userId)
+      .order('log_date', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (error) {
+      if (error.code === '42703') return { enabled: false, days: {} }
+      throw error
+    }
+    for (const r of data ?? []) days[r.log_date as string] = toTrailDay(r)
+    if (!data || data.length < PAGE) break
+  }
+  return { enabled: true, days }
+}
+
+function toTrailDay(r: Record<string, unknown>): TrailDay {
+  return {
+    roll: (r.roll as number | null) ?? null,
+    modifier: (r.roll_mod as number | null) ?? 0,
+    rerolls: (r.rerolls as number | null) ?? 0,
+    sparksSpent: (r.sparks_spent as number | null) ?? 0,
+    freeReroll: !!r.free_reroll,
+  }
+}
+
+async function activeHabits(userId: string): Promise<Habit[]> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId)
+  if (error) throw error
+  return (data ?? []) as Habit[]
+}
+
+/** Roll bonus for a quest ticked on `date`; zero if that day has no roll or 009 is missing. */
+async function rollBonusFor(userId: string, habit: Pick<Habit, 'id' | 'xp_value'>, date: string): Promise<number> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('daily_state')
+    .select('roll, roll_mod, rerolls')
+    .eq('user_id', userId)
+    .eq('log_date', date)
+    .maybeSingle()
+  if (error || !data?.roll) return 0
+  const outcome = rollOutcome({
+    natural: data.roll as number,
+    modifier: (data.roll_mod as number) ?? 0,
+    rerolls: (data.rerolls as number) ?? 0,
+    habits: await activeHabits(userId),
+    date,
+  })
+  return rollBonusXp(outcome, habit)
+}
+
+function d20(): number {
+  return 1 + Math.floor(randomUnit() * TRAILCRAFT.die)
+}
+
+/** First roll of the local day. Stored once; a second call returns the stored roll. */
+export async function rollToday(today: string): Promise<TrailDay> {
+  assertDate(today)
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+
+  const existing = await supabase.from('daily_state').select(TRAIL_COLUMNS).eq('user_id', userId).eq('log_date', today).maybeSingle()
+  if (existing.error) throw existing.error
+  if (existing.data?.roll) return toTrailDay(existing.data)
+
+  const yesterday = addDays(today, -1)
+  const [habits, profile, yDone] = await Promise.all([
+    activeHabits(userId),
+    loadProfile(userId),
+    supabase.from('habit_completions').select('habit_id').eq('user_id', userId).eq('log_date', yesterday).eq('done', true),
+  ])
+  if (yDone.error) throw yDone.error
+  const mods = rollModifiers({
+    habits,
+    homeGrounds: profile.homeGrounds,
+    yesterdayDone: new Set((yDone.data ?? []).map((r) => r.habit_id as string)),
+    yesterdayCounted: await dayCounted(userId, habits, yesterday),
+    today,
+  })
+  const natural = d20()
+
+  const insert = await supabase
+    .from('daily_state')
+    .upsert({ user_id: userId, log_date: today }, { onConflict: 'user_id,log_date', ignoreDuplicates: true })
+  if (insert.error) throw insert.error
+  const won = await supabase
+    .from('daily_state')
+    .update({ roll: natural, roll_mod: mods.reduce((s, m) => s + m.value, 0) })
+    .eq('user_id', userId)
+    .eq('log_date', today)
+    .is('roll', null)
+    .select(TRAIL_COLUMNS)
+  if (won.error) throw won.error
+  if (won.data.length === 0) return rollToday(today)
+
+  await rescoreDay(userId, today)
+  if (natural === 1) {
+    // "Karma ate the map." The deed is kept the first time.
+    await supabase
+      .from('unlocks')
+      .upsert({ user_id: userId, key: 'deed:ate-the-map', kind: 'deed' }, { onConflict: 'user_id,key', ignoreDuplicates: true })
+  }
+  return toTrailDay(won.data[0])
+}
+
+/** Re-rolls today's die: free once a week with Steady Hand, otherwise for one Spark. */
+export async function rerollToday(today: string, free: boolean): Promise<TrailDay> {
+  assertDate(today)
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+
+  const [trail, profile] = await Promise.all([loadTrail(userId), loadProfile(userId)])
+  const day = trail.days[today]
+  if (!day?.roll) throw new Error('Roll first')
+
+  const update: Record<string, unknown> = { roll: d20(), rerolls: day.rerolls + 1 }
+  if (free) {
+    const usedOn = Object.entries(trail.days).filter(([, d]) => d.freeReroll).map(([date]) => date)
+    if (freeRerollsLeft(profile.perks, usedOn, today) < 1) throw new Error('No free re-roll left this week')
+    update.free_reroll = true
+  } else {
+    const [habits, history] = await Promise.all([activeHabits(userId), loadHistory(userId, today)])
+    const spent = Object.fromEntries(Object.entries(trail.days).map(([date, d]) => [date, d.sparksSpent]))
+    const held = sparksHeld({
+      habits,
+      completions: history.completions,
+      swornFoes: profile.swornFoes,
+      homeGrounds: profile.homeGrounds,
+      spent,
+      today,
+    })
+    if (held < TRAILCRAFT.rerollCost) throw new Error('No Sparks to spend')
+    update.sparks_spent = day.sparksSpent + TRAILCRAFT.rerollCost
+  }
+
+  // Only applies if nobody re-rolled in between.
+  const { data, error } = await supabase
+    .from('daily_state')
+    .update(update)
+    .eq('user_id', userId)
+    .eq('log_date', today)
+    .eq('rerolls', day.rerolls)
+    .select(TRAIL_COLUMNS)
+  if (error) throw error
+  if (data.length === 0) throw new Error('Already re-rolled. Refresh.')
+  await rescoreDay(userId, today)
+  return toTrailDay(data[0])
+}
+
+/** Learns perks. Points come from level; unlearning needs a respec. */
+export async function savePerks(perks: string[], today: string): Promise<string[]> {
+  assertDate(today)
+  const { level, profile } = await levelAndSeason(today)
+  const clean = validPerks(perks, level)
+  if (!clean) throw new Error('Not enough points')
+  if (profile.perks.some((p) => !clean.includes(p as (typeof clean)[number]))) throw new Error('Respec to unlearn a perk')
+  await saveProfile({ perks: clean })
+  return clean
+}
+
+/** Forgets every perk, once per season. */
+export async function respecPerks(today: string): Promise<void> {
+  assertDate(today)
+  const { seasonStart, profile } = await levelAndSeason(today)
+  if (!canRespec(profile.perksRespecOn, seasonStart)) throw new Error('One respec per season')
+  await saveProfile({ perks: [], perks_respec_on: today })
 }
