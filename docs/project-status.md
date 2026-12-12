@@ -2,7 +2,7 @@
 
 ## Current Version: 0.3.0
 
-**Status: In Development — Core features complete, database setup required**
+**Status: In Development — 0.3.0 complete on branch; migrations 004 and 005 applied to Supabase (Good Karma), 2026-12-12**
 
 ---
 
@@ -29,15 +29,15 @@
 | Custom habits in Supabase | ✅ Done | localStorage habits imported once |
 | Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
 | Offline quest ticks | ✅ Done | IndexedDB queue, replayed on reconnect |
-| Local day (user's time zone) | ✅ Done | Cookie now; `profiles.timezone` after migration 005 |
+| Local day (user's time zone) | ✅ Done | `profiles.timezone`, else the `tz` cookie |
 
 ---
 
 ## Required Before First Real Use
 
-- [ ] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
-- [ ] **Run `supabase/migrations/004_game_loop.sql`** — turns on quests, XP and programs. Re-run it just before deploying 0.3.0 so habits ticked in the meantime are copied across
-- [ ] **Run `supabase/migrations/005_profiles.sql`** — saves each user's time zone on the server
+- [x] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
+- [x] **Run `supabase/migrations/004_game_loop.sql`** — applied and re-run on 2026-12-12 (11 habits, 139 completions). Re-run once more just before deploying 0.3.0 if habits are ticked on the live 0.2.0 app in the meantime; it skips rows already copied
+- [x] **Run `supabase/migrations/005_profiles.sql`** — applied 2026-12-12
 - [ ] **Add `GEMINI_API_KEY`** to `.env.local` for AI insights and trip images (optional)
 - [ ] **Add `GARMIN_EMAIL` / `GARMIN_PASSWORD`** for step sync (optional)
 
@@ -50,6 +50,12 @@
 - **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Gemini
 - **Data table** shows all habit columns but only the first 5 habit emoji columns to keep it readable on mobile
 - **Offline** — only quest ticks are queued offline (IndexedDB) and replayed on reconnect. Pillars, reflections, habit edits and programs still need a connection
+
+---
+
+## Next Stage: Motivation Game (PRD)
+
+Scope and the decisions taken on it are in [`docs/game-design-decisions.md`](game-design-decisions.md). Phase 1 starts once PR #5 is merged to `main` and deployed.
 
 ---
 

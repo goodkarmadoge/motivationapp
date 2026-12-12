@@ -83,7 +83,8 @@ types/
 docs/
 ├── architecture.md       # System design and data flow
 ├── changelog.md          # Version history
-└── project-status.md     # Current status and next steps
+├── project-status.md     # Current status and next steps
+└── game-design-decisions.md  # Decisions on the next-stage game PRD; Karma art
 ```
 
 ## Database Tables
@@ -98,7 +99,7 @@ docs/
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
 | `programs` | 66-day program runs, incl. Hard Mode |
 | `daily_quest_summary` (view) | Per-day quest count and XP, read by the game rules |
-| `profiles` | One row per user — `timezone` (migration 005, not yet applied) |
+| `profiles` | One row per user — `timezone` (migration 005) |
 
 `google_fit_tokens` is left over from the removed Google Fit sync and is unused.
 
