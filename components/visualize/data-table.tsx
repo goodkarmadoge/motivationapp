@@ -15,6 +15,11 @@ interface DataTableProps {
 type SortKey = 'log_date' | 'daily_score'
 type SortDir = 'asc' | 'desc'
 
+function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
+  if (!active) return <span className="text-white/25 ml-1">↕</span>
+  return <span className="ml-1 text-white/70">{dir === 'asc' ? '↑' : '↓'}</span>
+}
+
 export function DataTable({ logs, onLogsChange }: DataTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('log_date')
   const [sortDir, setSortDir] = useState<SortDir>('desc')
@@ -56,11 +61,6 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
     })
   }
 
-  function SortIcon({ k }: { k: SortKey }) {
-    if (sortKey !== k) return <span className="text-white/25 ml-1">↕</span>
-    return <span className="ml-1 text-white/70">{sortDir === 'asc' ? '↑' : '↓'}</span>
-  }
-
   return (
     <section className="mb-8 animate-fade-up">
       <div className="flex items-center justify-between mb-3">
@@ -96,13 +96,13 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
                 className="px-3 py-2 text-left font-semibold text-white/55 cursor-pointer whitespace-nowrap hover:text-white/80 transition-colors"
                 onClick={() => toggleSort('log_date')}
               >
-                Date <SortIcon k="log_date" />
+                Date <SortIcon active={sortKey === 'log_date'} dir={sortDir} />
               </th>
               <th
                 className="px-3 py-2 text-left font-semibold text-white/55 cursor-pointer whitespace-nowrap hover:text-white/80 transition-colors"
                 onClick={() => toggleSort('daily_score')}
               >
-                Score <SortIcon k="daily_score" />
+                Score <SortIcon active={sortKey === 'daily_score'} dir={sortDir} />
               </th>
               {CORE_PILLARS.map((p) => (
                 <th key={p.key} className={cn('px-3 py-2 text-left font-semibold whitespace-nowrap', p.textClass)}>

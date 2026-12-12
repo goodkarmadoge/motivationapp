@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { QuestSection } from './quest-section'
 import { CreateHabitModal } from './create-habit-modal'
 import { GarminBanner } from './garmin-banner'
@@ -9,6 +9,13 @@ import type { Game } from '@/components/game/use-game'
 import type { HabitInput } from '@/app/dashboard/actions'
 import type { DailyLog } from '@/types/habit'
 import type { Habit, TimeOfDay } from '@/types/game'
+
+const noSubscribe = () => () => {}
+
+function localGreeting(): string {
+  const hour = new Date().getHours()
+  return hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'
+}
 
 function PlusIcon() {
   return (
@@ -43,8 +50,9 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   const done = quests.filter((q) => completions[q.id]?.done).length
   const pct = total > 0 ? done / total : 0
 
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'
+  // The server does not know the user's clock, so the greeting is a
+  // neutral one in the server HTML and the local one after hydration.
+  const greeting = useSyncExternalStore(noSubscribe, localGreeting, () => 'Hello.')
 
   async function guard(job: () => Promise<void>) {
     setError(null)
@@ -105,6 +113,11 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
           <p className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200/80">
             XP, streaks and programs are not being saved yet. Run <code>supabase/migrations/004_game_loop.sql</code> in
             Supabase to turn them on. Habit ticks still save as before.
+          </p>
+        )}
+        {game.offlinePending > 0 && (
+          <p role="status" className="mb-6 text-xs text-white/45">
+            Saved offline. {game.offlinePending} {game.offlinePending === 1 ? 'tick' : 'ticks'} will sync when you’re back online.
           </p>
         )}
         {(error ?? game.saveError) && (

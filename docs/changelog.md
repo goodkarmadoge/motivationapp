@@ -25,8 +25,24 @@ Game loop. Habits become daily quests that earn XP, with levels, streaks, streak
 - Create Habit sheet sits above the tab bar (its save button was partly covered).
 - If migration 004 has not been run, the dashboard still loads, habit ticks save the old way, and a notice explains how to turn the game on.
 
+- **Offline quest ticks.** Every tick is stored in IndexedDB (`lib/offline-queue.ts`), then sent. A tick that fails for lack of a connection stays queued and is replayed in order when the browser is back online or the dashboard next loads. One entry per habit per day: the last write wins. A "Saved offline" line shows while ticks are waiting. Ticks the server refuses are dropped and reported as a save error. Tests in `lib/offline-queue.test.ts`.
+
 ### Removed
 - `components/habits/habit-card.tsx`, `custom-habit-card.tsx` (replaced by `quest-card.tsx`).
+- `@anthropic-ai/sdk` and its `serverExternalPackages` entry in `next.config.ts`: nothing imported it.
+
+### Docs
+- README, `docs/architecture.md`, `docs/project-status.md`, `.env.local.sample` and `CLAUDE.md` now match the code: AI runs on **Gemini** (`gemini-2.5-flash`, `GEMINI_API_KEY`), step sync is **Garmin** (`GARMIN_EMAIL` / `GARMIN_PASSWORD`). The 0.1.0 entries below record what shipped then; Claude was later replaced by Gemini and Google Fit by Garmin.
+
+### Fixed
+- "Today" is the user's local date, not the UTC date, so days roll over at local midnight. The dashboard stores the browser's time zone in a `tz` cookie, the server reads it, and `useLocalDay` refreshes the page at local midnight or when an open tab comes back on a new day. Date nav, heatmap, Insights ranges, Week Recap and the AI insight window use the local date too.
+- Garmin step sync, evening reflections and other partial saves no longer reset `daily_score` to 0.
+- Saving Core Pillar scores for a past day no longer writes them to today.
+- Hydration error (React #418) for users outside the server's time zone, caused by the time-of-day greeting.
+- All lint errors (refs during render, setState in effects, a component created during render).
+- Signed-in users' time zone is saved on a new `profiles` row (migration `005_profiles.sql`, **not yet applied**). The server uses it first, then the `tz` cookie. Until 005 is run, the cookie alone keeps working.
+- `upsertDailyLog` recomputes `daily_score` only when the write includes a Core Pillar score. Step syncs and reflections leave the stored score untouched and skip the extra read.
+- Tests: `lib/habits.test.ts` (8) for local dates, Singapore 01:00, and when the score is recomputed; a game test for the local day boundary.
 
 ### Rules
 | Rule | Value |
@@ -77,13 +93,13 @@ Game loop. Habits become daily quests that earn XP, with levels, streaks, streak
 - 800ms debounced auto-save for all habit/pillar changes
 
 #### Visualize Tab
-- **AI Insight Card** — Calls Claude API (`claude-sonnet-4-6`), cached per day; shows correlation text, predicted pillar bar chart, weekly narrative; "Regenerate" button
+- **AI Insight Card** — Calls Claude API (`claude-sonnet-4-6`; later replaced by Gemini), cached per day; shows correlation text, predicted pillar bar chart, weekly narrative; "Regenerate" button
 - **Streak Section** — Per-habit current streak and all-time best
 - **Core Pillar Line Chart** — Recharts `LineChart` with 5 colored lines, time-range filter (7D / 30D / 90D / 1Y)
 - **Activity Heatmap** — 12-week CSS grid with intensity shading based on daily score
 - **Data Table** — Sortable by date/score, date range filter, inline cell editing for pillar scores
 
-#### API Routes
+#### API Routes (Google Fit routes later removed in favour of Garmin)
 - `POST /api/ai-insight` — Generates/caches Claude insight with 30-day habit context
 - `GET /api/google-fit/auth` — Initiates Google OAuth for fitness data
 - `GET /api/google-fit/callback` — Handles OAuth callback, stores tokens

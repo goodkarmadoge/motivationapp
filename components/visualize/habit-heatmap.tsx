@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { localDateISO } from '@/lib/habits'
 import type { DailyLog } from '@/types/habit'
 
 interface HabitHeatmapProps {
@@ -33,7 +34,7 @@ export function HabitHeatmap({ logs }: HabitHeatmapProps) {
   for (let i = 83; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    const date = d.toISOString().slice(0, 10)
+    const date = localDateISO(d)
     days.push({ date, log: byDate.get(date) ?? null })
   }
 

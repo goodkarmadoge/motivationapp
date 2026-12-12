@@ -27,7 +27,7 @@ export function VisualizeTab({ today, isDemo }: VisualizeTabProps) {
     async function load() {
       setLoading(true)
       const [ranged, all] = await Promise.all([
-        getDateRange(getRangeStartDate(range), today),
+        getDateRange(getRangeStartDate(range, today), today),
         getAllLogs(),
       ])
       setLogs(ranged)

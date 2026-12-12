@@ -12,6 +12,7 @@ import { GoalsTab } from '@/components/goals/goals-tab'
 import { LevelBar } from '@/components/game/level-bar'
 import { XpToast } from '@/components/game/xp-toast'
 import { useGame } from '@/components/game/use-game'
+import { useLocalDay } from './use-local-day'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type { GameData } from '@/types/game'
@@ -25,6 +26,8 @@ interface DashboardShellProps {
   selectedDate: string
   isDemo?: boolean
   userFirstName?: string
+  /** Signed in: the time zone saved on the profile (null if none yet). */
+  savedTimeZone?: string | null
 }
 
 export function DashboardShell({
@@ -35,7 +38,9 @@ export function DashboardShell({
   selectedDate,
   isDemo,
   userFirstName,
+  savedTimeZone,
 }: DashboardShellProps) {
+  useLocalDay(today, isDemo ? undefined : savedTimeZone)
   const [activeTab, setActiveTab] = useState<Tab>('habits')
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })

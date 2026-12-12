@@ -2,7 +2,7 @@
 
 ## Current Version: 0.3.0
 
-**Status: In Development — Core features complete, database setup required**
+**Status: In Development — 0.3.0 complete on branch; migrations 004 and 005 applied to Supabase (Good Karma), 2026-12-12**
 
 ---
 
@@ -22,31 +22,40 @@
 | Core Pillar Line Chart | ✅ Done | Recharts, 4 time range options |
 | Activity Heatmap | ✅ Done | 12-week CSS grid |
 | Data Table | ✅ Done | Sort, filter by date, inline cell edit |
-| AI Insight Card | ✅ Done | Needs `ANTHROPIC_API_KEY` in `.env.local` |
+| AI Insight Card | ✅ Done | Gemini; needs `GEMINI_API_KEY` in `.env.local` |
 | Quests, XP, levels | ✅ Done | Needs migration 004 |
 | Streaks + streak freezes | ✅ Done | Derived from completion history |
 | 66-day program + Hard Mode | ✅ Done | One active program at a time |
 | Custom habits in Supabase | ✅ Done | localStorage habits imported once |
-| Google Fit step sync | ✅ Done | Needs Google Cloud OAuth credentials |
+| Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
+| Offline quest ticks | ✅ Done | IndexedDB queue, replayed on reconnect |
+| Local day (user's time zone) | ✅ Done | `profiles.timezone`, else the `tz` cookie |
 
 ---
 
 ## Required Before First Real Use
 
-- [ ] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
-- [ ] **Run `supabase/migrations/004_game_loop.sql`** — turns on quests, XP and programs. Re-run it just before deploying 0.3.0 so habits ticked in the meantime are copied across
-- [ ] **Add `ANTHROPIC_API_KEY`** to `.env.local` for AI insights
-- [ ] **Set up Google Cloud OAuth** and add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for step sync (optional)
+- [x] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
+- [x] **Run `supabase/migrations/004_game_loop.sql`** — applied and re-run on 2026-12-12 (11 habits, 139 completions). Re-run once more just before deploying 0.3.0 if habits are ticked on the live 0.2.0 app in the meantime; it skips rows already copied
+- [x] **Run `supabase/migrations/005_profiles.sql`** — applied 2026-12-12
+- [ ] **Add `GEMINI_API_KEY`** to `.env.local` for AI insights and trip images (optional)
+- [ ] **Add `GARMIN_EMAIL` / `GARMIN_PASSWORD`** for step sync (optional)
 
 ---
 
 ## Known Limitations
 
 - **Visualize tab in demo mode** shows empty charts (no seed data — by design)
-- **Google Fit** only works on web with Google accounts; no Apple Health support
-- **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Claude
+- **Garmin** step sync uses one account's credentials from env vars; no Apple Health support
+- **AI insight** is cached once per day — "Regenerate" deletes the cache and re-calls Gemini
 - **Data table** shows all habit columns but only the first 5 habit emoji columns to keep it readable on mobile
-- **No offline support** — all saves require an internet connection to Supabase
+- **Offline** — only quest ticks are queued offline (IndexedDB) and replayed on reconnect. Pillars, reflections, habit edits and programs still need a connection
+
+---
+
+## Next Stage: Motivation Game (PRD)
+
+Scope and the decisions taken on it are in [`docs/game-design-decisions.md`](game-design-decisions.md). Phase 1 starts once PR #5 is merged to `main` and deployed.
 
 ---
 
@@ -91,10 +100,9 @@ npm install
 # 2. Configure .env.local
 NEXT_PUBLIC_SUPABASE_URL=https://dzjnlzgjpbfvwbidfgvl.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
-ANTHROPIC_API_KEY=sk-ant-...          # optional
-GOOGLE_CLIENT_ID=...                   # optional
-GOOGLE_CLIENT_SECRET=...               # optional
-GOOGLE_REDIRECT_URI=http://localhost:3000/api/google-fit/callback
+GEMINI_API_KEY=...                     # optional
+GARMIN_EMAIL=...                       # optional
+GARMIN_PASSWORD=...                    # optional
 
 # 3. Run Supabase SQL (see README for the full block)
 
