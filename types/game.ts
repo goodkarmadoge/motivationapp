@@ -82,7 +82,12 @@ export interface ProgramProgress {
   livesLeft: number | null
   /** Last Stand only: the day number the last life was lost on, if it was. */
   fallenOnDay: number | null
+  /** Each finished calendar day since the start, oldest first (today excluded). */
+  marks: DayMark[]
 }
+
+/** How a finished day of a program went: met the bar, missed it, or had no quests. */
+export type DayMark = 'hit' | 'miss' | 'rest'
 
 /**
  * Hard Mode: XP dropped on a missed day that can still be won back by

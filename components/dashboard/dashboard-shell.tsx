@@ -20,7 +20,6 @@ import { TodayRings } from '@/components/habits/today-rings'
 import { WeekStrip } from '@/components/habits/week-strip'
 import { HeroTab } from '@/components/hero/hero-tab'
 import { useLocalDay } from './use-local-day'
-import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type { GameData } from '@/types/game'
 
@@ -60,9 +59,6 @@ export function DashboardShell({
     document.documentElement.style.fontSize = textScale === 100 ? '' : `${textScale}%`
   }, [textScale])
 
-  const averageScore = calculateAverageScore(log)
-  const habitScore = calculateHabitScore(log)
-
   return (
     <div className="min-h-screen bg-[#0C0C0C]">
       <div className="max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-32">
@@ -82,7 +78,7 @@ export function DashboardShell({
           <UserHeader firstName={userFirstName} />
         ) : null}
 
-        <DashboardHeader averageScore={averageScore} habitScore={habitScore} date={selectedDate} />
+        <DashboardHeader date={selectedDate} state={game.state} hideLevel={hudMode === 'off'} />
 
         <Hud state={game.state} mode={hudMode} tier={character.rank.tier} rankName={character.rank.name} />
 

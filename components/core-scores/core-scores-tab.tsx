@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PillarScoreCard } from './pillar-score-card'
+import { PillarWheel } from './pillar-wheel'
 import { CORE_PILLARS, calculateDailyScore } from '@/lib/habits'
 import { HARD_DAY_MAX_SCORE } from '@/lib/companion'
 import { sayAmbient } from '@/components/game/ambient'
@@ -57,50 +58,15 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
     setTimeout(() => setNoteSaved(false), 2000)
   }
 
-  const allScored = CORE_PILLARS.every((p) => (log[p.dbKey] as number | null) != null)
   const { score, max } = calculateDailyScore(log)
-  const pillarSum = CORE_PILLARS.reduce((s, p) => s + ((log[p.dbKey] as number) || 0), 0)
-  const pillarAvg = allScored ? (pillarSum / 5).toFixed(1) : null
 
   return (
     <div>
-      {/* Header */}
-      <div className="mb-6 pt-1 animate-fade-up">
-        <h2 className="text-[1.65rem] font-semibold tracking-tight text-white/88 leading-tight">
-          How are you feeling?
-        </h2>
-        <p className="text-white/35 mt-1.5 text-sm">
-          Rate each pillar from 1 (low) to 5 (peak).
-        </p>
-      </div>
-
-      {/* Summary strip */}
-      {allScored && (
-        <div className="flex items-center gap-3 mb-6 p-4 rounded-2xl border border-[#C8A96E]/15 bg-[#C8A96E]/[0.04] animate-scale-in">
-          <div className="flex-1">
-            <p className="text-[9px] text-white/28 uppercase tracking-[0.2em] font-semibold">
-              Avg Score
-            </p>
-            <p className="text-2xl font-semibold text-white/80 mt-0.5 tabular-nums">
-              {pillarAvg}
-              <span className="text-sm font-normal text-white/20 ml-1">/ 5</span>
-            </p>
-          </div>
-          <div className="w-px h-10 bg-white/[0.08]" />
-          <div className="flex-1 text-right">
-            <p className="text-[9px] text-white/28 uppercase tracking-[0.2em] font-semibold">
-              Daily Score
-            </p>
-            <p className="text-2xl font-semibold text-[#C8A96E] mt-0.5 tabular-nums">
-              {score}
-              <span className="text-sm font-normal text-white/20 ml-1">/ {max}</span>
-            </p>
-          </div>
-        </div>
-      )}
+      <h2 className="mb-4 text-xl font-semibold tracking-tight text-white/88 animate-fade-up">How are you feeling?</h2>
+      <PillarWheel log={log} score={score} max={max} />
 
       {/* Pillar score cards */}
-      <div className="flex flex-col gap-2.5 mb-6">
+      <div className="flex flex-col gap-2 mb-6">
         {CORE_PILLARS.map((pillar, i) => (
           <PillarScoreCard
             key={pillar.key}

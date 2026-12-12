@@ -25,11 +25,11 @@ export function SwornFoeCard({ game, character }: SwornFoeCardProps) {
   }
 
   return (
-    <section className="mb-5 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3.5">
-      <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Sworn Foe</h3>
-      <p className="mt-1 text-xs text-white/40">
-        Name a habit you are hunting. Quests that fight it earn +{CHARACTER.foeBonusXp} XP.
-      </p>
+    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Sworn Foe</h3>
+        <span className="text-[10px] text-white/30">+{CHARACTER.foeBonusXp} XP on quests that fight it</span>
+      </div>
 
       {swornFoes.map((foe) => (
         <div key={foe} className="mt-3">

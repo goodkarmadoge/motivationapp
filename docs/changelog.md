@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ## [0.6.0] — 2026-12-12
 
-Phase 3a of the Motivation Game: program modes. A program run is now played in Normal, Last Stand or Hard Mode.
+Phase 3a of the Motivation Game: program modes. A program run is now played in Normal, Last Stand or Hard Mode. Also a visual pass: fewer words, more rings, dots and shapes.
 
 ### Added
 - **Migration `008_program_modes.sql`:** `programs.mode` (`normal`, `hard`, `last_stand`) and `programs.lives`. Existing Hard Mode runs become `mode = 'hard'`. `hard_mode` stays, kept equal to `mode = 'hard'`.
@@ -17,6 +17,16 @@ Phase 3a of the Motivation Game: program modes. A program run is now played in N
 - **Hard Mode v2** replaces the flat penalty. A missed day drops 50 XP (never below zero) and the run goes back to day 1. Hitting every quest the next day wins the 50 back. Missing again loses it for good. The card shows a drop that can still be won back.
 - `RULES.hardMissPenalty` is now `RULES.hardDropXp`; new `RULES.recoverDays` (1) and `RULES.lastStandLives` (6).
 - If migration 008 has not run, programs are read the old way (`hard_mode`) instead of failing; starting a Last Stand run needs the migration.
+
+### Changed: lighter, more visual (Mobbin: Apple Fitness, Garmin Connect, Bevel, Ladder, Cal AI, WHOOP, Tiimo)
+- **Header:** wordmark and date, with a level medallion (ring fills with XP), streak flame and freezes. Replaces the big level card and the habits / average-score stats.
+- **Quests:** three concentric rings (quests toward the bar, level XP, streak or program day) with a compact legend. Smaller greeting; Create Habit is a round + button.
+- **Program card:** pick a mode from three icon tiles, read its one rule, start. A running program is a big day number beside a field of 66 dots (hit, missed, no quests, today, ahead) with Last Stand hearts and a "win it back" chip.
+- **Hero:** rank ring around the level; attributes as a seven-point radar; mastery as a grid of rings with level badges; Bond as a track with trick nodes; Satchel as slots; Home Ground as chips.
+- **Camp:** a petal wheel of the five pillars with the day's score in the middle; each pillar is one row of five growing dots.
+- **Chronicle:** habit totals as a grid of rings in domain colours; shorter AI Insight empty state.
+- The legacy banner no longer tells you to run migration 004; it says the game data couldn't load and to refresh.
+- `ProgramProgress.marks`: one mark per finished day of the run (`hit`, `miss`, `rest`), for the dot field.
 
 ### Tests
 - The flat-penalty test is rewritten to drop and recover. New: recovery the next day, a drop lost after two misses, a drop expiring, old rows read as Hard Mode, lives lost, lives reaching zero, Last Stand never taking XP.

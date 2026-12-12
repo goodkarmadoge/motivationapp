@@ -8,6 +8,7 @@ import type {
   DaySummary,
   GameState,
   Habit,
+  DayMark,
   PendingDrop,
   Program,
   ProgramMode,
@@ -132,6 +133,8 @@ interface Run {
   livesLeft: number
   fallenOn: string | null
   fallenOnDay: number | null
+  /** One mark per finished day of the run, oldest first. */
+  marks: DayMark[]
 }
 
 const EMPTY_DAY: DaySummary = { done: 0, baseXp: 0 }
@@ -174,6 +177,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
       livesLeft: programLives(program),
       fallenOn: null,
       fallenOnDay: null,
+      marks: [],
     }))
 
   let xp = 0
@@ -199,6 +203,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     const target = dayTarget(total, hard)
     const counts = total > 0 && day.done >= target
     const isToday = date === today
+    if (run && !isToday) run.marks.push(total === 0 ? 'rest' : counts ? 'hit' : 'miss')
 
     // An unrecovered drop is gone for good once its window has passed.
     if (drop && date > drop.recoverBy) drop = null
@@ -315,5 +320,6 @@ function currentProgram(runs: Run[], today: string, todayCounts: boolean): Progr
     lives: lastStand ? programLives(p) : null,
     livesLeft: lastStand ? r.livesLeft : null,
     fallenOnDay: r.fallenOnDay,
+    marks: r.marks,
   }
 }

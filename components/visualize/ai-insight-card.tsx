@@ -91,14 +91,7 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
     <section className="mb-8 animate-fade-up">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
-        <div>
-          <p className="text-[10px] font-semibold text-white/30 uppercase tracking-[0.22em] mb-1">
-            Intelligence Report
-          </p>
-          <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">
-            AI Insight
-          </h2>
-        </div>
+        <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">AI Insight</h2>
         {insight && !generating && (
           <button
             onClick={handleRegenerate}
@@ -125,13 +118,12 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
 
         {/* Empty state */}
         {cacheChecked && !insight && !generating && !error && (
-          <div className="p-8 flex flex-col items-center gap-5">
-            <div className="text-center">
-              <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-white/25 mb-3">Ready to analyse</p>
-              <p className="text-sm text-white/45 leading-relaxed max-w-[260px]">
-                Surface correlations between your habits, journal entries, and wellbeing scores.
-              </p>
-            </div>
+          <div className="p-6 flex flex-col items-center gap-4">
+            <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#C8A96E]" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden>
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+              <path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15z" />
+            </svg>
+            <p className="text-sm text-white/45">Habits × how you feel</p>
             <button
               onClick={handleGenerate}
               className="px-6 py-2.5 rounded-xl bg-[#C8A96E]/[0.1] border border-[#C8A96E]/25 text-[13px] font-semibold text-[#C8A96E]/90 hover:bg-[#C8A96E]/[0.18] transition-all"

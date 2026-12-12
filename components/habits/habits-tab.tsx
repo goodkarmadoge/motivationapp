@@ -19,7 +19,7 @@ function localGreeting(): string {
 
 function PlusIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
       <path d="M12 5v14M5 12h14" />
     </svg>
   )
@@ -46,9 +46,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   const [error, setError] = useState<string | null>(null)
   const { quests, completions } = game
 
-  const required = quests.filter((q) => !q.optional)
-  const total = required.length
-  const done = required.filter((q) => completions[q.id]?.done).length
+  const total = quests.filter((q) => !q.optional).length
 
   // The server does not know the user's clock, so the greeting is a
   // neutral one in the server HTML and the local one after hydration.
@@ -79,34 +77,27 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   return (
     <>
       <div>
-        <div className="mb-6 pt-1 animate-fade-up flex items-start justify-between gap-3">
+        <div className="mb-5 animate-fade-up flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-[1.65rem] font-semibold tracking-tight text-white/88 leading-tight">{greeting}</h2>
-            <p className="text-white/35 mt-1.5 text-sm">
-              {total === 0
-                ? 'No quests yet. Create a habit to start.'
-                : done === 0
-                ? `${total} quests today. None done yet.`
-                : done === total
-                ? `All ${total} quests complete.`
-                : `${done} of ${total} quests complete.`}
-            </p>
+            <h2 className="text-xl font-semibold tracking-tight text-white/88">{greeting}</h2>
+            {total === 0 && <p className="mt-1 text-sm text-white/35">Create a habit to start.</p>}
           </div>
           <button
             type="button"
             onClick={() => setModal({ mode: 'create' })}
-            className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/[0.08] text-white/55 hover:bg-white/[0.1] hover:text-white/80 hover:border-white/[0.15] active:scale-[0.97] transition-all text-xs font-semibold mt-1"
+            aria-label="Create habit"
+            title="Create habit"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#C8A96E]/30 bg-[#C8A96E]/[0.12] text-[#E3CB92] transition-all hover:bg-[#C8A96E]/20 active:scale-95"
           >
             <PlusIcon />
-            Create Habit
           </button>
         </div>
 
 
         {game.mode === 'legacy' && (
           <p className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200/80">
-            XP, streaks and programs are not being saved yet. Run <code>supabase/migrations/004_game_loop.sql</code> in
-            Supabase to turn them on. Habit ticks still save as before.
+            Your XP, streaks and program couldn’t load, so they aren’t being saved right now. Refresh to try again.
+            Habit ticks still save.
           </p>
         )}
         {game.offlinePending > 0 && (

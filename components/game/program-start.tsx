@@ -1,50 +1,74 @@
 'use client'
 
+import { useState } from 'react'
 import { RULES } from '@/lib/game'
+import { cn } from '@/lib/utils'
 import type { ProgramMode } from '@/types/game'
+import { ModeIcon, MODE_STYLE } from './program-mode'
 
 interface ProgramStartProps {
   busy: boolean
   onStart: (mode: ProgramMode) => void
 }
 
-const MODES: { mode: ProgramMode; name: string; rule: string; tone: string }[] = [
-  {
-    mode: 'normal',
-    name: 'Normal',
-    rule: 'Hit half your quests each day. Freezes protect the streak.',
-    tone: 'border-[#C8A96E]/40 bg-[#C8A96E]/[0.12] text-[#E3CB92] hover:bg-[#C8A96E]/[0.18]',
-  },
+const MODES: { mode: ProgramMode; spec: string; rule: string }[] = [
+  { mode: 'normal', spec: '½ bar · freezes', rule: 'Hit half your quests a day. Freezes cover a missed day.' },
   {
     mode: 'last_stand',
-    name: 'Last Stand',
-    rule: `Half your quests. No freezes: a missed day costs one of ${RULES.lastStandLives} lives. At zero the run falls.`,
-    tone: 'border-amber-400/30 bg-amber-400/[0.07] text-amber-200 hover:bg-amber-400/[0.12]',
+    spec: `½ bar · ${RULES.lastStandLives} lives`,
+    rule: `A missed day costs a life. Lose all ${RULES.lastStandLives} and the run falls.`,
   },
   {
     mode: 'hard',
-    name: 'Hard Mode',
-    rule: `Every quest. A miss drops ${RULES.hardDropXp} XP and sends you to day 1. Hit the bar the next day to win it back.`,
-    tone: 'border-rose-400/30 bg-rose-400/[0.07] text-rose-200 hover:bg-rose-400/[0.12]',
+    spec: `all · −${RULES.hardDropXp} XP`,
+    rule: `Every quest. A miss drops ${RULES.hardDropXp} XP and resets to day 1; hit tomorrow to win it back.`,
   },
 ]
 
-/** The three ways to start a program run. */
+/** Pick a mode, read its one rule, start. */
 export function ProgramStart({ busy, onStart }: ProgramStartProps) {
+  const [picked, setPicked] = useState<ProgramMode>('normal')
+  const rule = MODES.find((m) => m.mode === picked)?.rule
+  const style = MODE_STYLE[picked]
+
   return (
-    <div className="mt-3 space-y-2">
-      {MODES.map((m) => (
-        <button
-          key={m.mode}
-          type="button"
-          disabled={busy}
-          onClick={() => onStart(m.mode)}
-          className={`w-full rounded-xl border px-3.5 py-2.5 text-left transition-all active:scale-[0.99] disabled:opacity-40 ${m.tone}`}
-        >
-          <span className="block text-xs font-semibold">Start in {m.name}</span>
-          <span className="mt-0.5 block text-[11px] leading-snug text-white/45">{m.rule}</span>
-        </button>
-      ))}
+    <div className="mt-4">
+      <div role="radiogroup" aria-label="Program mode" className="grid grid-cols-3 gap-2">
+        {MODES.map((m) => {
+          const s = MODE_STYLE[m.mode]
+          const on = picked === m.mode
+          return (
+            <button
+              key={m.mode}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPicked(m.mode)}
+              className={cn(
+                'flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 transition-all active:scale-[0.97]',
+                on ? 'bg-white/[0.06]' : 'border-white/[0.06] bg-transparent opacity-60 hover:opacity-90'
+              )}
+              style={on ? { borderColor: `${s.color}66`, boxShadow: `0 0 18px ${s.color}22` } : undefined}
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ background: `${s.color}22`, color: s.color }}>
+                <ModeIcon mode={m.mode} className="h-[18px] w-[18px]" />
+              </span>
+              <span className="text-xs font-semibold text-white/85">{s.name}</span>
+              <span className="text-[10px] tabular-nums text-white/40">{m.spec}</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="mt-3 min-h-[2.5em] text-xs leading-snug text-white/50">{rule}</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => onStart(picked)}
+        className="mt-2 w-full rounded-full py-2.5 text-sm font-semibold text-[#0C0C0C] transition-all active:scale-[0.99] disabled:opacity-40"
+        style={{ background: style.color }}
+      >
+        Start {style.name}
+      </button>
     </div>
   )
 }

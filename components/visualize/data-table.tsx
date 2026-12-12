@@ -63,7 +63,7 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
 
   return (
     <section className="mb-8 animate-fade-up">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">
           Data Log
         </h2>
@@ -86,7 +86,6 @@ export function DataTable({ logs, onLogsChange }: DataTableProps) {
           />
         </div>
       </div>
-      <p className="text-xs text-white/40 mb-3">Click a cell to edit. Tap column headers to sort.</p>
 
       <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
         <table className="w-full text-xs">

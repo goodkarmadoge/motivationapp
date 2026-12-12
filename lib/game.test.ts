@@ -316,6 +316,7 @@ test('last stand: half the bar, no freezes, a miss costs a life', () => {
   assert.equal(s.program?.day, 9)
   assert.equal(s.program?.fallenOnDay, null)
   assert.equal(s.pendingDrop, null)
+  assert.deepEqual(s.program?.marks, ['hit', 'hit', 'hit', 'hit', 'hit', 'hit', 'hit', 'miss'])
 })
 
 test('last stand: at zero lives the run falls and stops applying', () => {
