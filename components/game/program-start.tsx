@@ -64,7 +64,7 @@ export function ProgramStart({ busy, onStart }: ProgramStartProps) {
         type="button"
         disabled={busy}
         onClick={() => onStart(picked)}
-        className="mt-2 w-full rounded-full py-2.5 text-sm font-semibold text-[#0C0C0C] transition-all active:scale-[0.99] disabled:opacity-40"
+        className="mt-2 w-full rounded-full py-2.5 text-sm font-semibold text-[#0E0C0A] transition-all active:scale-[0.99] disabled:opacity-40"
         style={{ background: style.color }}
       >
         Start {style.name}

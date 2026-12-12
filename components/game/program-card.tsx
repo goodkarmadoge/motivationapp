@@ -13,8 +13,8 @@ interface ProgramCardProps {
   onAbandon: () => Promise<void>
 }
 
-const LABEL = 'text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35'
-const SHELL = 'mb-8 rounded-[28px] border border-white/[0.06] bg-gradient-to-br from-white/[0.05] to-white/[0.01] p-5 animate-fade-up'
+const LABEL = 'journal-label'
+const SHELL = 'mb-8 journal-card p-5 animate-fade-up'
 
 function Lives({ program }: { program: ProgramProgress }) {
   if (program.lives === null || program.livesLeft === null) return null

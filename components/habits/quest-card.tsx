@@ -65,10 +65,10 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
       )}
       style={{
         animationDelay: `${index * 55}ms`,
-        borderColor: done ? alpha(color, 0.4) : 'rgba(255,255,255,0.06)',
+        borderColor: done ? alpha(color, 0.4) : 'rgba(200,169,110,0.1)',
         background: done
           ? `linear-gradient(145deg, ${alpha(color, 0.26)} 0%, ${alpha(color, 0.08)} 70%)`
-          : 'rgba(255,255,255,0.03)',
+          : '#14110D',
         boxShadow: done ? `0 8px 28px -10px ${alpha(color, 0.45)}` : undefined,
       }}
     >
@@ -107,7 +107,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
         aria-hidden="true"
       >
         {done && (
-          <svg viewBox="0 0 24 24" fill="none" stroke="#0C0C0C" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 check-draw">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0E0C0A" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 check-draw">
             <path d="M5 13l4 4L19 7" />
           </svg>
         )}
@@ -115,7 +115,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
 
       <div
         className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl transition-all duration-300"
-        style={{ backgroundColor: done ? color : alpha(color, 0.14), color: done ? '#0C0C0C' : color }}
+        style={{ backgroundColor: done ? color : alpha(color, 0.14), color: done ? '#0E0C0A' : color }}
       >
         {hasHabitIcon(iconKey) ? (
           <HabitIcon habitKey={iconKey} className="w-6 h-6" />
@@ -139,7 +139,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
               className="w-8 h-7 rounded-lg text-xs font-semibold transition-all active:scale-95"
               style={
                 entry.count === n
-                  ? { backgroundColor: color, color: '#0C0C0C' }
+                  ? { backgroundColor: color, color: '#0E0C0A' }
                   : { backgroundColor: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.45)' }
               }
             >

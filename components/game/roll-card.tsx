@@ -48,11 +48,11 @@ export function RollCard({ trail, habits }: { trail: Trail; habits: Habit[] }) {
   const modTotal = day?.roll ? day.modifier : trail.modifiers.reduce((s, m) => s + m.value, 0)
 
   return (
-    <section className="mb-6 flex items-center gap-4 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4 animate-fade-up">
+    <section className="mb-6 flex items-center gap-4 journal-card p-4 animate-fade-up">
       <Die value={day?.roll ?? null} color={style?.color ?? GOLD} rolling={busy} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Trail roll</h3>
+          <h3 className="journal-label">Trail roll</h3>
           <SparkPips held={trail.sparks} />
         </div>
         {outcome && style ? (

@@ -53,7 +53,7 @@ export function Hud({ state, mode, tier }: HudProps) {
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           aria-label={`Level ${state.level}, ${state.xpIntoLevel} of ${state.xpForLevel} XP, ${state.currentStreak} day streak. Tap for details.`}
-          className="fixed top-0 left-0 right-0 z-40 border-b border-white/[0.06] bg-[#0C0C0C] shadow-[0_6px_16px_rgba(0,0,0,0.6)] animate-fade-in"
+          className="fixed top-0 left-0 right-0 z-40 border-b border-white/[0.06] bg-[#0E0C0A] shadow-[0_6px_16px_rgba(0,0,0,0.6)] animate-fade-in"
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
           <div className="mx-auto max-w-[430px] px-4 py-1.5 flex items-center gap-3">

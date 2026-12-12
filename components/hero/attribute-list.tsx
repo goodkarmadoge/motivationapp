@@ -28,8 +28,8 @@ export function AttributeList({ character }: { character: Character }) {
   const picked = ATTRIBUTES.find((a) => a.key === open)
 
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] px-3 pb-4 pt-4">
-      <h3 className="px-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Attributes</h3>
+    <section className="mb-5 journal-card px-3 pb-4 pt-4">
+      <h3 className="px-2 journal-label">Attributes</h3>
       <svg
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="mx-auto block w-full max-w-[320px]"

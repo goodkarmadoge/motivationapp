@@ -95,14 +95,14 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
         {insight && !generating && (
           <button
             onClick={handleRegenerate}
-            className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/30 hover:text-white/70 transition-colors mt-1 border border-white/[0.08] rounded-lg px-3 py-1.5"
+            className="journal-label hover:text-white/70 transition-colors mt-1 border border-white/[0.08] rounded-lg px-3 py-1.5"
           >
             Refresh
           </button>
         )}
       </div>
 
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] overflow-hidden">
+      <div className="journal-tile overflow-hidden">
 
         {/* Loading skeleton */}
         {!cacheChecked && (

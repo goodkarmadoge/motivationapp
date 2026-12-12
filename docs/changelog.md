@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.9.0] — 2026-12-12
+
+A full visual overhaul: new logo and app icon, and a "Ranger's field journal" look across the app.
+
+### Changed
+- **Logo and app icon:** Karma's head, a black-and-tan Shiba in gold and cream on warm ink (generated as a vector with Higgsfield from six concepts, then refined for small sizes). New favicon (SVG and 32px), PWA icons (192 and 512, plus maskable versions with a safe zone) and an Apple touch icon. The old mountain logo and gradient icons are gone. The service worker cache is bumped so installed apps pick them up.
+- **Wordmark:** the mark beside "Motivation" set in Fraunces, on the header, sign-in and loading screens. New tagline: "Your habits are quests. Karma keeps you honest."
+- **Field-journal style:** warm ink background (`#0E0C0A`) with faint paper grain; every card is a `journal-card` (hairline gold edge, raised ink); section labels are small serif capitals in faded gold; screen titles (greeting, Ranger, Karma's name, Camp, sign-in) are in the serif. Quest cards, the tab bar and the HUD use the warm ink too.
+
+---
+
 ## [0.8.0] — 2026-12-12
 
 Phase 3c of the Motivation Game: Weekly Trials and Trophies, deeds, the end-of-day summary and the season recap. No migration: Trophies and one-off deeds use `unlocks` (007).

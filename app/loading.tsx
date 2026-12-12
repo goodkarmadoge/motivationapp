@@ -1,21 +1,12 @@
-import Image from "next/image";
+import { MotivationLogoMark } from '@/components/ui/motivation-logo'
 
 export default function Loading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black">
+    <div className="flex min-h-screen items-center justify-center bg-ink">
       <div className="flex flex-col items-center gap-6">
-        <Image
-          src="/logo.svg"
-          alt="Logo"
-          width={80}
-          height={80}
-          priority
-        />
-        <div className="relative h-10 w-10">
-          <div className="absolute inset-0 rounded-full border-2 border-white/20"></div>
-          <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-white"></div>
-        </div>
+        <MotivationLogoMark size={84} className="motion-safe:animate-pulse" />
+        <p className="journal-label">Breaking camp…</p>
       </div>
     </div>
-  );
+  )
 }

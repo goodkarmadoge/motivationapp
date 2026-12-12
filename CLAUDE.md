@@ -9,7 +9,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 16, App Router, TypeScript |
-| Styling | Tailwind CSS 4: near-black base, gold for XP/level/rank, one accent per domain and pillar (`lib/palette.ts`) |
+| Styling | Tailwind CSS 4, "Ranger's field journal": warm ink base `#0E0C0A` with faint paper grain, gold for XP/level/rank, one accent per domain and pillar (`lib/palette.ts`); Fraunces serif for titles and labels |
 | Auth + Database | Supabase (Postgres + RLS) |
 | Charts | Recharts |
 | AI | Google Gemini (`@google/generative-ai`) — insights and trip images |
@@ -138,6 +138,10 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Optional quests (`habits.optional`, e.g. the Warriors quest) earn XP but don't count toward the day's bar or the streak.
 - Tabs: Quests, Hero, Camp (Core Pillars), Chronicle (charts, AI).
 - Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.
+
+### Visual style (field journal)
+- Surfaces: `journal-card` (page sections), `journal-tile` (small tiles), `journal-label` (serif section labels), `journal-title` (serif titles), all defined in `app/globals.css`. Use these instead of new border/background mixes.
+- Brand: Karma's head (`public/brand/mark.svg`, from a Higgsfield vector concept) via `MotivationLogoMark` / `MotivationWordmark`. Icons in `public/icons` (any, maskable, apple-touch, favicon) are rendered from `public/brand/*.svg`; re-render them if the mark changes.
 
 ### Colors
 Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Hearth amber, Court rose, Trail emerald, Desk violet, Stillness sky, Company pink, Devotion gold. Gold `#C8A96E` is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.

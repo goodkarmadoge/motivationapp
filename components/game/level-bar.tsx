@@ -33,13 +33,13 @@ export function LevelBar({ state, flush }: LevelBarProps) {
     <div
       className={
         flush
-          ? 'rounded-2xl bg-white/[0.03] px-4 py-3.5'
-          : 'mb-5 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3.5 animate-fade-up'
+          ? 'journal-tile px-4 py-3.5'
+          : 'mb-5 journal-tile px-4 py-3.5 animate-fade-up'
       }
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/28">Level</span>
+          <span className="journal-label">Level</span>
           <span className="text-2xl font-semibold tabular-nums leading-none text-[#C8A96E]">{state.level}</span>
         </div>
         <div className="flex items-center gap-3.5">

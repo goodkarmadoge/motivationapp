@@ -39,7 +39,7 @@ export function HeroTab({ game, character, companion, trail, feats, today, oaths
       <PerkCard trail={trail} level={game.state.level} perks={character.profile.perks ?? []} />
       <MasteryList character={character} />
       <DeedsCard feats={feats} />
-      <h3 className="mb-3 mt-8 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Oaths</h3>
+      <h3 className="mb-3 mt-8 journal-label">Oaths</h3>
       {oaths}
       <DisplaySettings character={character} />
     </div>

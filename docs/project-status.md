@@ -1,6 +1,6 @@
 # Project Status
 
-## Current Version: 0.8.0
+## Current Version: 0.9.0
 
 **Status: In Development: 0.6.0 (Phase 3a, program modes and visual pass) is live on `main` with migrations up to 008 applied. 0.7.0 (Phase 3b) is live with migration 009 applied. 0.8.0 (Phase 3c, trials, deeds, summaries) is in review; it needs no migration (2026-12-12).**
 

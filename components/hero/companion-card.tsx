@@ -22,9 +22,9 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
   }
 
   return (
-    <section className="mb-5 rounded-[28px] border border-white/[0.06] bg-white/[0.02] p-4">
+    <section className="mb-5 journal-card p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Companion</h3>
+        <h3 className="journal-label">Companion</h3>
         {!editing && companion.enabled && (
           <button
             type="button"
@@ -60,12 +60,12 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
           </button>
         </form>
       ) : (
-        <p className="mt-1.5 text-lg font-semibold text-white/85">{companion.name}</p>
+        <p className="mt-1.5 journal-title text-xl">{companion.name}</p>
       )}
       <BondTrack bond={bond} knows={companion.knows} />
 
       <div className="mt-5 flex items-baseline justify-between">
-        <h4 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Satchel</h4>
+        <h4 className="journal-label">Satchel</h4>
         <span className="text-[10px] tabular-nums text-white/30">
           {finds.length}/{TRINKETS.length}
         </span>
@@ -99,7 +99,7 @@ function BondTrack({ bond, knows }: { bond: number; knows: Companion['knows'] })
   return (
     <div className="mt-4">
       <div className="flex items-baseline justify-between">
-        <h4 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Bond</h4>
+        <h4 className="journal-label">Bond</h4>
         <span className="text-sm font-semibold tabular-nums" style={{ color: BOND }}>
           {bond}
         </span>
@@ -112,7 +112,7 @@ function BondTrack({ bond, knows }: { bond: number; knows: Companion['knows'] })
             <div key={t.key} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: at(COMPANION.tricks[t.key]) }}>
               <span
                 className="block h-4 w-4 rounded-full border-2"
-                style={learned ? { background: BOND, borderColor: BOND } : { background: '#0C0C0C', borderColor: 'rgba(255,255,255,0.2)' }}
+                style={learned ? { background: BOND, borderColor: BOND } : { background: '#0E0C0A', borderColor: 'rgba(255,255,255,0.2)' }}
                 title={`${t.name}: ${t.blurb}`}
               />
               <span className={`absolute left-1/2 top-5 -translate-x-1/2 text-[10px] font-semibold ${learned ? 'text-white/80' : 'text-white/30'}`}>

@@ -62,7 +62,7 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
   return (
     <div>
-      <h2 className="mb-4 text-xl font-semibold tracking-tight text-white/88 animate-fade-up">How are you feeling?</h2>
+      <h2 className="mb-4 journal-title text-2xl animate-fade-up">How are you feeling?</h2>
       <PillarWheel log={log} score={score} max={max} />
 
       {/* Pillar score cards */}
