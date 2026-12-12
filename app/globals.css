@@ -98,6 +98,40 @@
   animation: checkDraw 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* ── Petting Karma: one motion per Heart band ───────────── */
+
+@keyframes petSniff {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(3px) rotate(1deg); }
+  60% { transform: translateX(-2px); }
+}
+@keyframes petWag {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes petLean {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  40%, 70% { transform: translateX(6px) rotate(6deg); }
+}
+@keyframes petWiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-6deg) scale(1.03); }
+  40% { transform: rotate(6deg) scale(1.03); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(4deg); }
+}
+@keyframes petFlop {
+  0% { transform: rotate(0) translateY(0); }
+  35%, 75% { transform: rotate(-80deg) translateY(10px); }
+  100% { transform: rotate(0) translateY(0); }
+}
+.pet-sniff { animation: petSniff 0.9s ease-in-out; }
+.pet-wag { animation: petWag 0.6s ease-in-out 3; }
+.pet-lean { animation: petLean 1.6s ease-in-out; }
+.pet-wiggle { animation: petWiggle 0.8s ease-in-out 2; }
+.pet-flop { animation: petFlop 2s cubic-bezier(0.34, 1.2, 0.64, 1); }
+
 /* ── Reduced motion ──────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

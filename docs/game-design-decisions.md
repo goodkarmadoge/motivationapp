@@ -39,3 +39,13 @@ Decisions taken on the next-stage PRD ("Motivation Game" scope), recorded 2026-1
 | `sunglasses.webp` | Sunglasses (egg) | 7 days in a row of Hit 10K Steps |
 
 Any further art (more poses, animation, transparent cut-outs) needs sign-off before it is generated.
+
+## Phase 2 (Companion)
+
+| Topic | Decision |
+|---|---|
+| Migration number | The PRD's 006 (`unlocks`, `daily_state`) is **007**. |
+| Karma art | Uses the six generated poses. Petting is a CSS motion on the current pose, so no new art was needed. |
+| Heart acts | A reflection (1), a weekly recap note (2), rating all five pillars on a bad day, sum ≤ 12 (2), and an un-ticked quest (1). Rests and soundscapes join when they exist. Bands start at 3, 10, 25 and 50 points. |
+| Gifts | Until rests exist (Phase 3), "yesterday counted" stands in for the evening rest. Trinkets only; Spark and soundscape gifts come with Phases 3 and 5. |
+| Guard | Freezes were already used automatically, so Guard marks the moment rather than changing the rule. |

@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.4.0
+## Current Version: 0.5.0
 
-**Status: In Development: 0.3.0 is live on `main`. 0.4.0 (Phase 1, Character) is in review. Migration 006 is written but not applied yet (2026-12-12).**
+**Status: In Development: 0.4.0 (Phase 1, Character) is live on `main` with migration 006 applied. 0.5.0 (Phase 2, Companion) is in review. Migration 007 is written but not applied yet (2026-12-12).**
 
 ---
 
@@ -34,6 +34,8 @@
 | Sworn Foes + Home Grounds | ✅ Done | Bonus XP stored at completion |
 | HUD modes + text size | ✅ Done | Saved on `profiles` |
 | Karma card | ✅ Done | Six poses in `public/karma/` |
+| Pet Karma, hidden Heart | ✅ Done | Five responses, one per Heart band |
+| Bond tricks + gifts | ✅ Done | Needs migration 007 for gifts and renaming |
 
 ---
 
@@ -42,7 +44,8 @@
 - [x] **Run Supabase SQL** — create the 4 database tables (see `README.md` for the SQL block)
 - [x] **Run `supabase/migrations/004_game_loop.sql`** — applied and re-run on 2026-12-12 (11 habits, 139 completions). Re-run once more just before deploying 0.3.0 if habits are ticked on the live 0.2.0 app in the meantime; it skips rows already copied
 - [x] **Run `supabase/migrations/005_profiles.sql`** — applied 2026-12-12
-- [ ] **Run `supabase/migrations/006_character.sql`**: apply it just before deploying 0.4.0, not earlier. Applied early, the live 0.3.0 app would count the Warriors quest toward the day's bar. Deployed first, the habit query fails and the dashboard falls back to legacy mode.
+- [x] **Run `supabase/migrations/006_character.sql`**: applied 2026-12-12
+- [ ] **Run `supabase/migrations/007_companion.sql`**: safe to apply before or after deploying 0.5.0
 - [ ] **Add `GEMINI_API_KEY`** to `.env.local` for AI insights and trip images (optional)
 - [ ] **Add `GARMIN_EMAIL` / `GARMIN_PASSWORD`** for step sync (optional)
 
@@ -63,7 +66,8 @@
 Scope and decisions are in [`docs/game-design-decisions.md`](game-design-decisions.md).
 
 - [x] Phase 1: Character (0.4.0)
-- [ ] Next: the remaining PRD phases, in the order set out in the design decisions
+- [x] Phase 2: Companion (0.5.0)
+- [ ] Phase 3: Stakes and depth: daily roll and Sparks, perks, Hard Mode v2, Last Stand, Weekly Trial, deeds, end-of-day summary
 - [ ] `app/dashboard/actions.ts` is now over 700 lines. Split it into `actions/` modules (habits, quests, profile, logs).
 
 ---

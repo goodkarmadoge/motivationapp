@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { YesNoToggle } from './yes-no-toggle'
 import { upsertWeeklyLog } from '@/app/dashboard/actions'
+import { sayAmbient } from '@/components/game/ambient'
 import { weekStartISO } from '@/lib/habits'
 import type { WeeklyLog } from '@/types/habit'
 import { cn } from '@/lib/utils'
@@ -75,6 +76,7 @@ export function WeekRecapSection({ weeklyLog, isFriday, today }: WeekRecapSectio
     startTransition(async () => {
       await upsertWeeklyLog(weekStartISO(today), { ...form, weekly_recap_note: note })
       setSaved(true)
+      if (!weeklyLog?.weekly_recap_note?.trim() && note.trim()) sayAmbient('weeklyNote')
     })
   }
 
