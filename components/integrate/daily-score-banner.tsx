@@ -19,7 +19,7 @@ export function DailyScoreBanner({ log }: DailyScoreBannerProps) {
     <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3 mb-6">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs font-semibold text-gray-500 uppercase tracking-widest">
-          Today's Score
+          Today&apos;s Score
         </span>
         <span
           className={cn(

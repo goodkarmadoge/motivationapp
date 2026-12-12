@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { addDays } from '@/lib/game'
 
 export type TimeRange = 'week' | 'month' | 'quarter' | 'year'
 
@@ -38,11 +39,9 @@ export function TimeRangePicker({ value, onChange }: TimeRangePickerProps) {
   )
 }
 
-export function getRangeStartDate(range: TimeRange): string {
-  const d = new Date()
-  if (range === 'week') d.setDate(d.getDate() - 7)
-  else if (range === 'month') d.setDate(d.getDate() - 30)
-  else if (range === 'quarter') d.setDate(d.getDate() - 90)
-  else d.setFullYear(d.getFullYear() - 1)
-  return d.toISOString().slice(0, 10)
+export function getRangeStartDate(range: TimeRange, today: string): string {
+  if (range === 'week') return addDays(today, -7)
+  if (range === 'month') return addDays(today, -30)
+  if (range === 'quarter') return addDays(today, -90)
+  return addDays(today, -365)
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PillarScoreCard } from './pillar-score-card'
 import { CORE_PILLARS, calculateDailyScore } from '@/lib/habits'
 import { upsertDailyLog } from '@/app/dashboard/actions'
@@ -15,8 +15,11 @@ interface CoreScoresTabProps {
 }
 
 export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTabProps) {
+  // Latest log for the debounced save; synced after each render.
   const logRef = useRef<DailyLog>(log)
-  logRef.current = log
+  useEffect(() => {
+    logRef.current = log
+  }, [log])
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [note, setNote] = useState(log.pillar_note ?? '')
   const [noteSaved, setNoteSaved] = useState(false)
@@ -31,7 +34,7 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
       if (debounceRef.current) clearTimeout(debounceRef.current)
       debounceRef.current = setTimeout(() => {
-        upsertDailyLog(today, {
+        upsertDailyLog(logRef.current.log_date ?? today, {
           ...logRef.current,
           pillars_submitted_at: new Date().toISOString(),
         })

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { addDays } from '@/lib/game'
 
 interface DateNavProps {
   selectedDate: string
@@ -15,10 +16,8 @@ export function DateNav({ selectedDate, today }: DateNavProps) {
   const [showPicker, setShowPicker] = useState(false)
 
   const handleDateChange = (newDate: string) => {
-    const todayDate = new Date(today)
-    const selectedDateObj = new Date(newDate)
-
-    if (selectedDateObj > todayDate) {
+    // YYYY-MM-DD strings compare correctly as text.
+    if (!newDate || newDate > today) {
       return
     }
 
@@ -33,37 +32,24 @@ export function DateNav({ selectedDate, today }: DateNavProps) {
   }
 
   const goToPreviousDay = () => {
-    const current = new Date(selectedDate)
-    current.setDate(current.getDate() - 1)
-    const newDate = current.toISOString().split('T')[0]
-    handleDateChange(newDate)
+    handleDateChange(addDays(selectedDate, -1))
   }
 
   const goToNextDay = () => {
-    const current = new Date(selectedDate)
-    current.setDate(current.getDate() + 1)
-    const newDate = current.toISOString().split('T')[0]
-
-    const todayDate = new Date(today)
-    const nextDateObj = new Date(newDate)
-
-    if (nextDateObj <= todayDate) {
-      handleDateChange(newDate)
-    }
+    handleDateChange(addDays(selectedDate, 1))
   }
 
   const goToToday = () => {
     handleDateChange(today)
   }
 
+  const yesterday = addDays(today, -1)
+
   const goToYesterday = () => {
-    const yesterday = new Date(today)
-    yesterday.setDate(yesterday.getDate() - 1)
-    const yesterdayISO = yesterday.toISOString().split('T')[0]
-    handleDateChange(yesterdayISO)
+    handleDateChange(yesterday)
   }
 
-  const canGoToNext = new Date(selectedDate) < new Date(today)
+  const canGoToNext = selectedDate < today
   const isToday = selectedDate === today
 
   const formatDate = (date: string) => {
@@ -96,16 +82,7 @@ export function DateNav({ selectedDate, today }: DateNavProps) {
         <button
           onClick={goToYesterday}
           className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-            selectedDate === new Date(today)
-              .toISOString()
-              .split('T')[0]
-              .split('-')
-              .slice(0)
-              .map((v, i) => {
-                if (i === 2) return String(parseInt(v) - 1).padStart(2, '0')
-                return v
-              })
-              .join('-')
+            selectedDate === yesterday
               ? 'bg-white/[0.12] text-white'
               : 'hover:bg-white/[0.08] text-white/60'
           }`}

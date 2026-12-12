@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (cached) return NextResponse.json(cached)
 
     // Need at least 3 days of data
-    const logs = await getLast30Days()
+    const logs = await getLast30Days(date)
     if (logs.length < 3) {
       return NextResponse.json({
         insight_headline: 'Keep logging to unlock insights.',

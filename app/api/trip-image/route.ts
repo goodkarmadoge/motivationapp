@@ -53,7 +53,6 @@ export async function GET(req: NextRequest) {
   const genAI = new GoogleGenerativeAI(geminiKey)
   const model = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash-image',
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     generationConfig: { responseModalities: ['Text', 'Image'] } as any,
   })
 
@@ -68,7 +67,6 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const parts: any[] = result.response.candidates?.[0]?.content?.parts ?? []
   const imagePart = parts.find((p) => p.inlineData?.data)
 

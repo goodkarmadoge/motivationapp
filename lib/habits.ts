@@ -1,4 +1,5 @@
 import type { CorePillarDefinition, DailyLog, HabitDefinition } from '@/types/habit'
+import { addDays } from './game'
 export const CORE_PILLARS: CorePillarDefinition[] = [
   { key: 'happy', dbKey: 'pillar_happy', label: 'Happy', color: '#f59e0b', textClass: 'text-amber-500', bgClass: 'bg-amber-50', borderClass: 'border-amber-300', trackClass: 'accent-amber-500' },
   { key: 'healthy', dbKey: 'pillar_healthy', label: 'Healthy', color: '#10b981', textClass: 'text-emerald-500', bgClass: 'bg-emerald-50', borderClass: 'border-emerald-300', trackClass: 'accent-emerald-500' },
@@ -29,6 +30,17 @@ export function calculateDailyScore(log: Partial<DailyLog>): { score: number; ma
   const score = [log.pillar_happy??0,log.pillar_healthy??0,log.pillar_wealthy??0,log.pillar_grounded??0,log.pillar_motivated??0].reduce((s,p)=>s+p,0)
   return { score, max: 25 }
 }
+export const PILLAR_DB_KEYS = CORE_PILLARS.map((p) => p.dbKey)
+
+/** True when a write touches a Core Pillar score, the only input to daily_score. */
+export function writesPillars(fields: Partial<DailyLog>): boolean {
+  return PILLAR_DB_KEYS.some((k) => k in fields)
+}
+
+/** Score of a day's log after `fields` are written over the stored row (null if none yet). */
+export function scoreDailyLogUpdate(existing: Partial<DailyLog> | null, fields: Partial<DailyLog>): { score: number; max: number } {
+  return calculateDailyScore({ ...DEFAULT_DAILY_LOG, ...existing, ...fields })
+}
 export function calculateAverageScore(log: Partial<DailyLog>): number {
   const pillars = [log.pillar_happy,log.pillar_healthy,log.pillar_wealthy,log.pillar_grounded,log.pillar_motivated].filter((v): v is number => v !== null && v !== undefined && v > 0)
   if (pillars.length === 0) return 0
@@ -43,13 +55,43 @@ export function calculateHabitScore(log: Partial<DailyLog>): number {
   if (log.habit_cook_meal)   score += 1 + (log.habit_cook_meal_count ?? 0)
   return score
 }
-export function getWeekStart(date: Date): Date {
-  const d = new Date(date); const day = d.getDay(); const diff = day===0?-6:1-day
-  d.setDate(d.getDate()+diff); d.setHours(0,0,0,0); return d
+// ── Dates ───────────────────────────────────────────────────────────
+// A "day" is the user's local calendar day, as a YYYY-MM-DD string.
+// The browser knows its own zone; the server learns it from the
+// TZ_COOKIE the dashboard sets, and falls back to its own zone (UTC on
+// Vercel) until that cookie arrives.
+
+export const TZ_COOKIE = 'tz'
+
+export function isValidTimeZone(tz: string | undefined | null): tz is string {
+  if (!tz || tz.length > 64) return false
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true } catch { return false }
 }
-export function todayISO(): string { return new Date().toISOString().slice(0,10) }
-export function weekStartISO(date?: Date): string { return getWeekStart(date??new Date()).toISOString().slice(0,10) }
-export function isFriday(): boolean { return new Date().getDay()===5 }
+
+/** Calendar date of `at` in `timeZone`, or in the runtime's own zone when none is given. */
+export function localDateISO(at: Date = new Date(), timeZone?: string): string {
+  if (isValidTimeZone(timeZone)) {
+    // en-CA formats as YYYY-MM-DD.
+    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
+  }
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`
+}
+
+/** Today in the user's zone. In the browser, call with no argument. */
+export function todayISO(timeZone?: string): string { return localDateISO(new Date(), timeZone) }
+
+/** Day of the week of a YYYY-MM-DD date: 0 = Sunday … 6 = Saturday. */
+export function dayOfWeekISO(date: string): number { return new Date(date + 'T00:00:00Z').getUTCDay() }
+
+/** Monday of the week that holds `date`. */
+export function weekStartISO(date: string): string {
+  const day = dayOfWeekISO(date)
+  return addDays(date, day === 0 ? -6 : 1 - day)
+}
+
+export function isFriday(date: string = todayISO()): boolean { return dayOfWeekISO(date) === 5 }
+
 export const DEFAULT_DAILY_LOG: Omit<DailyLog,'log_date'> = {
   pillar_happy:null,pillar_healthy:null,pillar_wealthy:null,pillar_grounded:null,pillar_motivated:null,
   pillar_note:null,pillars_submitted_at:null,

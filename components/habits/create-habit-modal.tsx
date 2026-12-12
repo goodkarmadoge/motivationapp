@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import type { CustomHabit, HabitType, TimeOfDay } from '@/lib/custom-habits'
+import type { HabitInput } from '@/app/dashboard/actions'
+import type { QuestType, TimeOfDay } from '@/types/game'
 
 function CloseIcon() {
   return (
@@ -13,13 +14,13 @@ function CloseIcon() {
 
 interface CreateHabitModalProps {
   /** When provided the modal acts as an editor for an existing habit. */
-  habit?: CustomHabit
-  onSave: (data: Omit<CustomHabit, 'id' | 'createdAt'>) => void
+  habit?: HabitInput
+  onSave: (data: HabitInput) => void
   onClose: () => void
 }
 
 const TIME_OPTIONS: TimeOfDay[] = ['morning', 'afternoon', 'evening']
-const TYPE_OPTIONS: [HabitType, string][] = [
+const TYPE_OPTIONS: [QuestType, string][] = [
   ['yes-no', 'Yes / No'],
   ['count', '1, 2, 3'],
 ]
@@ -27,7 +28,7 @@ const TYPE_OPTIONS: [HabitType, string][] = [
 export function CreateHabitModal({ habit, onSave, onClose }: CreateHabitModalProps) {
   const [name, setName] = useState(habit?.name ?? '')
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(habit?.timeOfDay ?? 'morning')
-  const [type, setType] = useState<HabitType>(habit?.type ?? 'yes-no')
+  const [type, setType] = useState<QuestType>(habit?.type ?? 'yes-no')
   const [error, setError] = useState('')
 
   function handleSubmit() {
@@ -41,7 +42,7 @@ export function CreateHabitModal({ habit, onSave, onClose }: CreateHabitModalPro
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm"
       onClick={onClose}
     >
       <div

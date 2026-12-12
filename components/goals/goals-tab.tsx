@@ -43,23 +43,23 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
 
   // Reflection state
   const logRef = useRef<DailyLog>(log)
-  logRef.current = log
+  useEffect(() => {
+    logRef.current = log
+  }, [log])
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [reflectionText, setReflectionText] = useState(log.evening_reflection ?? '')
   const [reflectionSaved, setReflectionSaved] = useState(false)
 
-  // Reset notes and reflection when the selected date changes
-  useEffect(() => {
-    setReflectionText(log.evening_reflection ?? '')
-  }, [log.evening_reflection, selectedDate])
-
+  // The dashboard remounts this tab for each date (keyed on selectedDate),
+  // so state starts fresh per day and only the day's notes need loading.
   useEffect(() => {
     if (isDemo) return
-    setNotes({})
+    let current = true
     fetch(`/api/goal-note?date=${selectedDate}`)
       .then((r) => r.ok ? r.json() : {})
-      .then((data: Record<string, string>) => setNotes(data))
+      .then((data: Record<string, string>) => { if (current) setNotes(data) })
       .catch(() => {})
+    return () => { current = false }
   }, [isDemo, selectedDate])
 
   const handleToggle = useCallback((id: string) => {
@@ -166,7 +166,7 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
           </section>
 
           {/* End of Week Recap */}
-          <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday()} />
+          <WeekRecapSection weeklyLog={weeklyLog} isFriday={isFriday(today)} today={today} />
         </>
       )}
 
