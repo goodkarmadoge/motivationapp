@@ -16,6 +16,8 @@ import { useGame } from '@/components/game/use-game'
 import { useCharacter } from '@/components/game/use-character'
 import { useCompanion } from '@/components/game/use-companion'
 import { AmbientLine } from '@/components/game/ambient-line'
+import { TodayRings } from '@/components/habits/today-rings'
+import { WeekStrip } from '@/components/habits/week-strip'
 import { HeroTab } from '@/components/hero/hero-tab'
 import { useLocalDay } from './use-local-day'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
@@ -63,7 +65,7 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-[#0C0C0C]">
-      <div className="max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-24">
+      <div className="max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-32">
         {isDemo ? (
           <div className="mb-4 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 animate-fade-up">
             <p className="text-sm text-white/40">
@@ -88,6 +90,8 @@ export function DashboardShell({
 
         {activeTab === 'quests' && (
           <>
+            <WeekStrip game={game} selectedDate={selectedDate} today={today} />
+            {selectedDate === today && <TodayRings state={game.state} />}
             {selectedDate === today && <KarmaCard game={game} companion={companion} isToday />}
             <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
           </>

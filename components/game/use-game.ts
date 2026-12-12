@@ -47,6 +47,8 @@ export interface Game {
   /** Every habit, archived ones included. */
   habits: Habit[]
   data: GameData
+  /** Per-day summaries with the selected day's live ticks applied. */
+  summaries: GameData['summaries']
   profile: ProfileSettings
   season: { number: number; start: string; end: string }
   /** Lifetime completions per habit, before the selected day. */
@@ -246,6 +248,7 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
     season,
     pastTotals,
     bonusFor,
+    summaries,
     setData,
     quests,
     completions,

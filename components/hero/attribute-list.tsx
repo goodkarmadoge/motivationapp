@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { ATTRIBUTES, CHARACTER } from '@/lib/character'
+import { ATTRIBUTE_COLORS, alpha } from '@/lib/palette'
 import type { Character } from '@/components/game/use-character'
 
 /** The seven attributes, 1–20, read from the last 66 days. */
@@ -14,6 +15,7 @@ export function AttributeList({ character }: { character: Character }) {
         {ATTRIBUTES.map((a) => {
           const value = character.attributes[a.key]
           const isOpen = open === a.key
+          const color = ATTRIBUTE_COLORS[a.key]
           return (
             <li key={a.key}>
               <button
@@ -23,13 +25,13 @@ export function AttributeList({ character }: { character: Character }) {
                 className="flex w-full items-center gap-3 py-2 text-left"
               >
                 <span className="w-20 text-sm text-white/75">{a.label}</span>
-                <span className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                <span className="h-2 flex-1 overflow-hidden rounded-full" style={{ backgroundColor: alpha(color, 0.12) }}>
                   <span
-                    className="block h-full rounded-full bg-[#C8A96E]"
-                    style={{ width: `${(value / CHARACTER.maxAttr) * 100}%` }}
+                    className="block h-full rounded-full transition-[width] duration-700"
+                    style={{ width: `${(value / CHARACTER.maxAttr) * 100}%`, backgroundColor: color, boxShadow: `0 0 8px ${alpha(color, 0.5)}` }}
                   />
                 </span>
-                <span className="w-6 text-right text-sm font-semibold tabular-nums text-[#C8A96E]">{value}</span>
+                <span className="w-6 text-right text-sm font-semibold tabular-nums" style={{ color }}>{value}</span>
               </button>
               {isOpen && <p className="pb-2 text-xs text-white/40">{a.blurb} Last 66 days.</p>}
             </li>

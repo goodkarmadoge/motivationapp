@@ -9,7 +9,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 16, App Router, TypeScript |
-| Styling | Tailwind CSS 4 (black & white, accent colors for Core Pillars only) |
+| Styling | Tailwind CSS 4: near-black base, gold for XP/level/rank, one accent per domain and pillar (`lib/palette.ts`) |
 | Auth + Database | Supabase (Postgres + RLS) |
 | Charts | Recharts |
 | AI | Google Gemini (`@google/generative-ai`) — insights and trip images |
@@ -72,6 +72,7 @@ lib/
 ├── game.ts               # Game rules (XP, levels, streaks, freezes, program, Hard Mode) — pure
 ├── character.ts          # Attributes, mastery, season rank, quest bonuses, Karma's mood — pure
 ├── companion.ts          # Heart band, pet responses, Bond tricks, gifts, ambient lines — pure
+├── palette.ts            # Colour system: domain, time-of-day, attribute and ring colours
 ├── quests.ts             # Built-in habit seeds + mapping to legacy daily_logs columns
 ├── ai.ts                 # Gemini SDK — prompt builder + response parser
 ├── garmin-connect.ts     # Garmin step fetch
@@ -133,7 +134,10 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Tabs: Quests, Hero, Camp (Core Pillars), Chronicle (charts, AI).
 - Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.
 
-### Core Pillar Colors
+### Colors
+Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Hearth amber, Court rose, Trail emerald, Desk violet, Stillness sky, Company pink, Devotion gold. Gold `#C8A96E` is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.
+
+#### Core Pillar Colors
 ```
 Happy     → amber   (#f59e0b)
 Healthy   → emerald (#10b981)
