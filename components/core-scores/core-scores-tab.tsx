@@ -82,24 +82,22 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
       {/* Note */}
       <section className="animate-fade-up" style={{ animationDelay: '300ms' }}>
-        <p className="text-[10px] font-semibold text-white/28 uppercase tracking-[0.2em] mb-3">
-          Notes
-        </p>
+        <p className="journal-label mb-3">Notes</p>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Any reflections on your scores today?"
           rows={3}
-          className="w-full px-4 py-3 text-sm border border-white/[0.07] rounded-xl resize-none focus:outline-none focus:border-white/[0.15] placeholder:text-white/18 bg-white/[0.03] text-white/75 transition-colors"
+          className="journal-tile w-full px-4 py-3 font-serif text-[15px] leading-relaxed resize-none focus:outline-none focus:border-[#C8A96E]/35 placeholder:italic placeholder:text-white/25 text-[#F6EBCB]/85 transition-colors"
         />
         <button
           type="button"
           onClick={saveNote}
           className={cn(
-            'mt-2.5 w-full py-3 text-sm font-semibold rounded-xl transition-all active:scale-[0.99] border',
+            'mt-2.5 w-full py-3 text-sm font-semibold rounded-full transition-all active:scale-[0.99] border',
             noteSaved
               ? 'bg-[#C8A96E]/15 text-[#C8A96E] border-[#C8A96E]/25'
-              : 'bg-white/[0.06] text-white/60 border-white/[0.08] hover:bg-white/[0.1] hover:text-white/80'
+              : 'bg-[#C8A96E]/10 text-[#E3CB92] border-[#C8A96E]/30 hover:bg-[#C8A96E]/18'
           )}
         >
           {noteSaved ? '✓ Saved' : 'Save Note'}

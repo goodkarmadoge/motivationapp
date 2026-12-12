@@ -1,88 +1,92 @@
 'use client'
 
-import { cn } from '@/lib/utils'
-import { localDateISO } from '@/lib/habits'
+import { addDays } from '@/lib/game'
+import { SectionHeading } from '@/components/ui/section-heading'
 import type { DailyLog } from '@/types/habit'
 
 interface HabitHeatmapProps {
   logs: DailyLog[]
+  today: string
 }
 
-const RAMP = [
-  'bg-white/[0.06]',
-  'bg-white/[0.18]',
-  'bg-[#C8A96E]/45',
-  'bg-[#C8A96E]/70',
-  'bg-[#C8A96E]',
-]
+const WEEKS = 15
+// Empty, then four steps of gold.
+const RAMP = ['rgba(200,169,110,0.07)', 'rgba(200,169,110,0.22)', 'rgba(200,169,110,0.42)', 'rgba(200,169,110,0.68)', '#C8A96E']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const WEEKDAYS = ['M', '', 'W', '', 'F', '', '']
 
-function intensity(score: number, max: number): string {
-  if (!score || max === 0) return RAMP[0]
-  const pct = score / max
-  if (pct >= 0.8) return RAMP[4]
-  if (pct >= 0.6) return RAMP[3]
-  if (pct >= 0.4) return RAMP[2]
-  if (pct >= 0.2) return RAMP[1]
-  return RAMP[0]
+function step(log: DailyLog | undefined): number {
+  if (!log || !log.daily_score || !log.max_possible_score) return 0
+  const pct = log.daily_score / log.max_possible_score
+  return pct >= 0.8 ? 4 : pct >= 0.6 ? 3 : pct >= 0.4 ? 2 : 1
 }
 
-export function HabitHeatmap({ logs }: HabitHeatmapProps) {
+/** Monday-first weekday index (0 = Monday) of a YYYY-MM-DD day. */
+function weekday(iso: string): number {
+  return (new Date(iso + 'T12:00:00').getDay() + 6) % 7
+}
+
+/** Calendar of daily score: one column per week, Monday at the top. */
+export function HabitHeatmap({ logs, today }: HabitHeatmapProps) {
   const byDate = new Map(logs.map((l) => [l.log_date, l]))
+  const start = addDays(today, -(weekday(today) + (WEEKS - 1) * 7))
 
-  // Build last 84 days (12 weeks)
-  const days: { date: string; log: DailyLog | null }[] = []
-  for (let i = 83; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    const date = localDateISO(d)
-    days.push({ date, log: byDate.get(date) ?? null })
-  }
-
-  // Day-of-week offset to align grid
-  const firstDay = new Date(days[0].date + 'T12:00:00').getDay()
-  const offset = firstDay === 0 ? 6 : firstDay - 1 // Monday=0
+  const weeks = Array.from({ length: WEEKS }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)),
+  )
+  const logged = weeks.flat().filter((d) => d <= today && step(byDate.get(d)) > 0).length
 
   return (
-    <section className="mb-8 animate-fade-up">
-      <div className="mb-4">
-        <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">
-          Activity Heatmap
-        </h2>
-        <p className="text-white/35 mt-1 text-sm">
-          Daily score intensity — last 12 weeks
-        </p>
-      </div>
-      <div className="journal-tile p-4">
-        <div className="overflow-x-auto pb-1">
-          <div
-            className="grid gap-1"
-            style={{ gridTemplateColumns: 'repeat(12, 1fr)', minWidth: 280 }}
-          >
-            {Array.from({ length: offset }, (_, i) => (
-              <div key={`pad-${i}`} className="w-full aspect-square" />
-            ))}
-            {days.map(({ date, log }) => (
-              <div
-                key={date}
-                title={`${date}: ${log ? `${log.daily_score}/${log.max_possible_score}` : 'No data'}`}
-                className={cn(
-                  'w-full aspect-square rounded-sm cursor-default transition-opacity hover:opacity-70',
-                  log ? intensity(log.daily_score, log.max_possible_score) : RAMP[0]
-                )}
-              />
+    <section className="mb-8">
+      <SectionHeading
+        title="The long view"
+        hint={`${logged} days logged in ${WEEKS} weeks`}
+      />
+      <div className="journal-card p-4 animate-fade-up">
+        <div className="flex gap-1.5">
+          {/* Weekday letters */}
+          <div className="grid shrink-0 gap-[3px] pt-4" style={{ gridTemplateRows: 'repeat(7, 1fr)' }}>
+            {WEEKDAYS.map((l, i) => (
+              <span key={i} className="flex items-center font-serif text-[9px] text-white/30">{l}</span>
             ))}
           </div>
+          <div className="grid flex-1 gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, 1fr)` }}>
+            {weeks.map((days, w) => {
+              const first = days[0]
+              const month = (i: number) => weeks[i]?.[0].slice(5, 7)
+              // Label a week that starts a month; the first column only if its month runs on.
+              const newMonth = w === 0 ? month(1) === month(0) : month(w) !== month(w - 1)
+              return (
+                <div key={first} className="grid gap-[3px]" style={{ gridTemplateRows: 'auto repeat(7, 1fr)' }}>
+                  <span className="h-4 font-serif text-[9px] leading-4 text-[#E3CB92]/50">
+                    {newMonth ? MONTHS[Number(first.slice(5, 7)) - 1] : ''}
+                  </span>
+                  {days.map((d) => {
+                    const log = byDate.get(d)
+                    const future = d > today
+                    return (
+                      <div
+                        key={d}
+                        title={future ? undefined : `${d}: ${log ? `${log.daily_score}/${log.max_possible_score}` : 'nothing logged'}`}
+                        className="aspect-square w-full rounded-[3px]"
+                        style={{
+                          backgroundColor: future ? 'transparent' : RAMP[step(log)],
+                          boxShadow: d === today ? '0 0 0 1px #F6EBCB' : undefined,
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              )
+            })}
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 mt-3">
-          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-white/40">
-            Less
-          </span>
+        <div className="mt-3 flex items-center justify-end gap-1">
+          <span className="mr-1 font-serif text-[10px] italic text-white/35">quiet</span>
           {RAMP.map((c) => (
-            <div key={c} className={cn('w-3 h-3 rounded-sm', c)} />
+            <span key={c} className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: c }} />
           ))}
-          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-white/40">
-            More
-          </span>
+          <span className="ml-1 font-serif text-[10px] italic text-white/35">full day</span>
         </div>
       </div>
     </section>

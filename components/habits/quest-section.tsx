@@ -34,18 +34,21 @@ export function QuestSection({ title, time, quests, completions, bonusFor, onCha
 
   return (
     <section className="mb-8">
-      <div className="flex items-center justify-between mb-4 animate-fade-up">
-        <h3
-          className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
-          style={{ color: TIME_COLORS[time], backgroundColor: alpha(TIME_COLORS[time], 0.12) }}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-            <path d={TIME_ICONS[time]} />
-          </svg>
-          {title}
+      <div className="mb-4 flex items-center gap-3 animate-fade-up">
+        <h3 className="flex items-center gap-2">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full"
+            style={{ color: TIME_COLORS[time], backgroundColor: alpha(TIME_COLORS[time], 0.12), boxShadow: `inset 0 0 0 1px ${alpha(TIME_COLORS[time], 0.3)}` }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+              <path d={TIME_ICONS[time]} />
+            </svg>
+          </span>
+          <span className="journal-title text-[17px]">{title}</span>
         </h3>
-        <p className="text-[11px] font-semibold text-white/35 tabular-nums">
-          {done} / {required.length}
+        <span className="h-px flex-1" style={{ background: `linear-gradient(to right, ${alpha(TIME_COLORS[time], 0.35)}, transparent)` }} />
+        <p className="font-serif text-[13px] tabular-nums" style={{ color: done === required.length && required.length > 0 ? TIME_COLORS[time] : 'rgba(255,255,255,0.4)' }}>
+          {done}<span className="text-white/25"> / {required.length}</span>
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2.5">

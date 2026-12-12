@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.9.1] — 2026-12-12
+
+The field-journal look, carried into the pages 0.9.0 left alone.
+
+### Changed
+- **Chronicle:** serif section headings with a one-line hint. The heatmap is now a real calendar (one column per week, Monday at the top, month labels, today outlined, 15 weeks). The pillar chart shows each pillar's average for the window; tap one to bring its line forward and fade the rest. Warm gridlines and tooltip. The trend window is a gold segmented control. The Data Log is now the Ledger: short dates, a score bar, dots for habits, and distinct pillar headers (Growth and Grounded no longer both read "Gro"). The AI card is "Karma's read".
+- **Oaths (Hero tab):** goal cards get a serif headline and italic subline, a gold hairline frame and warm gradient; the Oaths / Explore switch uses the same segmented control; reflection and Camp notes are written in serif on a journal tile.
+- **Quests:** Morning, Afternoon and Evening headings are a small time-of-day medallion, a serif title and a fading hairline, with the count lit when the block is done.
+- New shared pieces: `SectionHeading` and `Segmented` in `components/ui`.
+
+---
+
 ## [0.9.0] — 2026-12-12
 
 A full visual overhaul: new logo and app icon, and a "Ranger's field journal" look across the app.
