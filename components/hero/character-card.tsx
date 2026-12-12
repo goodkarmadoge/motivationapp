@@ -16,9 +16,9 @@ const TIER_HEX: Record<number, string> = {
   1: '#8C7B68',
   2: '#B9825A',
   3: '#A9AEB4',
-  4: '#C8A96E',
-  5: '#E3CB92',
-  6: '#F6EBCB',
+  4: '#FF6B1A',
+  5: '#F3EAD8',
+  6: '#F3EAD8',
 }
 
 /** Class and level inside a ring that fills with season XP toward the next rank. */
@@ -32,7 +32,7 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
 
   return (
     <section
-      className="mb-5 flex items-center gap-5 journal-card p-5 animate-fade-up"
+      className="mb-5 flex items-center gap-5 rpg-card p-5 animate-fade-up"
       style={{ background: `radial-gradient(120% 90% at 0% 0%, ${color}1f 0%, rgba(255,255,255,0.015) 60%)` }}
     >
       <Ring
@@ -48,7 +48,7 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
         </span>
       </Ring>
       <div className="min-w-0">
-        <h2 className="journal-title text-[26px]">Ranger</h2>
+        <h2 className="rpg-title text-[26px]">Ranger</h2>
         <p className="mt-1 text-sm font-semibold" style={{ color }}>
           {rank.name}
           {rank.next && <span className="font-normal text-white/30"> → {rank.next.name}</span>}

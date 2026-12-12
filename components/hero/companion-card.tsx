@@ -22,9 +22,9 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
   }
 
   return (
-    <section className="mb-5 journal-card p-4">
+    <section className="mb-5 rpg-card p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="journal-label">Companion</h3>
+        <h3 className="rpg-label">Companion</h3>
         {!editing && companion.enabled && (
           <button
             type="button"
@@ -53,19 +53,19 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
             maxLength={COMPANION.maxNameLength}
             onChange={(e) => setDraft(e.target.value)}
             aria-label="Companion name"
-            className="min-w-0 flex-1 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-sm text-white/85 outline-none focus:border-[#C8A96E]/40"
+            className="min-w-0 flex-1 rounded-lg border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-sm text-white/85 outline-none focus:border-[#FF6B1A]/40"
           />
           <button type="submit" className="rounded-lg bg-white/[0.08] px-3 text-xs font-semibold text-white/70">
             Save
           </button>
         </form>
       ) : (
-        <p className="mt-1.5 journal-title text-xl">{companion.name}</p>
+        <p className="mt-1.5 rpg-title text-xl">{companion.name}</p>
       )}
       <BondTrack bond={bond} knows={companion.knows} />
 
       <div className="mt-5 flex items-baseline justify-between">
-        <h4 className="journal-label">Satchel</h4>
+        <h4 className="rpg-label">Satchel</h4>
         <span className="text-[10px] tabular-nums text-white/30">
           {finds.length}/{TRINKETS.length}
         </span>
@@ -78,7 +78,7 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
               key={t.key}
               title={found ? `${t.name}. ${t.flavour}` : 'Not found yet'}
               className={`flex aspect-square items-center justify-center rounded-lg text-[10px] font-semibold ${
-                found ? 'border border-[#C8A96E]/40 bg-[#C8A96E]/[0.12] text-[#E3CB92]' : 'border border-dashed border-white/[0.08] text-white/15'
+                found ? 'border border-[#FF6B1A]/40 bg-[#FF6B1A]/[0.12] text-[#F3EAD8]' : 'border border-dashed border-white/[0.08] text-white/15'
               }`}
             >
               {found ? t.name.replace(/^(a|an|one|the)\s+/i, '').charAt(0).toUpperCase() : '·'}
@@ -99,7 +99,7 @@ function BondTrack({ bond, knows }: { bond: number; knows: Companion['knows'] })
   return (
     <div className="mt-4">
       <div className="flex items-baseline justify-between">
-        <h4 className="journal-label">Bond</h4>
+        <h4 className="rpg-label">Bond</h4>
         <span className="text-sm font-semibold tabular-nums" style={{ color: BOND }}>
           {bond}
         </span>
@@ -112,7 +112,7 @@ function BondTrack({ bond, knows }: { bond: number; knows: Companion['knows'] })
             <div key={t.key} className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: at(COMPANION.tricks[t.key]) }}>
               <span
                 className="block h-4 w-4 rounded-full border-2"
-                style={learned ? { background: BOND, borderColor: BOND } : { background: '#0E0C0A', borderColor: 'rgba(255,255,255,0.2)' }}
+                style={learned ? { background: BOND, borderColor: BOND } : { background: '#0B0A09', borderColor: 'rgba(255,255,255,0.2)' }}
                 title={`${t.name}: ${t.blurb}`}
               />
               <span className={`absolute left-1/2 top-5 -translate-x-1/2 text-[10px] font-semibold ${learned ? 'text-white/80' : 'text-white/30'}`}>

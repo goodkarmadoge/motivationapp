@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import "./globals.css";
@@ -10,15 +10,23 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const fraunces = Fraunces({
+// Display: Archivo at its widest, for titles and big numbers.
+const archivo = Archivo({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-fraunces",
-  axes: ["opsz"],
+  variable: "--font-archivo",
+  axes: ["wdth"],
+});
+
+// Labels: small spaced capitals in mono.
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jetbrains",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0E0C0A",
+  themeColor: "#0B0A09",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -48,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${inter.variable} ${archivo.variable} ${mono.variable}`}>
       <body className="min-h-screen bg-ink font-sans antialiased">
         <Providers>{children}</Providers>
         <ServiceWorkerRegister />

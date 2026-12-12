@@ -55,7 +55,7 @@ export function GarminBanner({ log, today, onLogChange }: GarminBannerProps) {
   return (
     <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 flex items-center justify-between animate-fade-up">
       <div className="flex items-center gap-2.5">
-        <div className="text-[#C8A96E]/60">
+        <div className="text-[#FF6B1A]/60">
           <ActivityIcon />
         </div>
         <div>

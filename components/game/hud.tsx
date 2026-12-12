@@ -53,15 +53,15 @@ export function Hud({ state, mode, tier }: HudProps) {
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
           aria-label={`Level ${state.level}, ${state.xpIntoLevel} of ${state.xpForLevel} XP, ${state.currentStreak} day streak. Tap for details.`}
-          className="fixed top-0 left-0 right-0 z-40 border-b border-white/[0.06] bg-[#0E0C0A] shadow-[0_6px_16px_rgba(0,0,0,0.6)] animate-fade-in"
+          className="fixed top-0 left-0 right-0 z-40 border-b border-white/[0.06] bg-[#0B0A09] shadow-[0_6px_16px_rgba(0,0,0,0.6)] animate-fade-in"
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
           <div className="mx-auto max-w-[430px] px-4 py-1.5 flex items-center gap-3">
             <span className={`text-[10px] font-semibold tabular-nums ${tierClass.text}`}>Lv {state.level}</span>
             <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/[0.08]">
-              <div className="h-full rounded-full bg-[#C8A96E]" style={{ width: `${pct * 100}%` }} />
+              <div className="h-full rounded-full bg-[#FF6B1A]" style={{ width: `${pct * 100}%` }} />
             </div>
-            <span className="text-[10px] font-semibold tabular-nums text-[#C8A96E]">{state.currentStreak}d</span>
+            <span className="text-[10px] font-semibold tabular-nums text-[#FF6B1A]">{state.currentStreak}d</span>
           </div>
           {expanded && (
             <div className="mx-auto max-w-[430px] px-4 pb-2 text-left">

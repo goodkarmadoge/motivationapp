@@ -8,7 +8,7 @@ import {
   CHARACTER,
   DOMAINS,
   bonusXp,
-  computeAttributes,
+  computeBond,
   homeGroundsForLevel,
   normalizeTag,
   questBonus,
@@ -914,7 +914,7 @@ export async function openCompanionDay(today: string): Promise<string | null> {
   if (habitRows.error) throw habitRows.error
   if (owned.error) throw owned.error
   const habits = (habitRows.data ?? []) as Habit[]
-  const bond = computeAttributes({ habits, ...history, today }).bond
+  const bond = computeBond({ habits, ...history, today })
   const profile = await loadProfile(userId)
   const gift = rollGift({
     chanceMultiplier: perkEffects(profile.perks).giftChanceMultiplier,

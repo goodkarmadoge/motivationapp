@@ -62,7 +62,7 @@ export function DashboardHeader({ date, state, hideLevel }: DashboardHeaderProps
             stroke={4}
             label={`Level ${state.level}: ${state.xpIntoLevel} of ${state.xpForLevel} XP`}
           >
-            <span className="text-base font-semibold tabular-nums leading-none text-[#E3CB92]">{state.level}</span>
+            <span className="text-base font-semibold tabular-nums leading-none text-[#F3EAD8]">{state.level}</span>
           </Ring>
         </div>
       )}

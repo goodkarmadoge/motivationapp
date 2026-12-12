@@ -57,7 +57,7 @@ export function DashboardShell({
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
   const character = useCharacter(game, selectedDate, today)
-  const companion = useCompanion(game, character.attributes.bond, today)
+  const companion = useCompanion(game, character.bond, today)
   const trail = useTrail(game, today)
   const feats = useFeats(game, character, today)
   const { textScale, hudMode } = character.profile
@@ -68,7 +68,7 @@ export function DashboardShell({
   }, [textScale])
 
   return (
-    <div className="min-h-screen bg-[#0E0C0A]">
+    <div className="min-h-screen bg-[#0B0A09]">
       <div className="max-w-[430px] mx-auto px-4 sm:px-5 pt-5 pb-32">
         {isDemo ? (
           <div className="mb-4 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-2.5 animate-fade-up">
@@ -95,13 +95,25 @@ export function DashboardShell({
         {activeTab === 'quests' && (
           <>
             <WeekStrip game={game} selectedDate={selectedDate} today={today} />
-            {selectedDate === today && <TodayRings state={game.state} />}
-            {selectedDate === today && <DaySummaryCard game={game} character={character} feats={feats} today={today} />}
-            {selectedDate === today && <SeasonRecapCard feats={feats} dismissible />}
-            {selectedDate === today && <KarmaCard game={game} companion={companion} isToday />}
-            {selectedDate === today && <RollCard trail={trail} habits={game.habits} />}
-            {selectedDate === today && <TrialCard feats={feats} />}
-            <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
+            <HabitsTab
+              game={game}
+              log={log}
+              today={today}
+              onLogChange={setLog}
+              isDemo={isDemo}
+              after={
+                selectedDate === today && (
+                  <>
+                    <TodayRings state={game.state} />
+                    <DaySummaryCard game={game} character={character} feats={feats} today={today} />
+                    <SeasonRecapCard feats={feats} dismissible />
+                    <KarmaCard game={game} companion={companion} isToday />
+                    <RollCard trail={trail} habits={game.habits} />
+                    <TrialCard feats={feats} />
+                  </>
+                )
+              }
+            />
           </>
         )}
         {activeTab === 'hero' && (

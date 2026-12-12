@@ -19,6 +19,10 @@ interface QuestSectionProps {
   completions: DayCompletions
   /** Extra XP (Sworn Foe, Home Ground, mastery) a quest earns today. */
   bonusFor?: (habit: Habit) => number
+  /** Days in a row each quest has been done. */
+  streakFor?: (habit: Habit) => number
+  /** Show only quests still to do, or only those done. */
+  filter?: 'todo' | 'done'
   onChange: (habit: Habit, entry: QuestEntry) => void
   onEdit: (habit: Habit) => void
   onRemove: (habit: Habit) => void
@@ -27,10 +31,11 @@ interface QuestSectionProps {
 }
 
 /** A time-of-day block of quests (Morning, Afternoon, Evening). */
-export function QuestSection({ title, time, quests, completions, bonusFor, onChange, onEdit, onRemove, indexOffset = 0 }: QuestSectionProps) {
-  if (quests.length === 0) return null
+export function QuestSection({ title, time, quests, completions, bonusFor, streakFor, filter, onChange, onEdit, onRemove, indexOffset = 0 }: QuestSectionProps) {
   const required = quests.filter((q) => !q.optional)
   const done = required.filter((q) => entryFor(completions, q.id).done).length
+  const shown = filter ? quests.filter((q) => entryFor(completions, q.id).done === (filter === 'done')) : quests
+  if (shown.length === 0) return null
 
   return (
     <section className="mb-8">
@@ -44,20 +49,21 @@ export function QuestSection({ title, time, quests, completions, bonusFor, onCha
               <path d={TIME_ICONS[time]} />
             </svg>
           </span>
-          <span className="journal-title text-[17px]">{title}</span>
+          <span className="font-mono text-[12px] font-bold uppercase tracking-[0.22em] text-white/70">{title}</span>
         </h3>
         <span className="h-px flex-1" style={{ background: `linear-gradient(to right, ${alpha(TIME_COLORS[time], 0.35)}, transparent)` }} />
-        <p className="font-serif text-[13px] tabular-nums" style={{ color: done === required.length && required.length > 0 ? TIME_COLORS[time] : 'rgba(255,255,255,0.4)' }}>
+        <p className="font-mono text-[12px] font-bold tabular-nums" style={{ color: done === required.length && required.length > 0 ? TIME_COLORS[time] : 'rgba(255,255,255,0.4)' }}>
           {done}<span className="text-white/25"> / {required.length}</span>
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        {quests.map((habit, i) => (
+      <div className="flex flex-col gap-3">
+        {shown.map((habit, i) => (
           <QuestCard
             key={habit.id}
             habit={habit}
             entry={entryFor(completions, habit.id)}
             bonus={bonusFor?.(habit) ?? 0}
+            streak={streakFor?.(habit) ?? 0}
             onChange={(entry) => onChange(habit, entry)}
             onEdit={() => onEdit(habit)}
             onRemove={() => onRemove(habit)}

@@ -48,7 +48,7 @@ export function TripCard({ name, date, status, index }: TripCardProps) {
             className={cn(
               'text-[9px] font-bold uppercase tracking-[0.22em] px-2.5 py-1 rounded-full border',
               isUpcoming
-                ? 'text-[#C8A96E] border-[#C8A96E]/40 bg-[#C8A96E]/10'
+                ? 'text-[#FF6B1A] border-[#FF6B1A]/40 bg-[#FF6B1A]/10'
                 : 'text-white/35 border-white/15 bg-white/[0.06]'
             )}
           >
@@ -57,7 +57,7 @@ export function TripCard({ name, date, status, index }: TripCardProps) {
           <span
             className={cn(
               'text-[11px] font-medium tracking-wide',
-              isUpcoming ? 'text-[#C8A96E]' : 'text-white/28'
+              isUpcoming ? 'text-[#FF6B1A]' : 'text-white/28'
             )}
           >
             {date}
@@ -75,7 +75,7 @@ export function TripCard({ name, date, status, index }: TripCardProps) {
           <div
             className={cn(
               'mt-2.5 h-px w-10 rounded-full',
-              isUpcoming ? 'bg-[#C8A96E]/50' : 'bg-white/20'
+              isUpcoming ? 'bg-[#FF6B1A]/50' : 'bg-white/20'
             )}
           />
         </div>

@@ -39,7 +39,7 @@ export function StreakSection({ logs }: StreakSectionProps) {
               key={s.key}
               className={`rounded-xl border px-3 py-3 transition-all duration-300 animate-fade-up ${
                 isActive
-                  ? 'border-[#C8A96E]/25 bg-[#C8A96E]/[0.04] shadow-[0_0_20px_rgba(200,169,110,0.05)]'
+                  ? 'border-[#FF6B1A]/25 bg-[#FF6B1A]/[0.04] shadow-[0_0_20px_rgba(255,107,26,0.05)]'
                   : 'border-white/[0.06] bg-white/[0.03] hover:border-white/[0.1]'
               }`}
               style={{ animationDelay: `${i * 40}ms` }}
@@ -48,7 +48,7 @@ export function StreakSection({ logs }: StreakSectionProps) {
                 <HabitIcon
                   habitKey={habit.key}
                   className={`w-4 h-4 shrink-0 ${
-                    isActive ? 'text-[#C8A96E]' : 'text-white/45'
+                    isActive ? 'text-[#FF6B1A]' : 'text-white/45'
                   }`}
                 />
                 <span
@@ -62,7 +62,7 @@ export function StreakSection({ logs }: StreakSectionProps) {
               <div className="flex items-baseline gap-1.5">
                 <span
                   className={`text-2xl font-semibold tabular-nums leading-none ${
-                    isActive ? 'text-[#C8A96E]' : 'text-white/25'
+                    isActive ? 'text-[#FF6B1A]' : 'text-white/25'
                   }`}
                 >
                   {s.current}

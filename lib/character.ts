@@ -29,6 +29,10 @@ export const CHARACTER = {
   maxTagLength: 24,
   /** A new habit's target counts at least this many days, so one tick can't max a stat. */
   minTargetDays: 14,
+  /** Rating points per trait point (one plain quest done = 10). */
+  ratingPerPoint: 10,
+  /** "This week" for the rating's gain arrow. */
+  ratingWeekDays: 7,
 } as const
 
 export const DOMAINS: Record<Domain, { label: string; blurb: string }> = {
@@ -44,30 +48,35 @@ export const DOMAINS: Record<Domain, { label: string; blurb: string }> = {
 /** Home Grounds unlock in this order (decided: Hearth, then Court at level 6). */
 export const HOME_GROUND_PATH: Domain[] = ['hearth', 'court']
 
-export type Attribute = 'vigor' | 'craft' | 'focus' | 'spirit' | 'presence' | 'bond' | 'devotion'
+/** The five traits on the Hero sheet. */
+export type Attribute = 'wisdom' | 'confidence' | 'strength' | 'discipline' | 'focus'
 
 export const ATTRIBUTES: { key: Attribute; label: string; blurb: string }[] = [
-  { key: 'vigor', label: 'Vigor', blurb: 'Court and Trail quests; gym and cardio weeks.' },
-  { key: 'craft', label: 'Craft', blurb: 'Hearth quests. Cooking counts extra.' },
-  { key: 'focus', label: 'Focus', blurb: 'Desk quests.' },
-  { key: 'spirit', label: 'Spirit', blurb: 'Stillness quests and evening reflections.' },
-  { key: 'presence', label: 'Presence', blurb: 'Company quests; social and hosted weeks.' },
-  { key: 'bond', label: 'Bond', blurb: 'Walking Karma.' },
-  { key: 'devotion', label: 'Devotion', blurb: 'Game days followed. Never part of the streak.' },
+  { key: 'wisdom', label: 'Wisdom', blurb: 'Stillness quests, reading and evening reflections.' },
+  { key: 'confidence', label: 'Confidence', blurb: 'Company quests, social and hosted weeks, game days followed.' },
+  { key: 'strength', label: 'Strength', blurb: 'Court and Trail quests; gym and cardio weeks.' },
+  { key: 'discipline', label: 'Discipline', blurb: 'Hearth quests: the kitchen and the small daily things. Cooking counts extra.' },
+  { key: 'focus', label: 'Focus', blurb: 'Desk quests: deep work and reading.' },
 ]
 
+/** What a quest feeds: the five traits, plus Bond, which only Karma reads (gift luck). */
+export type Channel = Attribute | 'bond'
+const CHANNELS: Channel[] = ['wisdom', 'confidence', 'strength', 'discipline', 'focus', 'bond']
+
 const DOMAIN_ATTRIBUTE: Record<Domain, Attribute> = {
-  hearth: 'craft',
-  court: 'vigor',
-  trail: 'vigor',
+  hearth: 'discipline',
+  court: 'strength',
+  trail: 'strength',
   desk: 'focus',
-  stillness: 'spirit',
-  company: 'presence',
-  devotion: 'devotion',
+  stillness: 'wisdom',
+  company: 'confidence',
+  devotion: 'confidence',
 }
 
-/** Walking Karma feeds Bond as well as Vigor. */
+/** Walking Karma feeds Bond as well as Strength. */
 const BOND_LEGACY_KEY = 'habit_walk_karma'
+/** Reading feeds Wisdom as well as Focus. */
+const WISDOM_LEGACY_KEY = 'habit_read_podcast'
 
 export const MASTERY_THRESHOLDS = [1, 7, 21, 45, 66, 150, 365] as const
 
@@ -133,59 +142,101 @@ function activeDaysInWindow(habit: Habit, windowStart: string, today: string): n
   return end < from ? 0 : diffDays(from, end) + 1
 }
 
+/** The traits a quest feeds (Bond is not a trait; see channelsOf). */
 export function attributesOf(habit: Habit): Attribute[] {
-  const out: Attribute[] = []
+  return channelsOf(habit).filter((c): c is Attribute => c !== 'bond')
+}
+
+function channelsOf(habit: Habit): Channel[] {
+  const out: Channel[] = []
   if (habit.domain) out.push(DOMAIN_ATTRIBUTE[habit.domain])
   if (habit.legacy_key === BOND_LEGACY_KEY) out.push('bond')
+  if (habit.legacy_key === WISDOM_LEGACY_KEY && !out.includes('wisdom')) out.push('wisdom')
   return out
 }
 
-export function computeAttributes(input: AttributesInput): Record<Attribute, number> {
-  const { habits, completions, weekly, reflectionDays, today } = input
-  const windowStart = addDays(today, -(CHARACTER.windowDays - 1))
-  const inWindow = (d: string) => d >= windowStart && d <= today
+function zero(): Record<Channel, number> {
+  return Object.fromEntries(CHANNELS.map((c) => [c, 0])) as Record<Channel, number>
+}
 
-  const points = {} as Record<Attribute, number>
-  const target = {} as Record<Attribute, number>
-  for (const a of ATTRIBUTES) {
-    points[a.key] = 0
-    target[a.key] = 0
-  }
-
+/** Points earned per channel between two days (inclusive). */
+function channelPoints(input: AttributesInput, from: string, to: string): Record<Channel, number> {
+  const { habits, completions, weekly, reflectionDays } = input
+  const inRange = (d: string) => d >= from && d <= to
+  const points = zero()
   const byId = new Map(habits.map((h) => [h.id, h]))
+  for (const c of completions) {
+    const h = byId.get(c.habitId)
+    if (!h || !inRange(c.date)) continue
+    const w = completionWeight(h, c.count)
+    for (const ch of channelsOf(h)) points[ch] += w
+  }
+  const recaps = weekly.filter((w) => inRange(w.week_start))
+  const flagPoints = (key: keyof Omit<WeeklyFlags, 'week_start'>) =>
+    recaps.filter((w) => w[key]).length * CHARACTER.weeklyFlagPoints
+  points.strength += flagPoints('did_pickleball_cardio') + flagPoints('gym_4_plus_times')
+  points.confidence += flagPoints('had_social_event') + flagPoints('planned_hosted_event')
+  points.wisdom += new Set(reflectionDays.filter(inRange)).size
+  return points
+}
+
+/** Every channel's 1–20 score over the last 66 days. */
+function channelScores(input: AttributesInput): Record<Channel, number> {
+  const { habits, today } = input
+  const windowStart = addDays(today, -(CHARACTER.windowDays - 1))
+  const points = channelPoints(input, windowStart, today)
+  const target = zero()
   for (const h of habits) {
     const active = activeDaysInWindow(h, windowStart, today)
     if (active === 0) continue
     const days = Math.max(active, CHARACTER.minTargetDays)
-    for (const a of attributesOf(h)) {
-      const share = a === 'devotion' ? CHARACTER.devotionShare : CHARACTER.targetShare
-      target[a] += days * share
-    }
+    const share = h.domain === 'devotion' ? CHARACTER.devotionShare : CHARACTER.targetShare
+    for (const ch of channelsOf(h)) target[ch] += days * share
   }
-  for (const c of completions) {
-    const h = byId.get(c.habitId)
-    if (!h || !inWindow(c.date)) continue
-    const w = completionWeight(h, c.count)
-    for (const a of attributesOf(h)) points[a] += w
-  }
-
-  // Weekly recap flags: a week counts if it starts inside the window.
   const weeks = Math.ceil(CHARACTER.windowDays / 7)
   const flagTarget = weeks * CHARACTER.targetShare * CHARACTER.weeklyFlagPoints
-  const recaps = weekly.filter((w) => inWindow(w.week_start))
-  const flagPoints = (key: keyof Omit<WeeklyFlags, 'week_start'>) =>
-    recaps.filter((w) => w[key]).length * CHARACTER.weeklyFlagPoints
-  points.vigor += flagPoints('did_pickleball_cardio') + flagPoints('gym_4_plus_times')
-  target.vigor += 2 * flagTarget
-  points.presence += flagPoints('had_social_event') + flagPoints('planned_hosted_event')
-  target.presence += 2 * flagTarget
+  target.strength += 2 * flagTarget
+  target.confidence += 2 * flagTarget
+  target.wisdom += CHARACTER.windowDays * CHARACTER.targetShare
 
-  // Reflections feed Spirit, one point a day.
-  points.spirit += new Set(reflectionDays.filter(inWindow)).size
-  target.spirit += CHARACTER.windowDays * CHARACTER.targetShare
+  const out = zero()
+  for (const ch of CHANNELS) out[ch] = attributeScore(points[ch], target[ch])
+  return out
+}
 
-  const out = {} as Record<Attribute, number>
-  for (const a of ATTRIBUTES) out[a.key] = attributeScore(points[a.key], target[a.key])
+/** Form: each trait 1–20 over the last 66 days. */
+export function computeAttributes(input: AttributesInput): Record<Attribute, number> {
+  const s = channelScores(input)
+  return { wisdom: s.wisdom, confidence: s.confidence, strength: s.strength, discipline: s.discipline, focus: s.focus }
+}
+
+/** Bond (Walk Karma, 1–20 over 66 days): Karma's gift luck reads it. Not shown as a trait. */
+export function computeBond(input: AttributesInput): number {
+  return channelScores(input).bond
+}
+
+export interface TraitRating {
+  /** Lifetime rating: every point ever earned × ratingPerPoint. Never goes down. */
+  rating: number
+  /** Rating gained in the last 7 days, today included. */
+  gained: number
+  /** 1–20 over the last 66 days. */
+  form: number
+}
+
+/** The Hero sheet: lifetime rating, this week's gain and current form per trait. */
+export function traitRatings(input: AttributesInput): Record<Attribute, TraitRating> {
+  const all = channelPoints(input, '0000-01-01', input.today)
+  const week = channelPoints(input, addDays(input.today, -(CHARACTER.ratingWeekDays - 1)), input.today)
+  const form = computeAttributes(input)
+  const out = {} as Record<Attribute, TraitRating>
+  for (const a of ATTRIBUTES) {
+    out[a.key] = {
+      rating: Math.round(all[a.key] * CHARACTER.ratingPerPoint),
+      gained: Math.round(week[a.key] * CHARACTER.ratingPerPoint),
+      form: form[a.key],
+    }
+  }
   return out
 }
 
@@ -326,4 +377,19 @@ export function historyWithDay(
   const out = rows.filter((r) => r.date !== date)
   for (const [habitId, e] of Object.entries(day)) if (e.done) out.push({ habitId, date, count: e.count })
   return out
+}
+
+/**
+ * Days in a row a quest has been done, ending today, or yesterday if
+ * today isn't ticked yet (so the badge doesn't drop to 0 each morning).
+ */
+export function habitStreak(rows: CompletionRow[], habitId: string, today: string): number {
+  const days = new Set(rows.filter((r) => r.habitId === habitId).map((r) => r.date))
+  let day = days.has(today) ? today : addDays(today, -1)
+  let n = 0
+  while (days.has(day)) {
+    n += 1
+    day = addDays(day, -1)
+  }
+  return n
 }

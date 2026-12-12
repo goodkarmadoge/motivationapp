@@ -1,7 +1,7 @@
 'use client'
 
 import { CharacterCard } from './character-card'
-import { AttributeList } from './attribute-list'
+import { RatingCard } from './rating-card'
 import { SwornFoeCard } from './sworn-foe-card'
 import { HomeGroundCard } from './home-ground-card'
 import { MasteryList } from './mastery-list'
@@ -32,10 +32,10 @@ export function HeroTab({ game, character, companion, trail, feats, today, oaths
     <div>
       {character.error && <p className="mb-3 text-xs text-rose-400/80">{character.error}</p>}
       <CharacterCard game={game} character={character} today={today} />
-      <AttributeList character={character} />
+      <RatingCard character={character} state={game.state} />
       <SwornFoeCard game={game} character={character} />
       <HomeGroundCard character={character} />
-      <CompanionCard companion={companion} bond={character.attributes.bond} />
+      <CompanionCard companion={companion} bond={character.bond} />
       <PerkCard trail={trail} level={game.state.level} perks={character.profile.perks ?? []} />
       <MasteryList character={character} />
       <DeedsCard feats={feats} />

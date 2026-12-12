@@ -61,6 +61,8 @@ export interface Game {
   setData: React.Dispatch<React.SetStateAction<GameData>>
   quests: Habit[]
   completions: DayCompletions
+  /** The day on screen (its ticks are `completions`). */
+  selectedDate: string
   saveError: string | null
   /** Quest ticks saved on this device, waiting for a connection. */
   offlinePending: number
@@ -262,6 +264,7 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
   }, [mode, state.program?.id, today])
 
   return {
+    selectedDate,
     mode,
     state,
     habits: data.habits,

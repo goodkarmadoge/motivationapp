@@ -1,9 +1,12 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { QuestSection } from './quest-section'
 import { CreateHabitModal } from './create-habit-modal'
 import { GarminBanner } from './garmin-banner'
+import { DayHeader, type QuestFilter } from './day-header'
+import { entryFor } from '@/lib/quests'
+import { habitStreak, historyWithDay } from '@/lib/character'
 import { ProgramCard } from '@/components/game/program-card'
 import type { Game } from '@/components/game/use-game'
 import type { HabitInput } from '@/app/dashboard/actions'
@@ -17,20 +20,14 @@ function localGreeting(): string {
   return hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'
 }
 
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" className="w-4.5 h-4.5">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  )
-}
-
 interface HabitsTabProps {
   game: Game
   log: DailyLog
   today: string
   onLogChange: (log: DailyLog) => void
   isDemo?: boolean
+  /** Cards shown under the quest list (rings, summary, Karma, roll, trial). */
+  after?: React.ReactNode
 }
 
 type ModalState = { mode: 'create' } | { mode: 'edit'; habit: Habit } | null
@@ -41,12 +38,19 @@ const SECTIONS: { key: TimeOfDay; title: string }[] = [
   { key: 'evening', title: 'Evening' },
 ]
 
-export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabProps) {
+export function HabitsTab({ game, log, today, onLogChange, isDemo, after }: HabitsTabProps) {
   const [modal, setModal] = useState<ModalState>(null)
   const [error, setError] = useState<string | null>(null)
   const { quests, completions } = game
 
   const total = quests.filter((q) => !q.optional).length
+  const [filter, setFilter] = useState<QuestFilter>('todo')
+  const doneCount = quests.filter((q) => entryFor(completions, q.id).done).length
+  const rows = useMemo(
+    () => historyWithDay(game.data.history?.completions ?? [], today, game.selectedDate === today ? completions : {}),
+    [game.data.history, game.selectedDate, today, completions]
+  )
+  const streakFor = (habit: Habit) => habitStreak(rows, habit.id, today)
 
   // The server does not know the user's clock, so the greeting is a
   // neutral one in the server HTML and the local one after hydration.
@@ -77,22 +81,16 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   return (
     <>
       <div>
-        <div className="mb-5 animate-fade-up flex items-center justify-between gap-3">
-          <div>
-            <h2 className="journal-title text-2xl">{greeting}</h2>
-            {total === 0 && <p className="mt-1 text-sm text-white/35">Create a habit to start.</p>}
-          </div>
-          <button
-            type="button"
-            onClick={() => setModal({ mode: 'create' })}
-            aria-label="Create habit"
-            title="Create habit"
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#C8A96E]/30 bg-[#C8A96E]/[0.12] text-[#E3CB92] transition-all hover:bg-[#C8A96E]/20 active:scale-95"
-          >
-            <PlusIcon />
-          </button>
-        </div>
-
+        <DayHeader
+          state={game.state}
+          trophies={game.data.feats?.trophies.length ?? 0}
+          greeting={total === 0 ? 'Create a habit to start.' : greeting}
+          todo={quests.length - doneCount}
+          done={doneCount}
+          filter={filter}
+          onFilter={setFilter}
+          onCreate={() => setModal({ mode: 'create' })}
+        />
 
         {game.mode === 'legacy' && (
           <p className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200/80">
@@ -121,6 +119,8 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
               quests={list}
               completions={completions}
               bonusFor={game.bonusFor}
+              streakFor={streakFor}
+              filter={filter}
               onChange={game.setEntry}
               onEdit={(habit) => setModal({ mode: 'edit', habit })}
               onRemove={(habit) => guard(() => game.removeHabit(habit))}
@@ -133,6 +133,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
             )}
           </div>
         ))}
+        {after}
       </div>
 
       {modal && (

@@ -11,7 +11,7 @@ interface HabitHeatmapProps {
 
 const WEEKS = 15
 // Empty, then four steps of gold.
-const RAMP = ['rgba(200,169,110,0.07)', 'rgba(200,169,110,0.22)', 'rgba(200,169,110,0.42)', 'rgba(200,169,110,0.68)', '#C8A96E']
+const RAMP = ['rgba(255,107,26,0.07)', 'rgba(255,107,26,0.22)', 'rgba(255,107,26,0.42)', 'rgba(255,107,26,0.68)', '#FF6B1A']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const WEEKDAYS = ['M', '', 'W', '', 'F', '', '']
 
@@ -42,12 +42,12 @@ export function HabitHeatmap({ logs, today }: HabitHeatmapProps) {
         title="The long view"
         hint={`${logged} days logged in ${WEEKS} weeks`}
       />
-      <div className="journal-card p-4 animate-fade-up">
+      <div className="rpg-card p-4 animate-fade-up">
         <div className="flex gap-1.5">
           {/* Weekday letters */}
           <div className="grid shrink-0 gap-[3px] pt-4" style={{ gridTemplateRows: 'repeat(7, 1fr)' }}>
             {WEEKDAYS.map((l, i) => (
-              <span key={i} className="flex items-center font-serif text-[9px] text-white/30">{l}</span>
+              <span key={i} className="flex items-center font-display text-[9px] text-white/30">{l}</span>
             ))}
           </div>
           <div className="grid flex-1 gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, 1fr)` }}>
@@ -58,7 +58,7 @@ export function HabitHeatmap({ logs, today }: HabitHeatmapProps) {
               const newMonth = w === 0 ? month(1) === month(0) : month(w) !== month(w - 1)
               return (
                 <div key={first} className="grid gap-[3px]" style={{ gridTemplateRows: 'auto repeat(7, 1fr)' }}>
-                  <span className="h-4 font-serif text-[9px] leading-4 text-[#E3CB92]/50">
+                  <span className="h-4 font-display text-[9px] leading-4 text-[#F3EAD8]/50">
                     {newMonth ? MONTHS[Number(first.slice(5, 7)) - 1] : ''}
                   </span>
                   {days.map((d) => {
@@ -71,7 +71,7 @@ export function HabitHeatmap({ logs, today }: HabitHeatmapProps) {
                         className="aspect-square w-full rounded-[3px]"
                         style={{
                           backgroundColor: future ? 'transparent' : RAMP[step(log)],
-                          boxShadow: d === today ? '0 0 0 1px #F6EBCB' : undefined,
+                          boxShadow: d === today ? '0 0 0 1px #F3EAD8' : undefined,
                         }}
                       />
                     )
@@ -82,11 +82,11 @@ export function HabitHeatmap({ logs, today }: HabitHeatmapProps) {
           </div>
         </div>
         <div className="mt-3 flex items-center justify-end gap-1">
-          <span className="mr-1 font-serif text-[10px] italic text-white/35">quiet</span>
+          <span className="mr-1 rpg-hint !tracking-[0.12em]">quiet</span>
           {RAMP.map((c) => (
             <span key={c} className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: c }} />
           ))}
-          <span className="ml-1 font-serif text-[10px] italic text-white/35">full day</span>
+          <span className="ml-1 rpg-hint !tracking-[0.12em]">full day</span>
         </div>
       </div>
     </section>

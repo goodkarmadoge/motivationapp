@@ -12,17 +12,10 @@ interface SegmentedProps<T extends string> {
   label?: string
 }
 
-/** Gold-on-ink segmented control (range pickers, sub-tabs). */
+/** Boxed tabs: the picked one is filled bone, the rest outlined (range pickers, sub-tabs, filters). */
 export function Segmented<T extends string>({ value, options, onChange, full, label }: SegmentedProps<T>) {
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      className={cn(
-        'flex gap-0.5 rounded-full border border-[#C8A96E]/15 bg-[#17130F] p-1',
-        full ? 'w-full' : 'w-fit',
-      )}
-    >
+    <div role="tablist" aria-label={label} className={cn('flex gap-2', full ? 'w-full' : 'w-fit')}>
       {options.map((opt) => {
         const on = opt.value === value
         return (
@@ -33,11 +26,11 @@ export function Segmented<T extends string>({ value, options, onChange, full, la
             aria-selected={on}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wide transition-all duration-200',
+              'flex items-center justify-center gap-1.5 rounded-lg border-[1.5px] px-3 py-1.5 text-[12px] font-bold transition-all duration-150 active:translate-x-px active:translate-y-px',
               full && 'flex-1 text-[13px]',
               on
-                ? 'bg-[#C8A96E]/15 text-[#F6EBCB] shadow-[inset_0_0_0_1px_rgba(200,169,110,0.3)]'
-                : 'text-white/40 hover:text-white/70',
+                ? 'border-[#F3EAD8] bg-[#F3EAD8] text-[#0B0A09] shadow-[2px_2px_0_rgba(255,255,255,0.18)]'
+                : 'border-white/20 text-white/55 shadow-[2px_2px_0_rgba(255,255,255,0.08)] hover:text-white/80',
             )}
           >
             {opt.label}

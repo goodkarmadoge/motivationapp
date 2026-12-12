@@ -25,16 +25,16 @@ export function SwornFoeCard({ game, character }: SwornFoeCardProps) {
   }
 
   return (
-    <section className="mb-5 journal-card p-4">
+    <section className="mb-5 rpg-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="journal-label">Sworn Foe</h3>
+        <h3 className="rpg-label">Sworn Foe</h3>
         <span className="text-[10px] text-white/30">+{CHARACTER.foeBonusXp} XP on quests that fight it</span>
       </div>
 
       {swornFoes.map((foe) => (
         <div key={foe} className="mt-3">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold capitalize text-[#C8A96E]">{foe}</p>
+            <p className="text-sm font-semibold capitalize text-[#FF6B1A]">{foe}</p>
             <button
               type="button"
               onClick={() => character.setSwornFoes(swornFoes.filter((f) => f !== foe))}
@@ -55,7 +55,7 @@ export function SwornFoeCard({ game, character }: SwornFoeCardProps) {
                     character.setTags(h, on ? (h.tags ?? []).filter((t) => t !== foe) : [...(h.tags ?? []), foe])
                   }
                   className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
-                    on ? 'border-[#C8A96E]/60 text-[#C8A96E]' : 'border-white/[0.08] text-white/40'
+                    on ? 'border-[#FF6B1A]/60 text-[#FF6B1A]' : 'border-white/[0.08] text-white/40'
                   }`}
                 >
                   {h.name}

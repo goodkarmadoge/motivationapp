@@ -62,7 +62,7 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
   return (
     <div>
-      <h2 className="mb-4 journal-title text-2xl animate-fade-up">How are you feeling?</h2>
+      <h2 className="mb-4 rpg-title text-2xl animate-fade-up">How are you feeling?</h2>
       <PillarWheel log={log} score={score} max={max} />
 
       {/* Pillar score cards */}
@@ -82,13 +82,13 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
       {/* Note */}
       <section className="animate-fade-up" style={{ animationDelay: '300ms' }}>
-        <p className="journal-label mb-3">Notes</p>
+        <p className="rpg-label mb-3">Notes</p>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Any reflections on your scores today?"
           rows={3}
-          className="journal-tile w-full px-4 py-3 font-serif text-[15px] leading-relaxed resize-none focus:outline-none focus:border-[#C8A96E]/35 placeholder:italic placeholder:text-white/25 text-[#F6EBCB]/85 transition-colors"
+          className="rpg-tile w-full px-4 py-3 text-[15px] leading-relaxed resize-none focus:outline-none focus:border-[#FF6B1A]/35 placeholder:text-white/25 text-[#F3EAD8]/85 transition-colors"
         />
         <button
           type="button"
@@ -96,8 +96,8 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
           className={cn(
             'mt-2.5 w-full py-3 text-sm font-semibold rounded-full transition-all active:scale-[0.99] border',
             noteSaved
-              ? 'bg-[#C8A96E]/15 text-[#C8A96E] border-[#C8A96E]/25'
-              : 'bg-[#C8A96E]/10 text-[#E3CB92] border-[#C8A96E]/30 hover:bg-[#C8A96E]/18'
+              ? 'bg-[#FF6B1A]/15 text-[#FF6B1A] border-[#FF6B1A]/25'
+              : 'bg-[#FF6B1A]/10 text-[#F3EAD8] border-[#FF6B1A]/30 hover:bg-[#FF6B1A]/18'
           )}
         >
           {noteSaved ? '✓ Saved' : 'Save Note'}
