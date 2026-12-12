@@ -3,6 +3,13 @@
 @theme {
   --color-surface: rgba(255, 255, 255, 0.04);
   --color-gold: #C8A96E;
+  /* Rank tiers (Ember → Radiant): rank borders and mastery crests only. */
+  --color-tier-1: #8C7B68;
+  --color-tier-2: #B9825A;
+  --color-tier-3: #A9AEB4;
+  --color-tier-4: #C8A96E;
+  --color-tier-5: #E3CB92;
+  --color-tier-6: #F6EBCB;
   --font-serif: var(--font-noto-serif), Georgia, serif;
 }
 
@@ -89,4 +96,16 @@
 .check-draw {
   stroke-dasharray: 50;
   animation: checkDraw 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── Reduced motion ──────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

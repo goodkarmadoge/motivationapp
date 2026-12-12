@@ -2,52 +2,34 @@
 
 import { cn } from '@/lib/utils'
 
-export type Tab = 'habits' | 'core-scores' | 'insights' | 'goals'
+export type Tab = 'quests' | 'hero' | 'camp' | 'chronicle'
 
 interface TabNavProps {
   active: Tab
   onChange: (tab: Tab) => void
 }
 
-function HabitsIcon({ active }: { active: boolean }) {
+function Icon({ active, d }: { active: boolean; d: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
-      <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]" aria-hidden="true">
+      <path d={d} />
     </svg>
   )
 }
 
-function ScoresIcon({ active }: { active: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
-      <path d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-    </svg>
-  )
+// Quests: a check in a circle. Hero: a crest. Camp: a tent. Chronicle: a chart.
+const ICONS: Record<Tab, string> = {
+  quests: 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  hero: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9.5 11.5L12 9l2.5 2.5M12 9v7',
+  camp: 'M3 20h18M5 20L12 5l7 15M12 5v15M9.5 20l2.5-5 2.5 5',
+  chronicle: 'M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z',
 }
 
-function InsightsIcon({ active }: { active: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
-      <path d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" />
-    </svg>
-  )
-}
-
-function GoalsIcon({ active }: { active: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 1.75 : 1.5} strokeLinecap="round" strokeLinejoin="round" className="w-[22px] h-[22px]">
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-const TABS: { value: Tab; label: string; Icon: React.ComponentType<{ active: boolean }> }[] = [
-  { value: 'goals', label: 'Goals', Icon: GoalsIcon },
-  { value: 'habits', label: 'Habits', Icon: HabitsIcon },
-  { value: 'core-scores', label: 'Scores', Icon: ScoresIcon },
-  { value: 'insights', label: 'Insights', Icon: InsightsIcon },
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'quests', label: 'Quests' },
+  { value: 'hero', label: 'Hero' },
+  { value: 'camp', label: 'Camp' },
+  { value: 'chronicle', label: 'Chronicle' },
 ]
 
 export function TabNav({ active, onChange }: TabNavProps) {
@@ -61,6 +43,7 @@ export function TabNav({ active, onChange }: TabNavProps) {
           return (
             <button
               key={tab.value}
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onChange(tab.value)}
               className={cn(
                 'relative flex-1 flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px]',
@@ -68,7 +51,7 @@ export function TabNav({ active, onChange }: TabNavProps) {
                 isActive ? 'text-white/88' : 'text-white/25 hover:text-white/45'
               )}
             >
-              <tab.Icon active={isActive} />
+              <Icon active={isActive} d={ICONS[tab.value]} />
               <span className={cn(
                 'text-[9px] uppercase tracking-widest',
                 isActive ? 'font-semibold' : 'font-medium'

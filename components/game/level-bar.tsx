@@ -20,15 +20,23 @@ function ShieldIcon() {
 
 interface LevelBarProps {
   state: GameState
+  /** Drop the card's own border and margin (the HUD frames it). */
+  flush?: boolean
 }
 
 /** Level, XP progress, streak and streak freezes. Shown on every tab. */
-export function LevelBar({ state }: LevelBarProps) {
+export function LevelBar({ state, flush }: LevelBarProps) {
   const pct = state.xpForLevel > 0 ? Math.min(state.xpIntoLevel / state.xpForLevel, 1) : 0
   const streakLive = state.currentStreak > 0
 
   return (
-    <div className="mb-5 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3.5 animate-fade-up">
+    <div
+      className={
+        flush
+          ? 'rounded-2xl bg-white/[0.03] px-4 py-3.5'
+          : 'mb-5 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3.5 animate-fade-up'
+      }
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/28">Level</span>

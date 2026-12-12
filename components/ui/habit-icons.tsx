@@ -119,6 +119,15 @@ export function ActivityIcon({ className }: IconProps) {
   )
 }
 
+export function ShieldStarIcon({ className }: IconProps) {
+  return (
+    <svg {...iconProps} className={className}>
+      <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" />
+      <path d="M12 8l1.2 2.5 2.8.4-2 1.9.5 2.7L12 14.2 9.5 15.5l.5-2.7-2-1.9 2.8-.4L12 8z" />
+    </svg>
+  )
+}
+
 const HABIT_ICONS: Record<string, React.ComponentType<IconProps>> = {
   // Morning
   habit_brew_coffee: CoffeeIcon,
@@ -134,6 +143,8 @@ const HABIT_ICONS: Record<string, React.ComponentType<IconProps>> = {
   habit_cook_meal: PotIcon,
   habit_meditation: LeafIcon,
   habit_10k_steps: ActivityIcon,
+  // Optional
+  devotion: ShieldStarIcon,
 }
 
 interface HabitIconProps {

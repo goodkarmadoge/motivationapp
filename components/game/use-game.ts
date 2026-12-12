@@ -11,11 +11,22 @@ import {
   type HabitInput,
 } from '@/app/dashboard/actions'
 import { activeHabitsOn, addDays, computeGameState, questXp } from '@/lib/game'
+import { bonusXp, lifetimeTotals, questBonus, seasonAnchor, seasonFor } from '@/lib/character'
 import { completionsFromLog, demoHabits, entryFor, legacyLogFields, localHabit, localProgram } from '@/lib/quests'
 import { useLocalHabitImport } from './use-local-habit-import'
 import { useOfflineQuests } from './use-offline-quests'
 import type { DailyLog } from '@/types/habit'
-import type { DayCompletions, GameData, GameState, Habit, Program, QuestEntry } from '@/types/game'
+import type {
+  DayCompletions,
+  GameData,
+  GameState,
+  Habit,
+  ProfileSettings,
+  Program,
+  QuestEntry,
+} from '@/types/game'
+
+export const DEFAULT_PROFILE: ProfileSettings = { swornFoes: [], homeGrounds: ['hearth'], hudMode: 'full', textScale: 100 }
 
 /** db: saved to the new tables. demo: in memory. legacy: migration 004 not run yet. */
 export type GameMode = 'db' | 'demo' | 'legacy'
@@ -32,6 +43,16 @@ interface UseGameArgs {
 export interface Game {
   mode: GameMode
   state: GameState
+  /** Every habit, archived ones included. */
+  habits: Habit[]
+  data: GameData
+  profile: ProfileSettings
+  season: { number: number; start: string; end: string }
+  /** Lifetime completions per habit, before the selected day. */
+  pastTotals: Record<string, number>
+  /** Character bonus XP a quest pays if ticked on the selected day. */
+  bonusFor: (habit: Habit) => number
+  setData: React.Dispatch<React.SetStateAction<GameData>>
   quests: Habit[]
   completions: DayCompletions
   saveError: string | null
@@ -84,23 +105,39 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
     return out
   }, [data.habits, data.dayCompletions, log])
 
-  // The day's summary always follows the entries on screen.
+  const profile = data.profile ?? DEFAULT_PROFILE
+  const pastTotals = useMemo(
+    () => lifetimeTotals(data.habits, (data.history?.completions ?? []).filter((r) => r.date !== selectedDate)),
+    [data.habits, data.history, selectedDate]
+  )
+  const bonusFor = useCallback(
+    (h: Habit) => bonusXp(questBonus(h, profile, pastTotals[h.id] ?? 0)),
+    [profile, pastTotals]
+  )
+
+  // The day's summary always follows the entries on screen. Optional
+  // quests earn XP but are not "done" for the day's bar.
   const summaries = useMemo(() => {
     let done = 0
     let baseXp = 0
     for (const h of quests) {
       const e = entryFor(completions, h.id)
       if (e.done) {
-        done += 1
-        baseXp += questXp(h, e.count)
+        if (!h.optional) done += 1
+        baseXp += questXp(h, e.count, bonusFor(h))
       }
     }
     return { ...data.summaries, [selectedDate]: { done, baseXp } }
-  }, [data.summaries, completions, quests, selectedDate])
+  }, [data.summaries, completions, quests, selectedDate, bonusFor])
+
+  const season = useMemo(
+    () => seasonFor(seasonAnchor(data.programs, Object.keys(summaries), today), today),
+    [data.programs, summaries, today]
+  )
 
   const state = useMemo(
-    () => computeGameState({ habits: data.habits, summaries, programs: data.programs, today }),
-    [data.habits, data.programs, summaries, today]
+    () => computeGameState({ habits: data.habits, summaries, programs: data.programs, today, seasonStart: season.start }),
+    [data.habits, data.programs, summaries, today, season.start]
   )
 
   const setEntry = useCallback(
@@ -136,7 +173,14 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
       const next: Habit =
         mode === 'db'
           ? await updateHabit(habit.id, input)
-          : { ...habit, name: input.name, time_of_day: input.timeOfDay, type: input.type }
+          : {
+              ...habit,
+              name: input.name,
+              time_of_day: input.timeOfDay,
+              type: input.type,
+              ...(input.domain !== undefined ? { domain: input.domain } : {}),
+              ...(input.tags !== undefined ? { tags: input.tags } : {}),
+            }
       setData((d) => ({ ...d, habits: d.habits.map((h) => (h.id === habit.id ? next : h)) }))
     },
     [mode]
@@ -193,6 +237,13 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
   return {
     mode,
     state,
+    habits: data.habits,
+    data,
+    profile,
+    season,
+    pastTotals,
+    bonusFor,
+    setData,
     quests,
     completions,
     saveError,
