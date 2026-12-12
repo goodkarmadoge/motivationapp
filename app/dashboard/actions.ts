@@ -35,6 +35,7 @@ import {
   validPerks,
 } from '@/lib/trailcraft'
 import { seasonAnchor, seasonFor } from '@/lib/character'
+import { DEEDS_RULES, trialFor, trophyKey, trophyXpByDay } from '@/lib/deeds'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type {
   CharacterHistory,
@@ -53,6 +54,7 @@ import type {
   TextScale,
   TrailData,
   TrailDay,
+  FeatsData,
 } from '@/types/game'
 import { revalidatePath } from 'next/cache'
 
@@ -361,7 +363,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     habits = [...(habits ?? []), devotion.data]
   }
 
-  const [programs, completions, summaries, profile, history, companion, trail] = await Promise.all([
+  const [programs, completions, summaries, profile, history, companion, trail, feats] = await Promise.all([
     loadPrograms(supabase, userId),
     supabase
       .from('habit_completions')
@@ -373,6 +375,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     loadHistory(userId, today),
     loadCompanion(userId).catch(() => null),
     loadTrail(userId).catch(() => null),
+    loadFeats(userId).catch(() => null),
   ])
   if (completions.error) throw completions.error
 
@@ -390,6 +393,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     history,
     companion,
     trail,
+    feats,
   }
 }
 
@@ -746,11 +750,12 @@ async function currentLevel(today: string): Promise<number> {
 async function levelAndSeason(today: string): Promise<{ level: number; seasonStart: string; profile: ProfileSettings }> {
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
-  const [habits, programs, summaries, profile] = await Promise.all([
+  const [habits, programs, summaries, profile, feats] = await Promise.all([
     supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId),
     loadPrograms(supabase, userId),
     loadSummaries(userId),
     loadProfile(userId),
+    loadFeats(userId).catch(() => null),
   ])
   if (habits.error) throw habits.error
   const effects = perkEffects(profile.perks)
@@ -760,6 +765,7 @@ async function levelAndSeason(today: string): Promise<{ level: number; seasonSta
     summaries,
     today,
     tuning: { maxFreezes: effects.maxFreezes, recoverDays: effects.recoverDays },
+    extraXp: trophyXpByDay(feats?.trophies ?? []),
   }).level
   const season = seasonFor(seasonAnchor(programs, Object.keys(summaries), today), today)
   return { level, seasonStart: season.start, profile }
@@ -1063,7 +1069,7 @@ export async function rollToday(today: string): Promise<TrailDay> {
     // "Karma ate the map." The deed is kept the first time.
     await supabase
       .from('unlocks')
-      .upsert({ user_id: userId, key: 'deed:ate-the-map', kind: 'deed' }, { onConflict: 'user_id,key', ignoreDuplicates: true })
+      .upsert({ user_id: userId, key: 'deed:ate-the-map', kind: 'deed', meta: { on_day: today } }, { onConflict: 'user_id,key', ignoreDuplicates: true })
   }
   return toTrailDay(won.data[0])
 }
@@ -1129,4 +1135,55 @@ export async function respecPerks(today: string): Promise<void> {
   const { seasonStart, profile } = await levelAndSeason(today)
   if (!canRespec(profile.perksRespecOn, seasonStart)) throw new Error('One respec per season')
   await saveProfile({ perks: [], perks_respec_on: today })
+}
+
+// ── Feats: Trophies and one-off deeds ─────────────────────────────
+
+async function loadFeats(userId: string): Promise<FeatsData> {
+  const supabase = await createServerSupabaseClient()
+  const { data, error } = await supabase
+    .from('unlocks')
+    .select('key, kind, unlocked_at, meta')
+    .eq('user_id', userId)
+    .in('kind', ['trophy', 'deed'])
+    .order('unlocked_at', { ascending: true })
+  if (error) throw error
+  const feats: FeatsData = { trophies: [], deeds: {} }
+  for (const r of data ?? []) {
+    const meta = (r.meta ?? {}) as { trial?: string; on?: string; xp?: number; on_day?: string }
+    if (r.kind === 'trophy') {
+      feats.trophies.push({
+        weekStart: (r.key as string).replace('trophy:', ''),
+        trial: meta.trial ?? '',
+        on: meta.on ?? (r.unlocked_at as string).slice(0, 10),
+        xp: meta.xp ?? DEEDS_RULES.trophyXp,
+      })
+    } else {
+      // Older deeds have no local day stored; the UTC day is close enough to show.
+      feats.deeds[r.key as string] = meta.on_day ?? (r.unlocked_at as string).slice(0, 10)
+    }
+  }
+  return feats
+}
+
+/** Claims this week's Trophy once its Weekly Trial is complete. Stored once per week. */
+export async function claimTrophy(today: string): Promise<FeatsData['trophies'][number]> {
+  assertDate(today)
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+  const [habits, history, summaries] = await Promise.all([
+    activeHabits(userId),
+    loadHistory(userId, today),
+    loadSummaries(userId),
+  ])
+  const trial = trialFor({ habits, completions: history.completions, summaries, today })
+  if (!trial?.done) throw new Error('The trial is not finished yet')
+  const trophy = { weekStart: trial.weekStart, trial: trial.key, on: today, xp: DEEDS_RULES.trophyXp }
+  const { error } = await supabase.from('unlocks').upsert(
+    { user_id: userId, key: trophyKey(trial.weekStart), kind: 'trophy', meta: { trial: trial.key, on: today, xp: trophy.xp } },
+    { onConflict: 'user_id,key', ignoreDuplicates: true }
+  )
+  if (error) throw error
+  const feats = await loadFeats(userId)
+  return feats.trophies.find((t) => t.weekStart === trial.weekStart) ?? trophy
 }

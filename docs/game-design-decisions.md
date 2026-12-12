@@ -74,3 +74,14 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Several drops | With Long Memory, a second miss inside the window adds a drop; hitting the bar wins back every open drop. |
 | Perks not yet live | Second Wind, Pathfinder and Keen Nose change systems that don't exist yet; they show as "Soon" and can't be learned. |
 | Unlearning | Learning only adds; removing perks needs the season's respec. |
+
+## Phase 3c (Trials, deeds, summaries)
+
+| Topic | Decision |
+|---|---|
+| Storage | No migration. Trophies are `unlocks` rows (`trophy:<week start>`) with the trial, claim day and XP in `meta`. Tiered deeds are derived from history, so they can't drift. |
+| Claiming | A Trophy is claimed with a tap (a moment), and only once the server agrees the trial is done. Its +30 counts as season XP on the claim day. |
+| Picking a trial | Seeded by the week's Monday from the trials you can play (the quests they need exist), so it is the same on every device. Weekly-recap flags (social events) are not trials yet. |
+| Deed tiers | Three tiers, I/II/III, coloured bronze, silver, gold from the rank palette. Unbroken uses days in a row that counted, not the freeze-protected streak. |
+| End-of-day summary | Shown once the day counts, dismissed per day on the device. The "after the evening rest" showing waits for rests (Phase 5). |
+| Season recap | Covers the 66-day season just ended. "Attributes gained" is shown as quests that fed each attribute, since attribute scores are a rolling window and not stored per season. |

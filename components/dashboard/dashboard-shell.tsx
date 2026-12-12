@@ -17,6 +17,10 @@ import { useCharacter } from '@/components/game/use-character'
 import { useCompanion } from '@/components/game/use-companion'
 import { useTrail } from '@/components/game/use-trail'
 import { RollCard } from '@/components/game/roll-card'
+import { useFeats } from '@/components/game/use-feats'
+import { TrialCard } from '@/components/game/trial-card'
+import { DaySummaryCard } from '@/components/game/day-summary-card'
+import { SeasonRecapCard } from '@/components/game/season-recap-card'
 import { AmbientLine } from '@/components/game/ambient-line'
 import { TodayRings } from '@/components/habits/today-rings'
 import { WeekStrip } from '@/components/habits/week-strip'
@@ -55,6 +59,7 @@ export function DashboardShell({
   const character = useCharacter(game, selectedDate, today)
   const companion = useCompanion(game, character.attributes.bond, today)
   const trail = useTrail(game, today)
+  const feats = useFeats(game, character, today)
   const { textScale, hudMode } = character.profile
 
   // Text size scales the root font, so every rem-based size follows.
@@ -91,8 +96,11 @@ export function DashboardShell({
           <>
             <WeekStrip game={game} selectedDate={selectedDate} today={today} />
             {selectedDate === today && <TodayRings state={game.state} />}
+            {selectedDate === today && <DaySummaryCard game={game} character={character} feats={feats} today={today} />}
+            {selectedDate === today && <SeasonRecapCard feats={feats} dismissible />}
             {selectedDate === today && <KarmaCard game={game} companion={companion} isToday />}
             {selectedDate === today && <RollCard trail={trail} habits={game.habits} />}
+            {selectedDate === today && <TrialCard feats={feats} />}
             <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
           </>
         )}
@@ -102,6 +110,7 @@ export function DashboardShell({
             character={character}
             companion={companion}
             trail={trail}
+            feats={feats}
             today={today}
             oaths={
               <GoalsTab
@@ -118,7 +127,7 @@ export function DashboardShell({
         {activeTab === 'camp' && (
           <CoreScoresTab log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
         )}
-        {activeTab === 'chronicle' && <VisualizeTab today={today} isDemo={isDemo} />}
+        {activeTab === 'chronicle' && <VisualizeTab today={today} isDemo={isDemo} seasons={<SeasonRecapCard feats={feats} />} />}
       </div>
       <AmbientLine line={companion.ambient} />
       <XpToast totalXp={game.state.totalXp} level={game.state.level} />

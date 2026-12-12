@@ -29,6 +29,8 @@ export interface Character {
   rank: ReturnType<typeof rankFor>
   mastery: MasteryEntry[]
   slots: number
+  /** Every done quest, with the selected day as it is on screen. */
+  history: { habitId: string; date: string; count: number | null }[]
   profile: ProfileSettings
   error: string | null
   setSwornFoes: (foes: string[]) => Promise<void>
@@ -131,6 +133,7 @@ export function useCharacter(game: Game, selectedDate: string, today: string): C
     rank: rankFor(state.seasonXp),
     mastery,
     slots,
+    history: rows,
     profile,
     error,
     setSwornFoes,

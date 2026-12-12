@@ -123,6 +123,10 @@ export interface GameState {
   program: ProgramProgress | null
   /** Hard Mode: a drop that can still be recovered, if any. */
   pendingDrop: PendingDrop | null
+  /** Every day that met the bar, oldest first (today once it counts). */
+  countedDays: string[]
+  /** Days program runs were completed. */
+  programsCompleted: string[]
 }
 
 export type HudMode = 'full' | 'minimal' | 'off'
@@ -173,6 +177,14 @@ export interface GameData {
   companion?: CompanionData | null
   /** Daily rolls and Sparks spent; null in demo mode or if unreadable. */
   trail?: TrailData | null
+  /** Claimed Trophies and one-off deeds; null in demo mode or if unreadable. */
+  feats?: FeatsData | null
+}
+
+export interface FeatsData {
+  trophies: { weekStart: string; trial: string; on: string; xp: number }[]
+  /** One-off deed key → day earned. */
+  deeds: Record<string, string>
 }
 
 /** One stored day of the d20: the natural roll and what was spent on it. */

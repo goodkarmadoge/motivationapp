@@ -13,6 +13,7 @@ import {
 import { activeHabitsOn, addDays, computeGameState, questXp } from '@/lib/game'
 import { bonusXp, lifetimeTotals, questBonus, seasonAnchor, seasonFor } from '@/lib/character'
 import { perkEffects, rollBonusXp, rollOutcome } from '@/lib/trailcraft'
+import { trophyXpByDay } from '@/lib/deeds'
 import { completionsFromLog, demoHabits, entryFor, legacyLogFields, localHabit, localProgram } from '@/lib/quests'
 import { useLocalHabitImport } from './use-local-habit-import'
 import { useOfflineQuests } from './use-offline-quests'
@@ -158,9 +159,10 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
         today,
         seasonStart: season.start,
         tuning: { maxFreezes: fx.maxFreezes, recoverDays: fx.recoverDays },
+        extraXp: trophyXpByDay(data.feats?.trophies ?? []),
       })
     },
-    [data.habits, data.programs, summaries, today, season.start, profile.perks]
+    [data.habits, data.programs, summaries, today, season.start, profile.perks, data.feats]
   )
 
   const setEntry = useCallback(

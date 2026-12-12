@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.8.0] — 2026-12-12
+
+Phase 3c of the Motivation Game: Weekly Trials and Trophies, deeds, the end-of-day summary and the season recap. No migration: Trophies and one-off deeds use `unlocks` (007).
+
+### Added
+- **Weekly Trial (Quests, today):** one harder optional challenge a week, from a fixed list of eight (Iron Week, Kitchen Week, Long Roads, Deep Work, Still Water, Hearth Week, Clean Sweep, Seven Fires), offered only when you have the quests it needs. A ring fills toward the goal; when it closes, claim a **Trophy** with its flavour text and +30 season XP on the day you claim it.
+- **Deeds (Hero):** tiered medallions (I, II, III): Wayfarer (days counted 7/30/100), Unbroken (days in a row 7/21/66), Many Paths (quests 100/500/2000), Hearthkeeper (Hearth quests 25/100/365), Finisher (programs 1/3/5), Trophy Hunter (trophies 1/4/12), plus the hidden one-off "Karma Ate the Map". A Trophy shelf sits under them.
+- **End-of-day summary (Quests):** once the day counts, one dismissible card: the day's XP itemised (quests, Sworn Foe, Home Ground, Mastery, trail roll, streak, milestone, perfect day, Trophy), mastery that moved, attributes fed and deeds earned today.
+- **Season recap:** when a season ends, one card with days hit, best run, Trophies, top quest, attributes fed and deeds earned. Dismissible on Quests; always at the top of Chronicle.
+- `lib/deeds.ts` and `lib/deeds.test.ts` (9 tests).
+
+### Changed
+- `computeGameState` takes `extraXp` (Trophy XP by day) and returns `countedDays` and `programsCompleted`.
+- The "Karma ate the map" deed now stores the local day it was earned.
+
+---
+
 ## [0.7.0] — 2026-12-12
 
 Phase 3b of the Motivation Game: the daily trail roll, Sparks and Trailcraft perks.

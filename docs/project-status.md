@@ -1,8 +1,8 @@
 # Project Status
 
-## Current Version: 0.7.0
+## Current Version: 0.8.0
 
-**Status: In Development: 0.6.0 (Phase 3a, program modes and visual pass) is live on `main` with migrations up to 008 applied. 0.7.0 (Phase 3b, trail roll, Sparks and perks) is in review; migration 009 is written but not applied yet (2026-12-12).**
+**Status: In Development: 0.6.0 (Phase 3a, program modes and visual pass) is live on `main` with migrations up to 008 applied. 0.7.0 (Phase 3b) is live with migration 009 applied. 0.8.0 (Phase 3c, trials, deeds, summaries) is in review; it needs no migration (2026-12-12).**
 
 ---
 
@@ -69,7 +69,7 @@ Scope and decisions are in [`docs/game-design-decisions.md`](game-design-decisio
 - [x] Phase 2: Companion (0.5.0)
 - [x] Phase 3a: Hard Mode v2 (drop and recover) and Last Stand (6 lives)
 - [x] Phase 3b: daily roll and Sparks, perks (0.7.0; migration 009)
-- [ ] Phase 3c: Weekly Trial and Trophies, deeds, end-of-day summary, season recap
+- [x] Phase 3c: Weekly Trial and Trophies, deeds, end-of-day summary, season recap (0.8.0)
 - [ ] `app/dashboard/actions.ts` is now over 700 lines. Split it into `actions/` modules (habits, quests, profile, logs).
 
 ---

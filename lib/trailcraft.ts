@@ -184,7 +184,7 @@ export function rollResult(natural: number, total: number): RollResult {
 }
 
 /** A stable pick from a string seed (FNV-1a), so the chosen quest never moves. */
-function pick<T>(items: T[], seed: string): T | null {
+export function seededPick<T>(items: T[], seed: string): T | null {
   if (items.length === 0) return null
   let h = 0x811c9dc5
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193) >>> 0
@@ -209,7 +209,7 @@ export function rollOutcome(input: {
   const ids = requiredHabitsOn(input.habits, input.date)
     .map((h) => h.id)
     .sort()
-  const questId = pays ? pick(ids, `${input.date}:${input.natural}:${input.rerolls}`) : null
+  const questId = pays ? seededPick(ids, `${input.date}:${input.natural}:${input.rerolls}`) : null
   return { natural: input.natural, total, result, questId }
 }
 

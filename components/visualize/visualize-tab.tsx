@@ -14,9 +14,11 @@ import type { TimeRange } from './time-range-picker'
 interface VisualizeTabProps {
   today: string
   isDemo?: boolean
+  /** Season history, shown above the charts. */
+  seasons?: React.ReactNode
 }
 
-export function VisualizeTab({ today, isDemo }: VisualizeTabProps) {
+export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
   const [range, setRange] = useState<TimeRange>('month')
   const [logs, setLogs] = useState<DailyLog[]>([])
   const [allLogs, setAllLogs] = useState<DailyLog[]>([])
@@ -39,6 +41,7 @@ export function VisualizeTab({ today, isDemo }: VisualizeTabProps) {
 
   return (
     <div>
+      {seasons}
       <div className="flex items-center justify-between mb-6 animate-fade-up">
         <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-white/40">
           Trend window

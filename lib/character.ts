@@ -133,7 +133,7 @@ function activeDaysInWindow(habit: Habit, windowStart: string, today: string): n
   return end < from ? 0 : diffDays(from, end) + 1
 }
 
-function attributesOf(habit: Habit): Attribute[] {
+export function attributesOf(habit: Habit): Attribute[] {
   const out: Attribute[] = []
   if (habit.domain) out.push(DOMAIN_ATTRIBUTE[habit.domain])
   if (habit.legacy_key === BOND_LEGACY_KEY) out.push('bond')
