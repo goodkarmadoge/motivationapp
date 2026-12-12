@@ -39,7 +39,7 @@ export function TabNav({ active, onChange }: TabNavProps) {
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div
-        className="mx-auto flex max-w-[400px] gap-1 rounded-[1.75rem] border border-[#C8A96E]/15 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.7)]"
+        className="mx-auto flex max-w-[400px] gap-1 rounded-[1.75rem] border border-[#FF6B1A]/15 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.7)]"
         style={{ backgroundColor: 'rgba(20,17,13,0.94)', backdropFilter: 'blur(16px)' }}
       >
         {TABS.map((tab) => {
@@ -52,7 +52,7 @@ export function TabNav({ active, onChange }: TabNavProps) {
               className={cn(
                 'flex flex-1 flex-col items-center justify-center gap-1 rounded-[1.35rem] py-2 min-h-[52px]',
                 'transition-all duration-200',
-                isActive ? 'bg-[#C8A96E]/[0.16] text-[#E3CB92]' : 'text-white/35 hover:text-white/60'
+                isActive ? 'bg-[#FF6B1A]/[0.16] text-[#F3EAD8]' : 'text-white/35 hover:text-white/60'
               )}
             >
               <Icon active={isActive} d={ICONS[tab.value]} />

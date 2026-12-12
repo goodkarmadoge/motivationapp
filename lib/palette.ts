@@ -6,7 +6,10 @@
 import type { Attribute } from './character'
 import type { Domain, Habit, TimeOfDay } from '../types/game'
 
-export const GOLD = '#C8A96E'
+/** Ember: XP, levels and rank — the one loud colour (gold before 0.10). */
+export const EMBER = '#FF6B1A'
+/** Old name for the XP accent, kept so existing imports read the same. */
+export const GOLD = EMBER
 
 export const DOMAIN_COLORS: Record<Domain, string> = {
   hearth: '#F59E0B',
@@ -24,15 +27,13 @@ export const TIME_COLORS: Record<TimeOfDay, string> = {
   evening: '#818CF8',
 }
 
-/** Each attribute takes the colour of the domain that feeds it. */
+/** One colour per trait, as on the Hero sheet. */
 export const ATTRIBUTE_COLORS: Record<Attribute, string> = {
-  vigor: '#F43F5E',
-  craft: '#F59E0B',
-  focus: '#8B5CF6',
-  spirit: '#0EA5E9',
-  presence: '#EC4899',
-  bond: '#10B981',
-  devotion: '#FFC72C',
+  wisdom: '#A78BFA',
+  confidence: '#34D399',
+  strength: '#F87171',
+  discipline: '#60A5FA',
+  focus: '#22D3EE',
 }
 
 /** Ring colours for the Today row. */

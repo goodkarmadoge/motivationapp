@@ -93,3 +93,13 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Logo | Derek picked Karma's head from six Higgsfield concepts (mountain trail, Karma's head, flame hexagon, "M" peaks, Karma on the summit, rings). The refined version with bold cream cheeks reads at 16–48px. |
 | Direction | "Ranger's field journal": keep near-black and gold; add serif type, paper grain and hairline-gold panels. No gradients on surfaces. |
 | Icon tile | Warm ink `#1A1611` so the dog's dark coat stands off the tile; the "any" icon has a faint gold inner border, the maskable one keeps the head inside the safe zone. |
+
+## Life RPG (0.10.0)
+
+| Topic | Decision |
+|---|---|
+| Traits | Derek asked for the traditional set from his reference: Wisdom, Confidence, Strength, Discipline, Focus. Domains map Stillness→Wisdom, Company and Devotion→Confidence, Court and Trail→Strength, Hearth→Discipline, Desk→Focus; reading also feeds Wisdom. |
+| Bond and Devotion | Not shown as traits any more. Bond (Walk Karma) is kept behind the scenes for gift luck; the Warriors quest feeds Confidence at its own 2–3-a-week pace. |
+| Numbers | A lifetime rating (10 a point) so the numbers grow like the reference, with a 7-day ▲ gain; the 66-day 1–20 score stays as "form". Nothing new is stored. |
+| Style | Taken from the reference's patterns (wide heavy type, one hot accent, boxed tabs, wide quest cards, rating rows), not its branding or art. Quest art is the quest's own icon; illustrated art per quest could come later from Higgsfield if wanted. |
+| Accent | Ember `#FF6B1A` replaces gold for XP, level and rank. Domain, pillar and trait colours stay. |

@@ -130,7 +130,7 @@ test('season recap: days hit, best streak, top quest, attributes, deeds', () => 
   assert.equal(recap.bestStreak, 8)
   assert.equal(recap.topMastery?.habitId, 'gym')
   assert.equal(recap.topMastery?.total, 8)
-  assert.equal(recap.attributes[0].key, 'vigor')
+  assert.equal(recap.attributes[0].key, 'strength')
   assert.deepEqual(recap.deeds.map((d) => d.key).sort(), ['unbroken', 'wayfarer'])
 })
 

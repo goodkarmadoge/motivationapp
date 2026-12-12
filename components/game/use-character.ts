@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { saveDisplaySettings, saveSwornFoes, setHabitTags, syncHomeGrounds } from '@/app/dashboard/actions'
 import {
-  computeAttributes,
+  computeBond,
+  traitRatings,
   historyWithDay,
   homeGroundsForLevel,
   lifetimeTotals,
@@ -13,6 +14,7 @@ import {
   rankFor,
   slotsForLevel,
   type Attribute,
+  type TraitRating,
 } from '@/lib/character'
 import type { Game } from './use-game'
 import type { Habit, HudMode, ProfileSettings, TextScale } from '@/types/game'
@@ -25,7 +27,12 @@ export interface MasteryEntry {
 }
 
 export interface Character {
+  /** Form: each trait 1–20 over the last 66 days. */
   attributes: Record<Attribute, number>
+  /** Lifetime rating, this week's gain and form per trait. */
+  ratings: Record<Attribute, TraitRating>
+  /** Walk Karma, 1–20: Karma's gift luck. */
+  bond: number
   rank: ReturnType<typeof rankFor>
   mastery: MasteryEntry[]
   slots: number
@@ -49,17 +56,18 @@ export function useCharacter(game: Game, selectedDate: string, today: string): C
     [data.history, selectedDate, completions]
   )
 
-  const attributes = useMemo(
-    () =>
-      computeAttributes({
-        habits: data.habits,
-        completions: rows,
-        weekly: data.history?.weekly ?? [],
-        reflectionDays: data.history?.reflectionDays ?? [],
-        today,
-      }),
-    [data.habits, data.history, rows, today]
-  )
+  const { ratings, attributes, bond } = useMemo(() => {
+    const input = {
+      habits: data.habits,
+      completions: rows,
+      weekly: data.history?.weekly ?? [],
+      reflectionDays: data.history?.reflectionDays ?? [],
+      today,
+    }
+    const ratings = traitRatings(input)
+    const attributes = Object.fromEntries(Object.entries(ratings).map(([k, r]) => [k, r.form])) as Record<Attribute, number>
+    return { ratings, attributes, bond: computeBond(input) }
+  }, [data.habits, data.history, rows, today])
 
   const mastery = useMemo(() => {
     const totals = lifetimeTotals(data.habits, rows)
@@ -130,6 +138,8 @@ export function useCharacter(game: Game, selectedDate: string, today: string): C
 
   return {
     attributes,
+    ratings,
+    bond,
     rank: rankFor(state.seasonXp),
     mastery,
     slots,

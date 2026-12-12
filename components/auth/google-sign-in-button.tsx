@@ -35,7 +35,7 @@ export function GoogleSignInButton() {
         type="button"
         onClick={handleSignIn}
         disabled={loading}
-        className="w-full flex items-center justify-center gap-3 py-3 text-sm font-semibold bg-white text-[#0E0C0A] rounded-xl hover:bg-white/90 active:scale-[0.99] transition-all disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-3 py-3 text-sm font-semibold bg-white text-[#0B0A09] rounded-xl hover:bg-white/90 active:scale-[0.99] transition-all disabled:opacity-60"
       >
         {loading ? (
           <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">

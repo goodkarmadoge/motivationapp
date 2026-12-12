@@ -15,7 +15,7 @@ interface PillarScoreCardProps {
 export function PillarScoreCard({ pillar, value, onChange, index = 0 }: PillarScoreCardProps) {
   return (
     <div
-      className="flex items-center gap-3 journal-tile px-4 py-3 animate-fade-up"
+      className="flex items-center gap-3 rpg-tile px-4 py-3 animate-fade-up"
       style={{ animationDelay: `${index * 50}ms` }}
     >
       <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: pillar.color }} />

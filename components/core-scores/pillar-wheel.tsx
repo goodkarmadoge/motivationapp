@@ -48,7 +48,7 @@ export function PillarWheel({ log, score, max }: { log: DailyLog; score: number;
         })}
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-semibold tabular-nums leading-none text-[#E3CB92]">{rated ? score : '—'}</span>
+        <span className="text-2xl font-semibold tabular-nums leading-none text-[#F3EAD8]">{rated ? score : '—'}</span>
         <span className="mt-0.5 text-[10px] tabular-nums text-white/30">/{max}</span>
       </div>
     </div>

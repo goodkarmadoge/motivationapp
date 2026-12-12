@@ -13,7 +13,7 @@ function PillarBar({ label, value, color }: { label: string; value: number; colo
   return (
     <div className="flex items-center gap-3">
       <span className="text-[10px] font-semibold text-white/35 uppercase tracking-[0.15em] w-[64px] shrink-0">{label}</span>
-      <div className="flex-1 h-[3px] rounded-full bg-[#C8A96E]/10 overflow-hidden">
+      <div className="flex-1 h-[3px] rounded-full bg-[#FF6B1A]/10 overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-700"
           style={{ width: `${((value - 1) / 4) * 100}%`, backgroundColor: color }}
@@ -91,18 +91,18 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
     <section className="mb-8 animate-fade-up">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
-        <h2 className="journal-title text-lg leading-tight">Karma’s read</h2>
+        <h2 className="rpg-title text-lg leading-tight">Karma’s read</h2>
         {insight && !generating && (
           <button
             onClick={handleRegenerate}
-            className="journal-label hover:text-[#F6EBCB] transition-colors mt-1 border border-[#C8A96E]/20 rounded-full px-3 py-1.5"
+            className="rpg-label hover:text-[#F3EAD8] transition-colors mt-1 border border-[#FF6B1A]/20 rounded-full px-3 py-1.5"
           >
             Refresh
           </button>
         )}
       </div>
 
-      <div className="journal-tile overflow-hidden">
+      <div className="rpg-tile overflow-hidden">
 
         {/* Loading skeleton */}
         {!cacheChecked && (
@@ -119,14 +119,14 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
         {/* Empty state */}
         {cacheChecked && !insight && !generating && !error && (
           <div className="p-6 flex flex-col items-center gap-4">
-            <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#C8A96E]" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-9 w-9 text-[#FF6B1A]" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden>
               <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
               <path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15z" />
             </svg>
             <p className="text-sm text-white/45">Habits × how you feel</p>
             <button
               onClick={handleGenerate}
-              className="px-6 py-2.5 rounded-xl bg-[#C8A96E]/[0.1] border border-[#C8A96E]/25 text-[13px] font-semibold text-[#C8A96E]/90 hover:bg-[#C8A96E]/[0.18] transition-all"
+              className="px-6 py-2.5 rounded-xl bg-[#FF6B1A]/[0.1] border border-[#FF6B1A]/25 text-[13px] font-semibold text-[#FF6B1A]/90 hover:bg-[#FF6B1A]/[0.18] transition-all"
             >
               Generate Insight
             </button>
@@ -136,7 +136,7 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
         {/* Generating */}
         {generating && (
           <div className="p-8 flex flex-col items-center gap-3">
-            <div className="w-5 h-5 rounded-full border-2 border-[#C8A96E]/30 border-t-[#C8A96E] animate-spin" />
+            <div className="w-5 h-5 rounded-full border-2 border-[#FF6B1A]/30 border-t-[#FF6B1A] animate-spin" />
             <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-white/30">
               Analysing your data…
             </p>
@@ -162,7 +162,7 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
             {/* Headline — editorial hero */}
             {headline && (
               <div className="px-6 pt-6 pb-5 border-b border-white/[0.06]">
-                <p className="text-[10px] font-semibold text-[#C8A96E]/60 uppercase tracking-[0.22em] mb-2">
+                <p className="text-[10px] font-semibold text-[#FF6B1A]/60 uppercase tracking-[0.22em] mb-2">
                   Key Finding
                 </p>
                 <p
@@ -184,7 +184,7 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
                   {findings.map((f, i) => (
                     <li key={i} className="flex gap-3.5">
                       <span
-                        className="text-[22px] font-bold text-[#C8A96E]/30 leading-none tabular-nums shrink-0 mt-[-2px]"
+                        className="text-[22px] font-bold text-[#FF6B1A]/30 leading-none tabular-nums shrink-0 mt-[-2px]"
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
                       >
                         {String(i + 1).padStart(2, '0')}
@@ -236,7 +236,7 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
             {/* Editorial narrative */}
             {narrative && (
               <div className="px-6 py-5">
-                <p className="text-[10px] font-semibold text-[#C8A96E]/50 uppercase tracking-[0.22em] mb-3">
+                <p className="text-[10px] font-semibold text-[#FF6B1A]/50 uppercase tracking-[0.22em] mb-3">
                   Weekly Read
                 </p>
                 <p className="text-[13px] text-white/65 leading-relaxed">{narrative}</p>

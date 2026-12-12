@@ -146,7 +146,7 @@ export function WeekRecapSection({ weeklyLog, isFriday, today }: WeekRecapSectio
             className={cn(
               'w-full py-3 text-sm font-semibold rounded-xl transition-all active:scale-[0.99] border',
               saved
-                ? 'bg-[#C8A96E]/15 text-[#C8A96E] border-[#C8A96E]/25'
+                ? 'bg-[#FF6B1A]/15 text-[#FF6B1A] border-[#FF6B1A]/25'
                 : 'bg-white/[0.07] text-white/60 border-white/[0.08] hover:bg-white/[0.11] hover:text-white/80',
               isPending && 'opacity-40'
             )}

@@ -14,7 +14,7 @@ interface PillarChartProps {
 
 type PillarKey = (typeof CORE_PILLARS)[number]['key']
 
-const AXIS = { fontSize: 10, fill: 'rgba(227,203,146,0.4)', fontFamily: 'var(--font-fraunces), serif' }
+const AXIS = { fontSize: 10, fill: 'rgba(227,203,146,0.4)', fontFamily: 'var(--font-archivo), sans-serif' }
 
 function average(values: (number | null)[]): number | null {
   const v = values.filter((x): x is number => x != null)
@@ -30,7 +30,7 @@ export function PillarChart({ logs }: PillarChartProps) {
     return (
       <section className="mb-8">
         <SectionHeading title="Pillars" />
-        <div className="journal-card p-6 text-center font-serif text-sm italic text-white/40">
+        <div className="rpg-card p-6 text-center text-sm text-white/45">
           Rate your pillars in Camp to see them here.
         </div>
       </section>
@@ -40,7 +40,7 @@ export function PillarChart({ logs }: PillarChartProps) {
   return (
     <section className="mb-8">
       <SectionHeading title="Pillars" hint="Average over the window · tap one to follow it" />
-      <div className="journal-card p-4 animate-fade-up">
+      <div className="rpg-card p-4 animate-fade-up">
         <div className="mb-3 grid grid-cols-5 gap-1.5">
           {CORE_PILLARS.map((p) => {
             const avg = average(data.map((d) => d[p.key as PillarKey]))
@@ -59,7 +59,7 @@ export function PillarChart({ logs }: PillarChartProps) {
                   opacity: dim ? 0.45 : 1,
                 }}
               >
-                <span className="font-serif text-xl font-semibold tabular-nums leading-none" style={{ color: p.color }}>
+                <span className="font-display text-xl font-semibold tabular-nums leading-none" style={{ color: p.color }}>
                   {avg == null ? '–' : avg.toFixed(1)}
                 </span>
                 <span className="mt-1 text-[10px] text-white/50">{p.label}</span>
@@ -69,7 +69,7 @@ export function PillarChart({ logs }: PillarChartProps) {
         </div>
         <ResponsiveContainer width="100%" height={190}>
           <LineChart data={data} margin={{ top: 6, right: 6, left: -26, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="rgba(200,169,110,0.08)" />
+            <CartesianGrid vertical={false} stroke="rgba(255,107,26,0.08)" />
             <XAxis
               dataKey="date"
               tick={AXIS}
@@ -81,14 +81,14 @@ export function PillarChart({ logs }: PillarChartProps) {
             <YAxis domain={[1, 5]} ticks={[1, 3, 5]} tick={AXIS} axisLine={false} tickLine={false} />
             <Tooltip
               contentStyle={{
-                background: '#17130F',
-                border: '1px solid rgba(200,169,110,0.25)',
+                background: '#1B1815',
+                border: '1px solid rgba(255,107,26,0.25)',
                 borderRadius: 14,
-                color: '#F6EBCB',
+                color: '#F3EAD8',
                 fontSize: 12,
               }}
-              labelStyle={{ color: 'rgba(227,203,146,0.6)', fontFamily: 'var(--font-fraunces), serif' }}
-              cursor={{ stroke: 'rgba(200,169,110,0.25)' }}
+              labelStyle={{ color: 'rgba(227,203,146,0.6)', fontFamily: 'var(--font-archivo), sans-serif' }}
+              cursor={{ stroke: 'rgba(255,107,26,0.25)' }}
             />
             {CORE_PILLARS.map((p) => {
               const dim = focus !== null && focus !== p.key

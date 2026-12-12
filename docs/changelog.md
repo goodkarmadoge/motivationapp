@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.10.0] — 2026-12-12
+
+A "Life RPG" look and a new set of stats, after Derek's reference screens.
+
+### Changed
+- **Five traits replace the seven attributes:** Wisdom (Stillness quests, reading, evening reflections), Confidence (Company quests, social and hosted weeks, game days followed), Strength (Court and Trail quests, gym and cardio weeks), Discipline (Hearth quests; cooking counts extra) and Focus (Desk quests). Each has an **all-time rating** (10 a point, never goes down), a **▲ gain** for the last 7 days and a **form** score 1–20 over 66 days (the old scale). Bond is no longer shown as a stat; it still drives Karma's gift luck. Devotion (the Warriors quest) now feeds Confidence.
+- **Hero: "Your Rating" sheet** in place of the radar: an orange level block, XP earned, a 20-segment XP bar, then the five traits as big numbers with their weekly gain. Toggle between all-time rating and form; tap a trait for what feeds it.
+- **Quests:** a "DAY n / 66" header (the program day, or the streak without a program), chips for streak, trophies and XP, and To-dos / Done tabs. Quests are wide cards with the quest's icon as art, a streak badge, a meta row (time, XP, count) and a square check box, with progress along the foot. The rings, day summary, Karma, roll and trial cards now sit under the list.
+- **Look:** ink black with ember orange for XP and level, bone-white titles in wide heavy Archivo, mono capitals for labels, boxed tabs and chips with hard offset shadows. The paper grain and serif are gone. The Karma logo and icons stay.
+- New `habitStreak` rule (days in a row per quest).
+
+---
+
 ## [0.9.1] — 2026-12-12
 
 The field-journal look, carried into the pages 0.9.0 left alone.

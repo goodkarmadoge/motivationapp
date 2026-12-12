@@ -9,9 +9,9 @@ import type { Character } from '@/components/game/use-character'
 /** Mastery per habit: the ring fills toward the next level; the badge is the level. */
 export function MasteryList({ character }: { character: Character }) {
   return (
-    <section className="mb-5 journal-card p-4">
+    <section className="mb-5 rpg-card p-4">
       <div className="flex items-baseline justify-between px-1">
-        <h3 className="journal-label">Mastery</h3>
+        <h3 className="rpg-label">Mastery</h3>
         <span className="text-[10px] text-white/30">M5 · +1 XP</span>
       </div>
       <ul className="mt-4 grid grid-cols-4 gap-x-2 gap-y-4">
@@ -34,7 +34,7 @@ export function MasteryList({ character }: { character: Character }) {
                 </Ring>
                 {level > 0 && (
                   <span
-                    className="absolute -bottom-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#0E0C0A] px-1 text-[9px] font-bold tabular-nums text-[#0E0C0A]"
+                    className="absolute -bottom-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#0B0A09] px-1 text-[9px] font-bold tabular-nums text-[#0B0A09]"
                     style={{ background: color }}
                   >
                     {level}

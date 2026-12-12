@@ -45,13 +45,13 @@ export function KarmaCard({ game, companion, isToday }: KarmaCardProps) {
   const showScout = isToday && scout && hour >= COMPANION.scoutHour
 
   return (
-    <div className="mb-5 journal-tile px-3 py-2.5">
+    <div className="mb-5 rpg-tile px-3 py-2.5">
       <div className="flex items-center gap-4">
         <button
           type="button"
           onClick={companion.petKarma}
           aria-label={`Pet ${name}`}
-          className="shrink-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C8A96E]/60"
+          className="shrink-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF6B1A]/60"
         >
           <Image
             key={pet?.n ?? 0}
@@ -65,7 +65,7 @@ export function KarmaCard({ game, companion, isToday }: KarmaCardProps) {
         <div className="min-w-0" aria-live="polite">
           <p className="text-sm text-white/55">{pet ? pet.line : LINES[mood](name)}</p>
           {guarded && isToday && !pet && (
-            <p className="mt-1 text-xs text-[#C8A96E]/70">{name} stood guard last night. A freeze kept your streak.</p>
+            <p className="mt-1 text-xs text-[#FF6B1A]/70">{name} stood guard last night. A freeze kept your streak.</p>
           )}
           {showScout && !pet && (
             <p className="mt-1 text-xs text-white/35">
@@ -75,9 +75,9 @@ export function KarmaCard({ game, companion, isToday }: KarmaCardProps) {
         </div>
       </div>
       {found && isToday && (
-        <div className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-[#C8A96E]/20 bg-[#C8A96E]/[0.05] px-3 py-2.5 animate-fade-up">
+        <div className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-[#FF6B1A]/20 bg-[#FF6B1A]/[0.05] px-3 py-2.5 animate-fade-up">
           <div>
-            <p className="text-xs font-semibold text-[#C8A96E]/90">{name} brought you something: {found.name}</p>
+            <p className="text-xs font-semibold text-[#FF6B1A]/90">{name} brought you something: {found.name}</p>
             <p className="mt-0.5 text-xs italic text-white/40">{found.flavour}</p>
           </div>
           <button

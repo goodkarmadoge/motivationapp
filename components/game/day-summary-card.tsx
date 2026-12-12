@@ -45,10 +45,10 @@ export function DaySummaryCard({ game, character, feats, today }: DaySummaryProp
   const attrs = ATTRIBUTES.filter((a) => fed.has(a.key))
 
   return (
-    <section className="mb-6 rounded-[28px] border border-[#C8A96E]/20 bg-[#C8A96E]/[0.04] p-4 animate-fade-up" aria-label="Today's summary">
+    <section className="mb-6 rounded-[28px] border border-[#FF6B1A]/20 bg-[#FF6B1A]/[0.04] p-4 animate-fade-up" aria-label="Today's summary">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E3CB92]/70">The day counts</h3>
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F3EAD8]/70">The day counts</h3>
           <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color: GOLD }}>+{total} XP</p>
         </div>
         <button type="button" onClick={dismiss} aria-label="Dismiss summary" className="-m-1 p-1 text-white/30 hover:text-white/60">
@@ -94,7 +94,7 @@ export function DaySummaryCard({ game, character, feats, today }: DaySummaryProp
             </span>
           ))}
           {feats.deedsToday.map((d) => (
-            <span key={`${d.key}${d.tier}`} className="rounded-full border border-[#C8A96E]/40 px-2 py-0.5 text-[11px] text-[#E3CB92]">
+            <span key={`${d.key}${d.tier}`} className="rounded-full border border-[#FF6B1A]/40 px-2 py-0.5 text-[11px] text-[#F3EAD8]">
               Deed: {d.name}{d.oneOff ? '' : ` ${DEEDS_RULES.tierNames[d.tier - 1]}`}
             </span>
           ))}

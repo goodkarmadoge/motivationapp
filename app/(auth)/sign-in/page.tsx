@@ -11,20 +11,20 @@ export default async function SignInPage({
   const { error } = await searchParams;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0E0C0A] py-12 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#0B0A09] py-12 px-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-10 animate-fade-up">
           <MotivationWordmark size="lg" orientation="vertical" />
-          <p className="mt-4 font-serif text-sm italic text-[#E3CB92]/60">Your habits are quests. Karma keeps you honest.</p>
+          <p className="mt-4 rpg-hint !text-[12px]">Your habits are quests. Karma keeps you honest.</p>
         </div>
 
         {isSupabaseConfigured ? (
           <div
-            className="journal-card p-6 animate-fade-up"
+            className="rpg-card p-6 animate-fade-up"
             style={{ animationDelay: '80ms' }}
           >
             <div className="text-center mb-6">
-              <h1 className="journal-title text-2xl">Welcome back</h1>
+              <h1 className="rpg-title text-2xl">Welcome back</h1>
               <p className="text-white/35 text-sm mt-1">Sign in to continue</p>
             </div>
 
@@ -47,7 +47,7 @@ export default async function SignInPage({
           </div>
         ) : (
           <div
-            className="journal-card p-6 animate-fade-up"
+            className="rpg-card p-6 animate-fade-up"
             style={{ animationDelay: '80ms' }}
           >
             <h2 className="text-lg font-semibold text-white/85 mb-3">Authentication Not Configured</h2>

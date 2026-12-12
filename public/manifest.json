@@ -4,8 +4,8 @@
   "description": "Your habits are quests. Karma keeps you honest.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0E0C0A",
-  "theme_color": "#0E0C0A",
+  "background_color": "#0B0A09",
+  "theme_color": "#0B0A09",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

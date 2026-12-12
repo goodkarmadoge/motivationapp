@@ -43,7 +43,7 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
     <div>
       {seasons}
       <div className="flex items-center justify-between mb-6 animate-fade-up">
-        <p className="journal-label">
+        <p className="rpg-label">
           Trend window
         </p>
         <TimeRangePicker value={range} onChange={setRange} />
@@ -52,7 +52,7 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
       {loading ? (
         <div className="space-y-4 animate-pulse">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="journal-card h-32" />
+            <div key={i} className="rpg-card h-32" />
           ))}
         </div>
       ) : (

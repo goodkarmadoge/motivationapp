@@ -141,22 +141,22 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
           </div>
 
           {/* Divider */}
-          <div className="journal-rule mb-8" />
+          <div className="rpg-rule mb-8" />
 
           {/* Reflection */}
           <section className="mb-8 animate-fade-up" style={{ animationDelay: '150ms' }}>
-            <p className="journal-label mb-3">Evening reflection</p>
+            <p className="rpg-label mb-3">Evening reflection</p>
             <textarea
               value={reflectionText}
               onChange={(e) => setReflectionText(e.target.value)}
               placeholder="What went well today? What would you do differently?"
               rows={4}
-              className="journal-tile w-full px-4 py-3 font-serif text-[15px] leading-relaxed resize-none focus:outline-none focus:border-[#C8A96E]/35 placeholder:italic placeholder:text-white/25 text-[#F6EBCB]/85 transition-colors"
+              className="rpg-tile w-full px-4 py-3 text-[15px] leading-relaxed resize-none focus:outline-none focus:border-[#FF6B1A]/35 placeholder:text-white/25 text-[#F3EAD8]/85 transition-colors"
             />
             <button
               type="button"
               onClick={saveReflection}
-              className="mt-2.5 w-full py-3 text-sm font-semibold rounded-full border border-[#C8A96E]/30 bg-[#C8A96E]/10 text-[#E3CB92] hover:bg-[#C8A96E]/18 active:scale-[0.99] transition-all"
+              className="mt-2.5 w-full py-3 text-sm font-semibold rounded-full border border-[#FF6B1A]/30 bg-[#FF6B1A]/10 text-[#F3EAD8] hover:bg-[#FF6B1A]/18 active:scale-[0.99] transition-all"
             >
               {reflectionSaved ? '✓ Written' : 'Write it down'}
             </button>

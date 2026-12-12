@@ -3,7 +3,7 @@
 import { PERKS, perkCost, perkPoints } from '@/lib/trailcraft'
 import type { Trail } from '@/components/game/use-trail'
 
-const GOLD = '#C8A96E'
+const GOLD = '#FF6B1A'
 
 /** Trailcraft perks: one point a level from level 2; one respec a season. */
 export function PerkCard({ trail, level, perks }: { trail: Trail; level: number; perks: string[] }) {
@@ -12,9 +12,9 @@ export function PerkCard({ trail, level, perks }: { trail: Trail; level: number;
   const left = points - perkCost(perks)
 
   return (
-    <section className="mb-5 journal-card p-4">
+    <section className="mb-5 rpg-card p-4">
       <div className="flex items-baseline justify-between">
-        <h3 className="journal-label">Trailcraft</h3>
+        <h3 className="rpg-label">Trailcraft</h3>
         <span className="text-[10px] tabular-nums" style={{ color: left > 0 ? GOLD : 'rgba(255,255,255,0.3)' }}>
           {left} of {points} {points === 1 ? 'point' : 'points'} left
         </span>

@@ -9,7 +9,7 @@ A personal productivity web app that motivates daily habit adherence by breaking
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 16, App Router, TypeScript |
-| Styling | Tailwind CSS 4, "Ranger's field journal": warm ink base `#0E0C0A` with faint paper grain, gold for XP/level/rank, one accent per domain and pillar (`lib/palette.ts`); Fraunces serif for titles and labels |
+| Styling | Tailwind CSS 4, "Life RPG": ink `#0B0A09`, ember orange `#FF6B1A` for XP/level/rank, bone `#F3EAD8` for titles, one accent per domain, pillar and trait (`lib/palette.ts`); Archivo (wide, heavy) for titles and big numbers, JetBrains Mono for labels, Inter for body |
 | Auth + Database | Supabase (Postgres + RLS) |
 | Charts | Recharts |
 | AI | Google Gemini (`@google/generative-ai`) — insights and trip images |
@@ -61,7 +61,7 @@ components/
 ├── dashboard/            # Shell, header, tab nav, useLocalDay (tz cookie + midnight rollover)
 ├── habits/               # Habits tab: quest cards/sections, Create Habit sheet, Garmin banner
 ├── game/                 # LevelBar, Hud, KarmaCard, ProgramCard, XpToast, useGame, useCharacter, useCompanion, ambient lines
-├── hero/                 # Hero tab: character, attributes, Sworn Foe, Home Ground, companion, mastery, settings
+├── hero/                 # Hero tab: character, Your Rating (traits), Sworn Foe, Home Ground, companion, mastery, settings
 ├── core-scores/          # Core Pillar scoring tab
 ├── goals/                # Goals, journal, reflection, Week Recap
 ├── integrate/            # Older Integrate tab pieces (Week Recap still used)
@@ -131,7 +131,7 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
 - Built-in habits have a `legacy_key` and are written to both `habit_completions` and their `daily_logs` column. `daily_logs` still feeds Insights.
 - Change a rule → update `lib/game.test.ts` and run `npm test`.
-- Character rules (attributes, mastery, rank, Sworn Foe / Home Ground bonuses, Karma's mood) live in `lib/character.ts` (`CHARACTER` holds the numbers). Bonus XP is added to `xp_awarded` when a quest is completed. Change a rule → update `lib/character.test.ts`.
+- Character rules (the five traits Wisdom, Confidence, Strength, Discipline, Focus — lifetime rating, weekly gain and 66-day form — plus Bond for Karma's gifts, per-quest streaks, mastery, rank, Sworn Foe / Home Ground bonuses, Karma's mood) live in `lib/character.ts` (`CHARACTER` holds the numbers). Bonus XP is added to `xp_awarded` when a quest is completed. Change a rule → update `lib/character.test.ts`.
 - Companion rules live in `lib/companion.ts` (`COMPANION` holds the numbers). Heart is derived from lifetime acts on the server; only its band (1–5) is sent to the client and it is never shown as a number. Random results (gifts) are rolled once on the server and stored in `daily_state`. Change a rule → update `lib/companion.test.ts`.
 - Trailcraft rules live in `lib/trailcraft.ts` (`TRAILCRAFT` holds the numbers, `PERKS` the perks). The day's d20 is rolled on the server and stored once in `daily_state`; its bonus XP goes into `xp_awarded` (quests already done are re-paid after a roll). Sparks held are derived from completions minus `sparks_spent`. Perk points are level − 1; perks tune `computeGameState` via `tuning`. Change a rule → update `lib/trailcraft.test.ts`.
 - Deeds and Weekly Trials live in `lib/deeds.ts` (`DEEDS_RULES`, `TRIALS`, `TIERED_DEEDS`). One trial a week, picked from a fixed list by the week start. Tiered deeds and the season recap are derived; only claimed Trophies and one-off deeds are stored (`unlocks`). Trophy XP counts on its claim day via `computeGameState`'s `extraXp`. Change a rule → update `lib/deeds.test.ts`.
@@ -139,12 +139,13 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Tabs: Quests, Hero, Camp (Core Pillars), Chronicle (charts, AI).
 - Quest ticks go through an offline queue (`lib/offline-queue.ts`, `useOfflineQuests`): stored in IndexedDB, then sent; replayed on reconnect.
 
-### Visual style (field journal)
-- Surfaces: `journal-card` (page sections), `journal-tile` (small tiles), `journal-label` (serif section labels), `journal-title` (serif titles), all defined in `app/globals.css`. Use these instead of new border/background mixes.
+### Visual style (Life RPG)
+- Surfaces: `rpg-card` (page sections), `rpg-tile` (small tiles), `rpg-label` (mono spaced capitals), `rpg-hint` (one-line mono hint), `rpg-title` (wide heavy display), `rpg-chip` (boxed chip with a hard offset shadow), all in `app/globals.css`. Use these instead of new border/background mixes.
+- Shared pieces: `SectionHeading`, `Segmented` (boxed tabs: picked one filled bone) in `components/ui`. Quests are wide cards with a streak badge, a meta row and a square check box.
 - Brand: Karma's head (`public/brand/mark.svg`, from a Higgsfield vector concept) via `MotivationLogoMark` / `MotivationWordmark`. Icons in `public/icons` (any, maskable, apple-touch, favicon) are rendered from `public/brand/*.svg`; re-render them if the mark changes.
 
 ### Colors
-Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Hearth amber, Court rose, Trail emerald, Desk violet, Stillness sky, Company pink, Devotion gold. Gold `#C8A96E` is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.
+Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Hearth amber, Court rose, Trail emerald, Desk violet, Stillness sky, Company pink, Devotion gold. Ember `#FF6B1A` (`EMBER`, also exported as `GOLD`) is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.
 
 #### Core Pillar Colors
 ```

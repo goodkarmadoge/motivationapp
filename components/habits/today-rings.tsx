@@ -86,7 +86,7 @@ export function TodayRings({ state }: { state: GameState }) {
 
   return (
     <section
-      className="mb-6 flex items-center gap-5 journal-card p-5 animate-fade-up"
+      className="mb-6 flex items-center gap-5 rpg-card p-5 animate-fade-up"
       aria-label={bands.map((b) => `${b.label} ${b.value}${b.of}`).join(', ')}
     >
       <Rings bands={bands} />

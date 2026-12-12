@@ -48,8 +48,8 @@ function Segmented<T extends string | number>({
 export function DisplaySettings({ character }: { character: Character }) {
   const { hudMode, textScale } = character.profile
   return (
-    <section className="mb-5 journal-tile px-4 py-3">
-      <h3 className="journal-label">Display</h3>
+    <section className="mb-5 rpg-tile px-4 py-3">
+      <h3 className="rpg-label">Display</h3>
       <Segmented label="HUD" options={HUD_OPTIONS} value={hudMode} onChange={(v) => character.setDisplay(v, textScale)} />
       <Segmented
         label="Text size"

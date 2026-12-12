@@ -33,18 +33,18 @@ export function LevelBar({ state, flush }: LevelBarProps) {
     <div
       className={
         flush
-          ? 'journal-tile px-4 py-3.5'
-          : 'mb-5 journal-tile px-4 py-3.5 animate-fade-up'
+          ? 'rpg-tile px-4 py-3.5'
+          : 'mb-5 rpg-tile px-4 py-3.5 animate-fade-up'
       }
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
-          <span className="journal-label">Level</span>
-          <span className="text-2xl font-semibold tabular-nums leading-none text-[#C8A96E]">{state.level}</span>
+          <span className="rpg-label">Level</span>
+          <span className="text-2xl font-semibold tabular-nums leading-none text-[#FF6B1A]">{state.level}</span>
         </div>
         <div className="flex items-center gap-3.5">
           <div
-            className={`flex items-center gap-1 ${streakLive ? 'text-[#C8A96E]' : 'text-white/25'}`}
+            className={`flex items-center gap-1 ${streakLive ? 'text-[#FF6B1A]' : 'text-white/25'}`}
             title={`Best streak: ${state.bestStreak} days`}
           >
             <FlameIcon />
@@ -70,7 +70,7 @@ export function LevelBar({ state, flush }: LevelBarProps) {
         aria-valuenow={state.xpIntoLevel}
       >
         <div
-          className="h-full rounded-full bg-[#C8A96E] transition-all duration-700 ease-out"
+          className="h-full rounded-full bg-[#FF6B1A] transition-all duration-700 ease-out"
           style={{ width: `${pct * 100}%` }}
         />
       </div>
