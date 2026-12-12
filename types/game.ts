@@ -90,8 +90,9 @@ export interface ProgramProgress {
 export type DayMark = 'hit' | 'miss' | 'rest'
 
 /**
- * Hard Mode: XP dropped on a missed day that can still be won back by
- * hitting the bar on `recoverBy` (or before it).
+ * Hard Mode: XP dropped on missed days that can still be won back by
+ * hitting the bar on or before `recoverBy` (the soonest deadline if
+ * several drops are open).
  */
 export interface PendingDrop {
   amount: number
@@ -133,6 +134,10 @@ export interface ProfileSettings {
   homeGrounds: Domain[]
   hudMode: HudMode
   textScale: TextScale
+  /** Trailcraft perks learned (lib/trailcraft PerkKey). */
+  perks: string[]
+  /** Last free respec. */
+  perksRespecOn: string | null
 }
 
 /** One done quest on one day, for attributes and mastery. */
@@ -166,6 +171,24 @@ export interface GameData {
   history?: CharacterHistory
   /** Null in demo mode or if it could not be read: defaults apply. */
   companion?: CompanionData | null
+  /** Daily rolls and Sparks spent; null in demo mode or if unreadable. */
+  trail?: TrailData | null
+}
+
+/** One stored day of the d20: the natural roll and what was spent on it. */
+export interface TrailDay {
+  roll: number | null
+  modifier: number
+  rerolls: number
+  sparksSpent: number
+  freeReroll: boolean
+}
+
+export interface TrailData {
+  /** False before migration 009: rolls and perks are off. */
+  enabled: boolean
+  /** log_date → that day's state. */
+  days: Record<string, TrailDay>
 }
 
 /**

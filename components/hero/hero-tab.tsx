@@ -7,6 +7,8 @@ import { HomeGroundCard } from './home-ground-card'
 import { MasteryList } from './mastery-list'
 import { DisplaySettings } from './display-settings'
 import { CompanionCard } from './companion-card'
+import { PerkCard } from './perk-card'
+import type { Trail } from '@/components/game/use-trail'
 import type { Companion } from '@/components/game/use-companion'
 import type { Character } from '@/components/game/use-character'
 import type { Game } from '@/components/game/use-game'
@@ -15,13 +17,14 @@ interface HeroTabProps {
   game: Game
   character: Character
   companion: Companion
+  trail: Trail
   today: string
   /** Oaths (the old Goals tab) sit at the foot of the character sheet. */
   oaths: React.ReactNode
 }
 
 /** The character sheet. */
-export function HeroTab({ game, character, companion, today, oaths }: HeroTabProps) {
+export function HeroTab({ game, character, companion, trail, today, oaths }: HeroTabProps) {
   return (
     <div>
       {character.error && <p className="mb-3 text-xs text-rose-400/80">{character.error}</p>}
@@ -30,6 +33,7 @@ export function HeroTab({ game, character, companion, today, oaths }: HeroTabPro
       <SwornFoeCard game={game} character={character} />
       <HomeGroundCard character={character} />
       <CompanionCard companion={companion} bond={character.attributes.bond} />
+      <PerkCard trail={trail} level={game.state.level} perks={character.profile.perks ?? []} />
       <MasteryList character={character} />
       <h3 className="mb-3 mt-8 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Oaths</h3>
       {oaths}

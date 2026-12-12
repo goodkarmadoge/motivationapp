@@ -60,3 +60,17 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Small XP | The drop is never more than the XP you have, so XP never goes below zero. |
 | Last Stand streak | A missed day still resets the streak; only XP is safe. |
 | A fallen run | It stays on the card as "fell on day N" until you start a new run. From the day after the fall, normal rules apply. |
+
+## Phase 3b (Trail roll, Sparks, perks)
+
+| Topic | Decision |
+|---|---|
+| Migration number | The PRD's columns for the roll and perks are in **009**. `roll`, `rerolls` and `sparks_spent` already existed (007). |
+| When the die is rolled | On a tap of Roll, not on first open, so the roll is a moment. The roll stays fixed for the day once made. |
+| "Rested" | Until rests exist, "Rested" means yesterday counted (met the bar). |
+| Modifier | Fixed when the day is first rolled (`roll_mod`), so a re-roll changes only the die. |
+| Which quest pays | One required quest of the day, picked from the roll, so a re-roll can move the bonus. |
+| Late roll | Rolling after ticking quests still pays: done quests are re-scored. |
+| Several drops | With Long Memory, a second miss inside the window adds a drop; hitting the bar wins back every open drop. |
+| Perks not yet live | Second Wind, Pathfinder and Keen Nose change systems that don't exist yet; they show as "Soon" and can't be learned. |
+| Unlearning | Learning only adds; removing perks needs the season's respec. |

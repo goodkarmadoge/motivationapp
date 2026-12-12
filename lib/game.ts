@@ -121,6 +121,8 @@ interface ComputeInput {
   today: string
   /** First day of the current season; season XP is XP earned from this day on. */
   seasonStart?: string
+  /** Numbers perks change (lib/trailcraft perkEffects). Defaults to RULES. */
+  tuning?: { maxFreezes?: number; recoverDays?: number }
 }
 
 interface Run {
@@ -165,7 +167,9 @@ function runOn(runs: Run[], date: string): Run | null {
   return null
 }
 
-export function computeGameState({ habits, summaries, programs, today, seasonStart }: ComputeInput): GameState {
+export function computeGameState({ habits, summaries, programs, today, seasonStart, tuning }: ComputeInput): GameState {
+  const maxFreezes = tuning?.maxFreezes ?? RULES.maxFreezes
+  const recoverDays = tuning?.recoverDays ?? RULES.recoverDays
   const runs: Run[] = [...programs]
     .sort((a, b) => b.start_date.localeCompare(a.start_date))
     .map((program) => ({
@@ -189,7 +193,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
   let todayTotal = 0
   let todayTarget = 0
   let todayCounts = false
-  let drop: PendingDrop | null = null
+  let drops: PendingDrop[] = []
 
   let xpBeforeSeason = 0
   const start = firstDay(summaries, programs, today)
@@ -206,7 +210,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     if (run && !isToday) run.marks.push(total === 0 ? 'rest' : counts ? 'hit' : 'miss')
 
     // An unrecovered drop is gone for good once its window has passed.
-    if (drop && date > drop.recoverBy) drop = null
+    drops = drops.filter((d) => date <= d.recoverBy)
 
     xp += day.baseXp
     if (total > 0 && day.done >= total) xp += RULES.perfectDayXp
@@ -223,23 +227,21 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
       best = Math.max(best, streak)
       xp += Math.min(streak, RULES.streakXpCapDays) * RULES.streakXpPerDay
       xp += RULES.milestones[streak] ?? 0
-      if (mode === 'normal' && streak % RULES.freezeEvery === 0 && freezes < RULES.maxFreezes) freezes += 1
+      if (mode === 'normal' && streak % RULES.freezeEvery === 0 && freezes < maxFreezes) freezes += 1
       if (run) {
         run.run += 1
         run.daysHit += 1
       }
-      if (drop) {
-        xp += drop.amount
-        drop = null
-      }
+      for (const d of drops) xp += d.amount
+      drops = []
     } else if (total > 0 && !isToday) {
       // A finished day that missed the bar. Today is still in progress.
       if (hard && run) {
-        // The drop is left on this day. A drop still pending from the day
-        // before is replaced: missing twice in a row loses it for good.
+        // The drop is left on this day; an earlier drop whose window ends
+        // today is lost at the start of tomorrow.
         const amount = Math.min(xp, RULES.hardDropXp)
         xp -= amount
-        drop = amount > 0 ? { amount, missedOn: date, recoverBy: addDays(date, RULES.recoverDays) } : null
+        if (amount > 0) drops.push({ amount, missedOn: date, recoverBy: addDays(date, recoverDays) })
         streak = 0
         run.run = 0
         run.restarts += 1
@@ -289,7 +291,17 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     todayTarget,
     todayCounts,
     program: currentProgram(runs, today, todayCounts),
-    pendingDrop: drop && drop.recoverBy >= today ? drop : null,
+    pendingDrop: pendingTotal(drops.filter((d) => d.recoverBy >= today)),
+  }
+}
+
+/** Drops still open, as one: their total, the first miss, the soonest deadline. */
+function pendingTotal(drops: PendingDrop[]): PendingDrop | null {
+  if (drops.length === 0) return null
+  return {
+    amount: drops.reduce((s, d) => s + d.amount, 0),
+    missedOn: drops[0].missedOn,
+    recoverBy: drops.reduce((m, d) => (d.recoverBy < m ? d.recoverBy : m), drops[0].recoverBy),
   }
 }
 

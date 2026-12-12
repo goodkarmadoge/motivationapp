@@ -148,11 +148,13 @@ interface GiftRollInput {
   owned: string[]
   /** Two random numbers in [0, 1): one for the chance, one for the pick. */
   rand: [number, number]
+  /** Pack Leader doubles the chance. */
+  chanceMultiplier?: number
 }
 
 /** A trinket key or NO_GIFT. Never repeats a trinket already found. */
-export function rollGift({ bond, restedLastNight, owned, rand }: GiftRollInput): string {
-  if (!restedLastNight || rand[0] >= giftChance(bond)) return NO_GIFT
+export function rollGift({ bond, restedLastNight, owned, rand, chanceMultiplier = 1 }: GiftRollInput): string {
+  if (!restedLastNight || rand[0] >= Math.min(1, giftChance(bond) * chanceMultiplier)) return NO_GIFT
   const left = TRINKETS.filter((t) => !owned.includes(t.key))
   if (left.length === 0) return NO_GIFT
   return left[Math.floor(rand[1] * left.length)].key

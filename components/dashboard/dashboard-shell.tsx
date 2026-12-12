@@ -15,6 +15,8 @@ import { XpToast } from '@/components/game/xp-toast'
 import { useGame } from '@/components/game/use-game'
 import { useCharacter } from '@/components/game/use-character'
 import { useCompanion } from '@/components/game/use-companion'
+import { useTrail } from '@/components/game/use-trail'
+import { RollCard } from '@/components/game/roll-card'
 import { AmbientLine } from '@/components/game/ambient-line'
 import { TodayRings } from '@/components/habits/today-rings'
 import { WeekStrip } from '@/components/habits/week-strip'
@@ -52,6 +54,7 @@ export function DashboardShell({
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
   const character = useCharacter(game, selectedDate, today)
   const companion = useCompanion(game, character.attributes.bond, today)
+  const trail = useTrail(game, today)
   const { textScale, hudMode } = character.profile
 
   // Text size scales the root font, so every rem-based size follows.
@@ -89,6 +92,7 @@ export function DashboardShell({
             <WeekStrip game={game} selectedDate={selectedDate} today={today} />
             {selectedDate === today && <TodayRings state={game.state} />}
             {selectedDate === today && <KarmaCard game={game} companion={companion} isToday />}
+            {selectedDate === today && <RollCard trail={trail} habits={game.habits} />}
             <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
           </>
         )}
@@ -97,6 +101,7 @@ export function DashboardShell({
             game={game}
             character={character}
             companion={companion}
+            trail={trail}
             today={today}
             oaths={
               <GoalsTab
