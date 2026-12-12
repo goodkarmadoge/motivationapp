@@ -26,8 +26,10 @@ interface HabitsTabProps {
   today: string
   onLogChange: (log: DailyLog) => void
   isDemo?: boolean
-  /** Cards shown under the quest list (rings, summary, Karma, roll, trial). */
+  /** Cards shown under the quest list (bars, summary, Karma, roll, trial). */
   after?: React.ReactNode
+  /** The Hero banner, shown under the day heading. */
+  banner?: React.ReactNode
 }
 
 type ModalState = { mode: 'create' } | { mode: 'edit'; habit: Habit } | null
@@ -38,7 +40,7 @@ const SECTIONS: { key: TimeOfDay; title: string }[] = [
   { key: 'evening', title: 'Evening' },
 ]
 
-export function HabitsTab({ game, log, today, onLogChange, isDemo, after }: HabitsTabProps) {
+export function HabitsTab({ game, log, today, onLogChange, isDemo, after, banner }: HabitsTabProps) {
   const [modal, setModal] = useState<ModalState>(null)
   const [error, setError] = useState<string | null>(null)
   const { quests, completions } = game
@@ -90,6 +92,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo, after }: Habi
           filter={filter}
           onFilter={setFilter}
           onCreate={() => setModal({ mode: 'create' })}
+          banner={banner}
         />
 
         {game.mode === 'legacy' && (

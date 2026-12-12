@@ -104,3 +104,4 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Style | Taken from the reference's patterns (wide heavy type, one hot accent, boxed tabs, wide quest cards, rating rows), not its branding or art. Quest and scene art is our own, painted with Higgsfield in one style (moody anime, ember light, dark left third for text); the reference's art is not used. |
 | Accent | Ember `#FF6B1A` replaces gold for XP, level and rank. Domain, pillar and trait colours stay. |
 | Progress | Derek prefers progress bars to rings: every ring, and the pillar wheel, is a bar. |
+| Motion (0.11.0) | From the reference recording: a character banner with a big level numeral at the top of Quests, a level-up pop, and an XP card that drops from the top and counts up. Our own Ranger art, not the reference's character. |

@@ -16,6 +16,8 @@ interface DayHeaderProps {
   filter: QuestFilter
   onFilter: (f: QuestFilter) => void
   onCreate: () => void
+  /** Shown between the day line and the to-do / done tabs. */
+  banner?: ReactNode
 }
 
 function Chip({ children, hot, label }: { children: ReactNode; hot?: boolean; label: string }) {
@@ -36,7 +38,7 @@ function Chip({ children, hot, label }: { children: ReactNode; hot?: boolean; la
 const icon = 'h-3.5 w-3.5'
 
 /** Top of Quests: streak, trophies and XP chips, the day of the run, and the to-do / done filter. */
-export function DayHeader({ state, trophies, greeting, todo, done, filter, onFilter, onCreate }: DayHeaderProps) {
+export function DayHeader({ state, trophies, greeting, todo, done, filter, onFilter, onCreate, banner }: DayHeaderProps) {
   const program = state.program
   const day = program ? program.day : state.currentStreak
   const of = program ? program.length : 66
@@ -74,6 +76,7 @@ export function DayHeader({ state, trophies, greeting, todo, done, filter, onFil
         <span className="text-xl font-bold text-white/35">/ {of}</span>
       </h2>
       <p className="mt-2 text-[15px] font-semibold text-white/70">{line}</p>
+      {banner && <div className="mt-4">{banner}</div>}
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <Segmented
