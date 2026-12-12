@@ -44,6 +44,9 @@ export type SummaryMap = Record<string, DaySummary>
 
 export type ProgramStatus = 'active' | 'completed' | 'abandoned'
 
+/** normal: half the bar, freezes. hard: every quest, drops. last_stand: half the bar, lives. */
+export type ProgramMode = 'normal' | 'hard' | 'last_stand'
+
 export interface Program {
   id: string
   user_id?: string
@@ -51,6 +54,10 @@ export interface Program {
   start_date: string
   length_days: number
   hard_mode: boolean
+  /** Absent before migration 008: read `hard_mode` instead (see programMode). */
+  mode?: ProgramMode
+  /** Last Stand only: lives at the start of the run. */
+  lives?: number | null
   status: ProgramStatus
   ended_on: string | null
 }
@@ -58,6 +65,7 @@ export interface Program {
 export interface ProgramProgress {
   id: string
   name: string
+  mode: ProgramMode
   hardMode: boolean
   length: number
   /** Day the user is on, 1..length. */
@@ -69,6 +77,26 @@ export interface ProgramProgress {
   completed: boolean
   /** Date the run was completed, if it was. */
   completedOn: string | null
+  /** Last Stand only: lives at the start, and lives left. */
+  lives: number | null
+  livesLeft: number | null
+  /** Last Stand only: the day number the last life was lost on, if it was. */
+  fallenOnDay: number | null
+  /** Each finished calendar day since the start, oldest first (today excluded). */
+  marks: DayMark[]
+}
+
+/** How a finished day of a program went: met the bar, missed it, or had no quests. */
+export type DayMark = 'hit' | 'miss' | 'rest'
+
+/**
+ * Hard Mode: XP dropped on a missed day that can still be won back by
+ * hitting the bar on `recoverBy` (or before it).
+ */
+export interface PendingDrop {
+  amount: number
+  missedOn: string
+  recoverBy: string
 }
 
 export interface GameState {
@@ -92,6 +120,8 @@ export interface GameState {
   todayTarget: number
   todayCounts: boolean
   program: ProgramProgress | null
+  /** Hard Mode: a drop that can still be recovered, if any. */
+  pendingDrop: PendingDrop | null
 }
 
 export type HudMode = 'full' | 'minimal' | 'off'

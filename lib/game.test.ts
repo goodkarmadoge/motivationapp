@@ -8,6 +8,7 @@ import {
   diffDays,
   levelFromXp,
   levelStartXp,
+  programMode,
   questXp,
 } from './game'
 import type { Habit, Program, SummaryMap } from '../types/game'
@@ -223,8 +224,8 @@ test('normal program completes after its last day with a scaled bonus', () => {
   assert.equal(s.totalXp - before.totalXp, RULES.programCompleteXp)
 })
 
-test('hard mode needs every quest and a miss costs XP and restarts the run', () => {
-  const hard = [program({ hard_mode: true })]
+test('hard mode needs every quest; a miss drops XP and restarts the run', () => {
+  const hard = [program({ hard_mode: true, mode: 'hard' })]
   const partial = computeGameState({
     habits: FOUR,
     summaries: days([3]),
@@ -234,29 +235,115 @@ test('hard mode needs every quest and a miss costs XP and restarts the run', () 
   assert.equal(partial.todayTarget, 4)
   assert.equal(partial.todayCounts, false)
 
+  // Day 3 missed, day 4 not played yet: the drop is pending.
   const s = computeGameState({
     habits: FOUR,
-    summaries: days([4, 4, 3, 4]),
+    summaries: days([4, 4, 3]),
     programs: hard,
     today: addDays(START, 3),
   })
   assert.equal(s.program?.restarts, 1)
   assert.equal(s.program?.day, 1)
-  assert.equal(s.currentStreak, 1)
-  // days 1-2: 2×(40+25) + 2 + 4; day 3: +30 −50; day 4: 40+25+2
-  assert.equal(s.totalXp, 136 + 30 - RULES.hardMissPenalty + 67)
+  assert.equal(s.currentStreak, 0)
+  // days 1-2: 2×(40+25) + 2 + 4; day 3: +30 −50
+  assert.equal(s.totalXp, 136 + 30 - RULES.hardDropXp)
+  assert.deepEqual(s.pendingDrop, {
+    amount: RULES.hardDropXp,
+    missedOn: addDays(START, 2),
+    recoverBy: addDays(START, 3),
+  })
 })
 
-test('hard mode ignores freezes and XP never goes below zero', () => {
+test('hard mode: hitting the bar the next day recovers the drop', () => {
   const s = computeGameState({
     habits: FOUR,
-    summaries: {},
-    programs: [program({ hard_mode: true })],
-    today: addDays(START, 5),
+    summaries: days([4, 4, 3, 4]),
+    programs: [program({ hard_mode: true, mode: 'hard' })],
+    today: addDays(START, 3),
   })
-  assert.equal(s.totalXp, 0)
-  assert.equal(s.program?.restarts, 5)
-  assert.equal(s.program?.day, 1)
+  assert.equal(s.pendingDrop, null)
+  assert.equal(s.program?.restarts, 1)
+  assert.equal(s.currentStreak, 1)
+  // As above, then day 4: 40+25+2, and the 50 comes back.
+  assert.equal(s.totalXp, 136 + 30 + 67)
+})
+
+test('hard mode: missing again loses the drop for good', () => {
+  const s = computeGameState({
+    habits: FOUR,
+    summaries: days([4, 4, 3, 3, 4]),
+    programs: [program({ hard_mode: true, mode: 'hard' })],
+    today: addDays(START, 4),
+  })
+  assert.equal(s.program?.restarts, 2)
+  assert.equal(s.pendingDrop, null)
+  // Day 3 drop lost; day 4 dropped too and is won back on day 5.
+  assert.equal(s.totalXp, 136 + 30 - 50 + 30 + 67)
+})
+
+test('hard mode: an unclaimed drop expires after its window', () => {
+  const s = computeGameState({
+    habits: FOUR,
+    summaries: days([4, 4, 3]),
+    programs: [program({ hard_mode: true, mode: 'hard' })],
+    today: addDays(START, 4),
+  })
+  // Day 4 was also missed, so day 3's drop is gone and day 4's pends.
+  assert.equal(s.pendingDrop?.missedOn, addDays(START, 3))
+  assert.equal(s.totalXp, 136 + 30 - 50 - 50)
+})
+
+test('rows from before migration 008 read hard_mode as Hard Mode', () => {
+  assert.equal(programMode({ hard_mode: true }), 'hard')
+  assert.equal(programMode({ hard_mode: false }), 'normal')
+  assert.equal(programMode({ hard_mode: false, mode: 'last_stand' }), 'last_stand')
+})
+
+test('last stand: half the bar, no freezes, a miss costs a life', () => {
+  const s = computeGameState({
+    habits: FOUR,
+    summaries: days([2, 2, 2, 2, 2, 2, 2, 0, 2]),
+    programs: [program({ mode: 'last_stand', lives: 6 })],
+    today: addDays(START, 8),
+  })
+  assert.equal(s.todayTarget, 2)
+  assert.equal(s.freezes, 0)
+  assert.deepEqual(s.frozenDays, [])
+  assert.equal(s.currentStreak, 1)
+  assert.equal(s.program?.mode, 'last_stand')
+  assert.equal(s.program?.lives, 6)
+  assert.equal(s.program?.livesLeft, 5)
+  assert.equal(s.program?.day, 9)
+  assert.equal(s.program?.fallenOnDay, null)
+  assert.equal(s.pendingDrop, null)
+  assert.deepEqual(s.program?.marks, ['hit', 'hit', 'hit', 'hit', 'hit', 'hit', 'hit', 'miss'])
+})
+
+test('last stand: at zero lives the run falls and stops applying', () => {
+  // Three lives, three misses on days 2, 4 and 5.
+  const s = computeGameState({
+    habits: FOUR,
+    summaries: days([4, 0, 4, 0, 0, 1, 1]),
+    programs: [program({ mode: 'last_stand', lives: 3 })],
+    today: addDays(START, 6),
+  })
+  assert.equal(s.program?.livesLeft, 0)
+  assert.equal(s.program?.fallenOnDay, 5)
+  assert.equal(s.program?.day, 5)
+  assert.equal(s.program?.completed, false)
+  // After the fall, normal rules apply again.
+  assert.equal(s.todayTarget, 2)
+})
+
+test('last stand: XP is never taken away', () => {
+  const s = computeGameState({
+    habits: FOUR,
+    summaries: days([4, 0, 0]),
+    programs: [program({ mode: 'last_stand' })],
+    today: addDays(START, 3),
+  })
+  assert.equal(s.totalXp, 40 + 25 + 2)
+  assert.equal(s.program?.livesLeft, RULES.lastStandLives - 2)
 })
 
 test('hard mode shows the next day until today is done', () => {

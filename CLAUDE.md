@@ -69,7 +69,7 @@ components/
 
 lib/
 ├── habits.ts             # Habit/pillar constants, score calculator, local-date utils
-├── game.ts               # Game rules (XP, levels, streaks, freezes, program, Hard Mode) — pure
+├── game.ts               # Game rules (XP, levels, streaks, freezes, program modes) — pure
 ├── character.ts          # Attributes, mastery, season rank, quest bonuses, Karma's mood — pure
 ├── companion.ts          # Heart band, pet responses, Bond tricks, gifts, ambient lines — pure
 ├── palette.ts            # Colour system: domain, time-of-day, attribute and ring colours
@@ -101,7 +101,7 @@ docs/
 | `goal_notes_daily` | Per-day notes on goals |
 | `habits` | Every habit (built-in and custom), with `active_from` / `archived_on`, `domain`, `tags`, `optional` (006) |
 | `habit_completions` | One row per habit per day — done, count, XP awarded |
-| `programs` | 66-day program runs, incl. Hard Mode |
+| `programs` | 66-day program runs; `mode` normal / hard / last_stand and `lives` (008) |
 | `daily_quest_summary` (view) | Per-day quest count (optional quests excluded) and XP, read by the game rules |
 | `profiles` | One row per user: `timezone` (005); `class`, `sworn_foes`, `home_grounds`, `hud_mode`, `text_scale` (006); `companion_name` (007) |
 | `unlocks` | Things found or earned once (trinkets; later deeds, eggs, trophies) (007) |
@@ -124,7 +124,8 @@ A day is the user's **local** calendar day (`YYYY-MM-DD`), never the UTC date.
 - `upsertDailyLog` recomputes it only when a write includes a pillar field, scoring the stored row with the new values on top. Other writes (step sync, reflection) leave it as stored.
 
 ### Game Loop
-Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and Hard Mode (see `docs/changelog.md` 0.3.0 for the rules table).
+Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66-day program and its modes (see `docs/changelog.md` 0.3.0 and 0.6.0).
+- Program modes: **Normal** (half the bar, freezes), **Last Stand** (half the bar, no freezes, 6 lives; at zero the run falls), **Hard Mode** (every quest; a miss drops 50 XP that hitting the bar the next day wins back, and the run goes to day 1). Lives left and drops are derived, never stored.
 - Rules live in `lib/game.ts` (`RULES` holds every number) and are pure functions of `habits`, `daily_quest_summary` and `programs`. XP, level, streak and program day are never stored, only derived.
 - Built-in habits have a `legacy_key` and are written to both `habit_completions` and their `daily_logs` column. `daily_logs` still feeds Insights.
 - Change a rule → update `lib/game.test.ts` and run `npm test`.

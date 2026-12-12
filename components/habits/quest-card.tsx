@@ -154,10 +154,14 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
         style={done ? { color, backgroundColor: alpha(color, 0.14) } : { color: 'rgba(255,255,255,0.3)' }}
       >
         {done ? `+${xp} XP` : `${xp} XP`}
-        {bonus > 0 && <span className="ml-1 normal-case tracking-normal opacity-70">(+{bonus} bonus)</span>}
+        {bonus > 0 && (
+          <span className="ml-1" title={`Includes +${bonus} bonus XP`} aria-label={`including ${bonus} bonus`}>
+            ★
+          </span>
+        )}
       </p>
       {habit.optional && (
-        <p className="mt-1 text-[9px] uppercase tracking-widest text-white/30">Optional · no streak</p>
+        <p className="mt-1 text-[9px] uppercase tracking-widest text-white/30">Optional</p>
       )}
     </div>
   )

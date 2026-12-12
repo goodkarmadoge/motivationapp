@@ -5,7 +5,7 @@
 import { ALL_HABITS } from '@/lib/habits'
 import type { DailyLog } from '@/types/habit'
 import { RULES } from '@/lib/game'
-import type { DayCompletions, Domain, Habit, Program, QuestEntry } from '@/types/game'
+import type { DayCompletions, Domain, Habit, Program, ProgramMode, QuestEntry } from '@/types/game'
 
 export interface HabitSeed {
   legacy_key: string
@@ -122,13 +122,15 @@ export function localHabit(
 }
 
 /** A program that lives only in memory (demo mode, or before migration 004). */
-export function localProgram(hardMode: boolean, today: string): Program {
+export function localProgram(mode: ProgramMode, today: string): Program {
   return {
     id: `local_${Date.now()}`,
     name: '66-Day Reset',
     start_date: today,
     length_days: RULES.programLength,
-    hard_mode: hardMode,
+    hard_mode: mode === 'hard',
+    mode,
+    lives: mode === 'last_stand' ? RULES.lastStandLives : null,
     status: 'active',
     ended_on: null,
   }

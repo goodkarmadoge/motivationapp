@@ -25,7 +25,7 @@
 | AI Insight Card | ✅ Done | Gemini; needs `GEMINI_API_KEY` in `.env.local` |
 | Quests, XP, levels | ✅ Done | Needs migration 004 |
 | Streaks + streak freezes | ✅ Done | Derived from completion history |
-| 66-day program + Hard Mode | ✅ Done | One active program at a time |
+| 66-day program: Normal, Last Stand, Hard Mode v2 | ✅ Done | One active program at a time; needs migration 008 |
 | Custom habits in Supabase | ✅ Done | localStorage habits imported once |
 | Garmin step sync | ✅ Done | Needs `GARMIN_EMAIL` / `GARMIN_PASSWORD` |
 | Offline quest ticks | ✅ Done | IndexedDB queue, replayed on reconnect |
@@ -67,7 +67,9 @@ Scope and decisions are in [`docs/game-design-decisions.md`](game-design-decisio
 
 - [x] Phase 1: Character (0.4.0)
 - [x] Phase 2: Companion (0.5.0)
-- [ ] Phase 3: Stakes and depth: daily roll and Sparks, perks, Hard Mode v2, Last Stand, Weekly Trial, deeds, end-of-day summary
+- [x] Phase 3a: Hard Mode v2 (drop and recover) and Last Stand (6 lives)
+- [ ] Phase 3b: daily roll and Sparks, perks
+- [ ] Phase 3c: Weekly Trial and Trophies, deeds, end-of-day summary, season recap
 - [ ] `app/dashboard/actions.ts` is now over 700 lines. Split it into `actions/` modules (habits, quests, profile, logs).
 
 ---

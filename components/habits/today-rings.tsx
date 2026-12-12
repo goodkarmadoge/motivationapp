@@ -1,6 +1,5 @@
 'use client'
 
-import { Ring } from '@/components/ui/ring'
 import { RING_COLORS } from '@/lib/palette'
 import { RULES } from '@/lib/game'
 import type { GameState } from '@/types/game'
@@ -13,57 +12,98 @@ function nextMilestone(streak: number): number {
   return MILESTONES.find((m) => m > streak) ?? Math.ceil((streak + 1) / last) * last
 }
 
-interface StatProps {
+interface Band {
+  key: string
   label: string
   value: string
-  sub: string
+  of: string
   color: string
   pct: number
 }
 
-function Stat({ label, value, sub, color, pct }: StatProps) {
+const SIZE = 148
+const STROKE = 13
+const GAP = 3
+
+/** Three nested arcs, outermost first, drawn from 12 o'clock. */
+function Rings({ bands }: { bands: Band[] }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Ring value={pct} color={color} label={`${label}: ${value}, ${sub}`}>
-        <span className="text-lg font-semibold tabular-nums leading-none text-white/90">{value}</span>
-      </Ring>
-      <div className="text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color }}>
-          {label}
-        </p>
-        <p className="mt-0.5 text-[11px] tabular-nums text-white/40">{sub}</p>
-      </div>
-    </div>
+    <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="-rotate-90 shrink-0" aria-hidden>
+      {bands.map((b, i) => {
+        const r = SIZE / 2 - STROKE / 2 - i * (STROKE + GAP)
+        const c = 2 * Math.PI * r
+        const pct = Math.min(Math.max(b.pct, 0), 1)
+        return (
+          <g key={b.key}>
+            <circle cx={SIZE / 2} cy={SIZE / 2} r={r} fill="none" stroke={b.color} strokeOpacity={0.2} strokeWidth={STROKE} />
+            <circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={r}
+              fill="none"
+              stroke={b.color}
+              strokeWidth={STROKE}
+              strokeLinecap="round"
+              strokeDasharray={c}
+              strokeDashoffset={c * (1 - pct)}
+              className="transition-[stroke-dashoffset] duration-700 ease-out"
+              style={pct > 0 ? { filter: `drop-shadow(0 0 5px ${b.color}80)` } : undefined}
+            />
+          </g>
+        )
+      })}
+    </svg>
   )
 }
 
-/** Today at a glance: quests toward the day's bar, XP toward the next level, the streak. */
+/** Today at a glance: quests toward the bar, XP toward the next level, and the streak or program. */
 export function TodayRings({ state }: { state: GameState }) {
   const { todayDone, todayTotal, todayTarget, xpIntoLevel, xpForLevel, level, currentStreak, program } = state
   const goal = nextMilestone(currentStreak)
-  const streakPct = program && !program.completed ? program.day / program.length : currentStreak / goal
+  const inProgram = program && !program.completed && program.fallenOnDay === null
+
+  const bands: Band[] = [
+    {
+      key: 'quests',
+      label: 'Quests',
+      value: `${todayDone}`,
+      of: `/${todayTarget}`,
+      color: RING_COLORS.quests,
+      pct: todayTarget > 0 ? todayDone / todayTarget : 0,
+    },
+    {
+      key: 'xp',
+      label: `Level ${level}`,
+      value: `${xpIntoLevel}`,
+      of: `/${xpForLevel}`,
+      color: RING_COLORS.xp,
+      pct: xpForLevel > 0 ? xpIntoLevel / xpForLevel : 0,
+    },
+    inProgram
+      ? { key: 'run', label: 'Program', value: `${program.day}`, of: `/${program.length}`, color: RING_COLORS.streak, pct: program.day / program.length }
+      : { key: 'streak', label: 'Streak', value: `${currentStreak}`, of: `/${goal}`, color: RING_COLORS.streak, pct: currentStreak / goal },
+  ]
 
   return (
-    <section className="mb-6 grid grid-cols-3 gap-2 rounded-3xl border border-white/[0.06] bg-gradient-to-b from-white/[0.04] to-white/[0.01] px-3 py-5 animate-fade-up">
-      <Stat
-        label="Quests"
-        value={`${todayDone}`}
-        sub={todayTotal === 0 ? 'none today' : `of ${todayTotal} · bar ${todayTarget}`}
-        color={RING_COLORS.quests}
-        pct={todayTarget > 0 ? todayDone / todayTotal : 0}
-      />
-      <Stat
-        label={`Level ${level}`}
-        value={`${Math.round((xpIntoLevel / Math.max(xpForLevel, 1)) * 100)}%`}
-        sub={`${xpIntoLevel} / ${xpForLevel} XP`}
-        color={RING_COLORS.xp}
-        pct={xpForLevel > 0 ? xpIntoLevel / xpForLevel : 0}
-      />
-      {program && !program.completed ? (
-        <Stat label="Program" value={`${program.day}`} sub={`of ${program.length} days`} color={RING_COLORS.streak} pct={streakPct} />
-      ) : (
-        <Stat label="Streak" value={`${currentStreak}`} sub={`next at ${goal} days`} color={RING_COLORS.streak} pct={streakPct} />
-      )}
+    <section
+      className="mb-6 flex items-center gap-5 rounded-[28px] border border-white/[0.06] bg-gradient-to-br from-white/[0.05] to-white/[0.01] p-5 animate-fade-up"
+      aria-label={bands.map((b) => `${b.label} ${b.value}${b.of}`).join(', ')}
+    >
+      <Rings bands={bands} />
+      <ul className="flex-1 space-y-3">
+        {bands.map((b) => (
+          <li key={b.key}>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: b.color }}>
+              {b.label}
+            </p>
+            <p className="tabular-nums leading-tight">
+              <span className="text-2xl font-semibold text-white/90">{b.value}</span>
+              <span className="text-sm text-white/30">{b.of}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      {todayTotal === 0 && <span className="sr-only">No quests today</span>}
     </section>
   )
 }

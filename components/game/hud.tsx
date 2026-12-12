@@ -18,17 +18,17 @@ interface HudProps {
   state: GameState
   mode: HudMode
   tier: number
-  rankName: string
+  rankName?: string
 }
 
 /** Past this scroll depth the full HUD collapses to one thin line. */
-const COLLAPSE_AT = 140
+const COLLAPSE_AT = 80
 
 /**
- * The game HUD. Full: the level bar with a rank border, collapsing to a
- * thin XP line while scrolling. Minimal: the thin line only. Off: nothing.
+ * The game HUD. Full: the header medallion, plus a thin XP line once
+ * scrolled. Minimal: the thin line always. Off: nothing.
  */
-export function Hud({ state, mode, tier, rankName }: HudProps) {
+export function Hud({ state, mode, tier }: HudProps) {
   const [scrolled, setScrolled] = useState(false)
   const [expanded, setExpanded] = useState(false)
 
@@ -47,11 +47,6 @@ export function Hud({ state, mode, tier, rankName }: HudProps) {
 
   return (
     <>
-      {mode === 'full' && (
-        <div className={`mb-5 rounded-2xl border ${tierClass.border}`} title={`Rank: ${rankName}`}>
-          <LevelBar state={state} flush />
-        </div>
-      )}
       {showLine && (
         <button
           type="button"

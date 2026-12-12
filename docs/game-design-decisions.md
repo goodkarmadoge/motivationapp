@@ -49,3 +49,14 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Heart acts | A reflection (1), a weekly recap note (2), rating all five pillars on a bad day, sum ≤ 12 (2), and an un-ticked quest (1). Rests and soundscapes join when they exist. Bands start at 3, 10, 25 and 50 points. |
 | Gifts | Until rests exist (Phase 3), "yesterday counted" stands in for the evening rest. Trinkets only; Spark and soundscape gifts come with Phases 3 and 5. |
 | Guard | Freezes were already used automatically, so Guard marks the moment rather than changing the rule. |
+
+## Phase 3a (Program modes)
+
+| Topic | Decision |
+|---|---|
+| Migration number | The PRD's 007 (`programs.mode`, `programs.lives`) is **008**. `hard_mode` is kept and written alongside `mode`. |
+| Drop window | `recoverDays` is 1: only the day after the miss can win the drop back. The Long Memory perk (Phase 3b) will raise it to 2. |
+| A second miss | Missing the recovery day loses the first drop for good and drops another 50 XP, which the next day can recover. |
+| Small XP | The drop is never more than the XP you have, so XP never goes below zero. |
+| Last Stand streak | A missed day still resets the streak; only XP is safe. |
+| A fallen run | It stays on the card as "fell on day N" until you start a new run. From the day after the fall, normal rules apply. |

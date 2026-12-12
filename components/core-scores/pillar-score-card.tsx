@@ -1,6 +1,5 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import type { CorePillarDefinition } from '@/types/habit'
 
 const SCORE_LABELS = ['', 'Low', 'Fair', 'Good', 'Great', 'Peak']
@@ -12,72 +11,48 @@ interface PillarScoreCardProps {
   index?: number
 }
 
+/** One pillar on one line: five dots that grow from 1 to 5; tap one to rate. */
 export function PillarScoreCard({ pillar, value, onChange, index = 0 }: PillarScoreCardProps) {
   return (
     <div
-      className={cn(
-        'rounded-2xl border p-4 transition-all duration-300 animate-fade-up',
-        value
-          ? 'border-white/[0.1]'
-          : 'border-white/[0.05] hover:border-white/[0.09]'
-      )}
-      style={{
-        animationDelay: `${index * 60}ms`,
-        backgroundColor: value ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.025)',
-      }}
+      className="flex items-center gap-3 rounded-2xl border border-white/[0.05] bg-white/[0.025] px-4 py-3 animate-fade-up"
+      style={{ animationDelay: `${index * 50}ms` }}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">
-          {pillar.label}
-        </span>
-        <div className="flex items-baseline gap-1.5">
-          <span className={cn(
-            'text-2xl font-semibold tabular-nums leading-none transition-all duration-200',
-            value ? 'text-white/80' : 'text-white/12'
-          )}>
-            {value ?? '—'}
-          </span>
-          {value && (
-            <span className="text-[11px] font-medium text-white/30 animate-fade-in">
-              {SCORE_LABELS[value]}
-            </span>
-          )}
-        </div>
+      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: pillar.color }} />
+      <div className="w-[4.75rem] shrink-0">
+        <p className="text-sm font-medium text-white/80">{pillar.label}</p>
+        <p className="h-3.5 text-[10px] font-semibold uppercase tracking-wide" style={{ color: value ? pillar.color : 'transparent' }}>
+          {value ? SCORE_LABELS[value] : '·'}
+        </p>
       </div>
-
-      {/* Score buttons */}
-      <div className="flex gap-1.5">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => onChange(n)}
-            className={cn(
-              'flex-1 h-10 rounded-lg text-sm font-semibold transition-all duration-150 active:scale-95 border',
-              value === n
-                ? 'text-[#0C0C0C] border-transparent'
-                : 'border-white/[0.06] bg-white/[0.03] text-white/22 hover:bg-white/[0.07] hover:text-white/50 hover:border-white/[0.12]'
-            )}
-            style={value === n ? { backgroundColor: pillar.color, borderColor: pillar.color } : {}}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-
-      {/* Labels */}
-      <div className="flex mt-1.5">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <div key={n} className="flex-1 text-center">
-            <span className={cn(
-              'text-[9px] tracking-wide uppercase',
-              value === n ? 'font-semibold text-white/45' : 'text-white/15'
-            )}>
-              {SCORE_LABELS[n]}
-            </span>
-          </div>
-        ))}
+      <div role="radiogroup" aria-label={pillar.label} className="flex flex-1 items-center justify-between">
+        {[1, 2, 3, 4, 5].map((n) => {
+          const filled = value !== null && n <= value
+          const dot = 14 + n * 3
+          return (
+            <button
+              key={n}
+              type="button"
+              role="radio"
+              aria-checked={value === n}
+              aria-label={`${n}, ${SCORE_LABELS[n]}`}
+              onClick={() => onChange(n)}
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-90"
+            >
+              <span
+                className="rounded-full transition-all duration-200"
+                style={{
+                  width: dot,
+                  height: dot,
+                  background: filled ? pillar.color : 'transparent',
+                  opacity: filled && n !== value ? 0.45 : 1,
+                  border: filled ? 'none' : '1.5px solid rgba(255,255,255,0.14)',
+                  boxShadow: value === n ? `0 0 12px ${pillar.color}88` : undefined,
+                }}
+              />
+            </button>
+          )
+        })}
       </div>
     </div>
   )

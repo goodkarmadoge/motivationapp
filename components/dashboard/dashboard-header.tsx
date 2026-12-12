@@ -1,39 +1,71 @@
 'use client'
 
 import { MotivationWordmark } from '@/components/ui/motivation-logo'
+import { Ring } from '@/components/ui/ring'
+import { GOLD, RING_COLORS } from '@/lib/palette'
+import type { GameState } from '@/types/game'
 
 interface DashboardHeaderProps {
-  averageScore: number
-  habitScore: number
   date: string
+  state: GameState
+  /** Hide the level medallion (HUD set to off). */
+  hideLevel?: boolean
 }
 
-export function DashboardHeader({ averageScore, habitScore, date }: DashboardHeaderProps) {
-  const label = new Date(date + 'T12:00:00').toLocaleDateString('en-US', {
-    weekday: 'long', month: 'long', day: 'numeric',
-  })
-  const avgPct = averageScore / 5
-  const avgColor = avgPct >= 0.7 ? '#C8A96E' : avgPct >= 0.4 ? 'rgba(255,255,255,0.70)' : avgPct > 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.20)'
+function Flame({ lit }: { lit: boolean }) {
   return (
-    <div className="flex items-center justify-between py-4 mb-6 border-b border-white/[0.06] animate-fade-up">
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill={lit ? RING_COLORS.streak : 'none'} fillOpacity={lit ? 0.25 : 0} stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" aria-hidden>
+      <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-1.6.6-2.8 1.5-3.8.3 1.4 1 2.3 2 2.8C10 9.5 10.5 6 12 3z" />
+    </svg>
+  )
+}
+
+function Shield() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinejoin="round" aria-hidden>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
+    </svg>
+  )
+}
+
+/** Wordmark and date on the left; level medallion, streak and freezes on the right. */
+export function DashboardHeader({ date, state, hideLevel }: DashboardHeaderProps) {
+  const label = new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const pct = state.xpForLevel > 0 ? state.xpIntoLevel / state.xpForLevel : 0
+  const lit = state.currentStreak > 0
+
+  return (
+    <header className="mb-5 flex items-center justify-between py-2 animate-fade-up">
       <div>
         <MotivationWordmark size="sm" />
-        <p className="text-[11px] text-white/28 mt-1.5 pl-0.5 tracking-wide">{label}</p>
+        <p className="mt-1 pl-0.5 text-[11px] tracking-wide text-white/35">{label}</p>
       </div>
-      <div className="flex items-end gap-4">
-        <div className="text-right">
-          <div className="text-xl font-semibold tabular-nums leading-none text-white/55 transition-all duration-500">{habitScore}</div>
-          <p className="text-[9px] text-white/22 mt-1 tracking-widest uppercase">Habits</p>
+      {!hideLevel && (
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex items-center gap-1 text-sm font-semibold tabular-nums ${lit ? 'text-rose-300' : 'text-white/25'}`}
+            title={`Streak ${state.currentStreak} days · best ${state.bestStreak}`}
+          >
+            <Flame lit={lit} />
+            {state.currentStreak}
+          </span>
+          {state.freezes > 0 && (
+            <span className="flex items-center gap-1 text-sm font-semibold tabular-nums text-sky-300/80" title="Streak freezes">
+              <Shield />
+              {state.freezes}
+            </span>
+          )}
+          <Ring
+            value={pct}
+            color={GOLD}
+            size={44}
+            stroke={4}
+            label={`Level ${state.level}: ${state.xpIntoLevel} of ${state.xpForLevel} XP`}
+          >
+            <span className="text-base font-semibold tabular-nums leading-none text-[#E3CB92]">{state.level}</span>
+          </Ring>
         </div>
-        <div className="h-7 w-px bg-white/[0.07] mb-1" />
-        <div className="text-right">
-          <div className="text-3xl font-semibold tabular-nums leading-none transition-all duration-500" style={{ color: avgColor }}>
-            {averageScore > 0 ? averageScore.toFixed(1) : '—'}
-            <span className="text-base font-normal ml-1 text-white/15">/ 5</span>
-          </div>
-          <p className="text-[9px] text-white/22 mt-1 tracking-widest uppercase">Avg Score</p>
-        </div>
-      </div>
-    </div>
+      )}
+    </header>
   )
 }
