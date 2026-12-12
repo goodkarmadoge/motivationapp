@@ -7,6 +7,7 @@ import { ExploreTab } from './explore-tab'
 import { WeekRecapSection } from '@/components/integrate/week-recap-section'
 import { upsertDailyLog } from '@/app/dashboard/actions'
 import { isFriday } from '@/lib/habits'
+import { sayAmbient } from '@/components/game/ambient'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 
 const GOALS = [
@@ -97,7 +98,9 @@ export function GoalsTab({ log, weeklyLog, selectedDate, today, onLogChange, isD
   )
 
   function saveReflection() {
+    const first = !logRef.current.evening_reflection?.trim() && reflectionText.trim() !== ''
     handleChange({ evening_reflection: reflectionText })
+    if (first) sayAmbient('reflection')
     setReflectionSaved(true)
     setTimeout(() => setReflectionSaved(false), 2000)
   }

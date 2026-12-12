@@ -14,6 +14,8 @@ import { KarmaCard } from '@/components/game/karma-card'
 import { XpToast } from '@/components/game/xp-toast'
 import { useGame } from '@/components/game/use-game'
 import { useCharacter } from '@/components/game/use-character'
+import { useCompanion } from '@/components/game/use-companion'
+import { AmbientLine } from '@/components/game/ambient-line'
 import { HeroTab } from '@/components/hero/hero-tab'
 import { useLocalDay } from './use-local-day'
 import { calculateAverageScore, calculateHabitScore } from '@/lib/habits'
@@ -48,6 +50,7 @@ export function DashboardShell({
   const [log, setLog] = useState<DailyLog>(initialLog)
   const game = useGame({ initial: initialGame, isDemo, selectedDate, today, log, onLogChange: setLog })
   const character = useCharacter(game, selectedDate, today)
+  const companion = useCompanion(game, character.attributes.bond, today)
   const { textScale, hudMode } = character.profile
 
   // Text size scales the root font, so every rem-based size follows.
@@ -85,7 +88,7 @@ export function DashboardShell({
 
         {activeTab === 'quests' && (
           <>
-            {selectedDate === today && <KarmaCard game={game} isToday />}
+            {selectedDate === today && <KarmaCard game={game} companion={companion} isToday />}
             <HabitsTab game={game} log={log} today={today} onLogChange={setLog} isDemo={isDemo} />
           </>
         )}
@@ -93,6 +96,7 @@ export function DashboardShell({
           <HeroTab
             game={game}
             character={character}
+            companion={companion}
             today={today}
             oaths={
               <GoalsTab
@@ -111,6 +115,7 @@ export function DashboardShell({
         )}
         {activeTab === 'chronicle' && <VisualizeTab today={today} isDemo={isDemo} />}
       </div>
+      <AmbientLine line={companion.ambient} />
       <XpToast totalXp={game.state.totalXp} level={game.state.level} />
       <TabNav active={activeTab} onChange={setActiveTab} />
     </div>

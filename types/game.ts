@@ -134,4 +134,19 @@ export interface GameData {
   /** Null before migration 006 or in demo mode: defaults apply. */
   profile?: ProfileSettings | null
   history?: CharacterHistory
+  /** Null in demo mode or if it could not be read: defaults apply. */
+  companion?: CompanionData | null
+}
+
+/**
+ * What the client may know about the companion. Heart arrives as a coarse
+ * band (1–5) only; the acts behind it stay on the server.
+ */
+export interface CompanionData {
+  name: string
+  heartBand: 1 | 2 | 3 | 4 | 5
+  /** Trinkets found, oldest first. */
+  trinkets: { key: string; foundAt: string }[]
+  /** False before migration 007: gifts and renaming are off. */
+  enabled: boolean
 }

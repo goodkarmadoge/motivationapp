@@ -2,20 +2,31 @@
 
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { isValidTimeZone, scoreDailyLogUpdate, weekStartISO, writesPillars } from '@/lib/habits'
-import { addDays, computeGameState, questXp } from '@/lib/game'
+import { addDays, computeGameState, dayTarget, questXp, requiredHabitsOn } from '@/lib/game'
 import { DEFAULT_HABIT_SEEDS, DEVOTION_SEED, legacyLogFields } from '@/lib/quests'
 import {
   CHARACTER,
   DOMAINS,
   bonusXp,
+  computeAttributes,
   homeGroundsForLevel,
   normalizeTag,
   questBonus,
   slotsForLevel,
 } from '@/lib/character'
+import {
+  COMPANION,
+  HARD_DAY_MAX_SCORE,
+  NO_GIFT,
+  cleanCompanionName,
+  heartBand,
+  rollGift,
+  type HeartActs,
+} from '@/lib/companion'
 import type { DailyLog, WeeklyLog } from '@/types/habit'
 import type {
   CharacterHistory,
+  CompanionData,
   DayCompletions,
   Domain,
   GameData,
@@ -317,7 +328,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     habits = [...(habits ?? []), devotion.data]
   }
 
-  const [programs, completions, summaries, profile, history] = await Promise.all([
+  const [programs, completions, summaries, profile, history, companion] = await Promise.all([
     supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId),
     supabase
       .from('habit_completions')
@@ -327,6 +338,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     loadSummaries(userId),
     loadProfile(userId),
     loadHistory(userId, today),
+    loadCompanion(userId).catch(() => null),
   ])
   if (programs.error) throw programs.error
   if (completions.error) throw completions.error
@@ -343,6 +355,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     dayCompletions,
     profile,
     history,
+    companion,
   }
 }
 
@@ -703,5 +716,153 @@ export async function setHabitTags(habitId: string, tags: string[]): Promise<str
     .eq('id', habitId)
     .eq('user_id', userId)
   if (error) throw error
+  return clean
+}
+
+// ── Companion ─────────────────────────────────────────────────────
+
+/** Counts the acts that raise Heart. Each is a lifetime count. */
+async function loadHeartActs(userId: string): Promise<HeartActs> {
+  const supabase = await createServerSupabaseClient()
+  const head = { count: 'exact' as const, head: true }
+  const [reflections, weeklyNotes, hardDays, unticks] = await Promise.all([
+    supabase
+      .from('daily_logs')
+      .select('log_date', head)
+      .eq('user_id', userId)
+      .not('evening_reflection', 'is', null)
+      .neq('evening_reflection', ''),
+    supabase
+      .from('weekly_logs')
+      .select('week_start', head)
+      .eq('user_id', userId)
+      .not('weekly_recap_note', 'is', null)
+      .neq('weekly_recap_note', ''),
+    supabase
+      .from('daily_logs')
+      .select('log_date', head)
+      .eq('user_id', userId)
+      .gt('daily_score', 0)
+      .lte('daily_score', HARD_DAY_MAX_SCORE),
+    supabase.from('habit_completions').select('id', head).eq('user_id', userId).eq('done', false),
+  ])
+  for (const r of [reflections, weeklyNotes, hardDays, unticks]) if (r.error) throw r.error
+  return {
+    reflections: reflections.count ?? 0,
+    weeklyNotes: weeklyNotes.count ?? 0,
+    hardDaysLogged: hardDays.count ?? 0,
+    unticks: unticks.count ?? 0,
+  }
+}
+
+/**
+ * The companion as the client may see it. Heart leaves as a band only.
+ * Before migration 007 the name and trinkets fall back to defaults.
+ */
+async function loadCompanion(userId: string): Promise<CompanionData> {
+  const supabase = await createServerSupabaseClient()
+  const [acts, profile, trinkets] = await Promise.all([
+    loadHeartActs(userId),
+    supabase.from('profiles').select('companion_name').eq('user_id', userId).maybeSingle(),
+    supabase
+      .from('unlocks')
+      .select('key, unlocked_at')
+      .eq('user_id', userId)
+      .eq('kind', 'trinket')
+      .order('unlocked_at', { ascending: true }),
+  ])
+  const enabled = !profile.error && !trinkets.error
+  return {
+    name: (profile.data?.companion_name as string | undefined) ?? COMPANION.defaultName,
+    heartBand: heartBand(acts),
+    trinkets: (trinkets.data ?? []).map((t) => ({ key: t.key as string, foundAt: t.unlocked_at as string })),
+    enabled,
+  }
+}
+
+/** Whether `date` met the normal bar (half the day's required quests). */
+async function dayCounted(userId: string, habits: Habit[], date: string): Promise<boolean> {
+  const supabase = await createServerSupabaseClient()
+  const total = requiredHabitsOn(habits, date).length
+  if (total === 0) return false
+  const { data, error } = await supabase
+    .from('daily_quest_summary')
+    .select('done_count')
+    .eq('user_id', userId)
+    .eq('log_date', date)
+    .maybeSingle()
+  if (error) throw error
+  return ((data?.done_count as number | undefined) ?? 0) >= dayTarget(total, false)
+}
+
+function randomUnit(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
+}
+
+/**
+ * First open of a local day: rolls whether Karma brought a gift. The roll
+ * is stored once and never repeated. Returns today's trinket key, or null.
+ */
+export async function openCompanionDay(today: string): Promise<string | null> {
+  assertDate(today)
+  const supabase = await createServerSupabaseClient()
+  const userId = await getUserId()
+
+  const existing = await supabase
+    .from('daily_state')
+    .select('gift_key')
+    .eq('user_id', userId)
+    .eq('log_date', today)
+    .maybeSingle()
+  if (existing.error) throw existing.error
+  if (existing.data?.gift_key) return existing.data.gift_key === NO_GIFT ? null : (existing.data.gift_key as string)
+
+  const [habitRows, history, owned] = await Promise.all([
+    supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId),
+    loadHistory(userId, today),
+    supabase.from('unlocks').select('key').eq('user_id', userId).eq('kind', 'trinket'),
+  ])
+  if (habitRows.error) throw habitRows.error
+  if (owned.error) throw owned.error
+  const habits = (habitRows.data ?? []) as Habit[]
+  const bond = computeAttributes({ habits, ...history, today }).bond
+  const gift = rollGift({
+    bond,
+    restedLastNight: await dayCounted(userId, habits, addDays(today, -1)),
+    owned: (owned.data ?? []).map((r) => r.key as string),
+    rand: [randomUnit(), randomUnit()],
+  })
+
+  // Only the first writer of the day's roll wins; a second tab reads its result.
+  const insert = await supabase
+    .from('daily_state')
+    .upsert({ user_id: userId, log_date: today }, { onConflict: 'user_id,log_date', ignoreDuplicates: true })
+  if (insert.error) throw insert.error
+  const won = await supabase
+    .from('daily_state')
+    .update({ gift_key: gift })
+    .eq('user_id', userId)
+    .eq('log_date', today)
+    .is('gift_key', null)
+    .select('gift_key')
+  if (won.error) throw won.error
+  if (won.data.length === 0) return openCompanionDay(today)
+
+  if (gift === NO_GIFT) return null
+  const unlock = await supabase
+    .from('unlocks')
+    .upsert({ user_id: userId, key: gift, kind: 'trinket' }, { onConflict: 'user_id,key', ignoreDuplicates: true })
+  if (unlock.error) throw unlock.error
+  return gift
+}
+
+/** The client's Heart band after a Heart act (never the count behind it). */
+export async function getHeartBand(): Promise<CompanionData['heartBand']> {
+  return heartBand(await loadHeartActs(await getUserId()))
+}
+
+export async function saveCompanionName(name: string): Promise<string> {
+  const clean = cleanCompanionName(name)
+  await saveProfile({ companion_name: clean })
   return clean
 }

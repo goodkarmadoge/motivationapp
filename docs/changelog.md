@@ -4,6 +4,40 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.5.0] — 2026-12-12
+
+Phase 2 of the Motivation Game: Companion. Karma reacts when you pet her, learns tricks as Bond grows, and sometimes brings a gift by morning.
+
+### Added
+- **Migration `007_companion.sql`**
+  - `profiles.companion_name`, which defaults to Karma.
+  - A new `unlocks` table, for trinkets now and deeds, eggs, soundscapes and trophies later.
+  - A new `daily_state` table. It stores the day's gift roll now, and the d20 roll and rests in Phase 3.
+  - Both new tables use row-level security, so each user can only reach their own rows. The app works before the migration is run: gifts and renaming are off until it is.
+- `lib/companion.ts`, with tests in `lib/companion.test.ts`:
+  - **Heart** (hidden): counts lifetime acts that are not quests.
+    - Each evening reflection counts once.
+    - A weekly recap note, or rating all five pillars on a bad day (sum ≤ 12), counts double.
+    - Each un-ticked quest counts once.
+    - Heart never falls.
+    - Only a band (1–5) reaches the browser, and it is never shown as a number.
+  - **Pet the dog:** tap Karma for one of five responses, one per Heart band: a sniff, a slow wag, a lean, a wiggle or a full flop.
+  - **Bond tricks:**
+    - **Fetch** at Bond 5: gifts become possible.
+    - **Scout** at Bond 10: from 18:00, she names tomorrow's first quest.
+    - **Guard** at Bond 15: she marks the morning after a freeze saved your streak.
+  - **Gifts:** on the first open of a day, if yesterday counted, there is a chance she brought a trinket. The chance is 10% at Bond 5 and rises to 35% at Bond 20. The roll happens on the server, is stored once in `daily_state` and is never repeated. Trinkets don't repeat.
+  - **Sunglasses:** shown on the day a 7-day run of Hit 10K Steps lands, and the day after.
+  - **Ambient one-liners** after a Heart act: "Something settles.", "The trail feels shorter.", "You showed up anyway. She noticed." and, after un-ticking a past day, "Lighter now."
+- **Hero tab: Companion card** with her name (renamable), tricks learned and the next one, and a Satchel of trinkets found.
+- Server Actions: `openCompanionDay`, `getHeartBand` and `saveCompanionName`. `getGameData` also returns `companion`.
+
+### Notes
+- There are no rests yet (Phase 3), so "yesterday counted" stands in for the evening rest when rolling a gift.
+- Freezes were already used automatically. Guard only marks the moment; it doesn't change the rule.
+
+---
+
 ## [0.4.0] — 2026-12-12
 
 Phase 1 of the Motivation Game: Character. The hero gets a sheet, attributes, mastery and a season rank, and Karma reacts to the day.

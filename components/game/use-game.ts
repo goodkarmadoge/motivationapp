@@ -15,6 +15,7 @@ import { bonusXp, lifetimeTotals, questBonus, seasonAnchor, seasonFor } from '@/
 import { completionsFromLog, demoHabits, entryFor, legacyLogFields, localHabit, localProgram } from '@/lib/quests'
 import { useLocalHabitImport } from './use-local-habit-import'
 import { useOfflineQuests } from './use-offline-quests'
+import { sayAmbient } from './ambient'
 import type { DailyLog } from '@/types/habit'
 import type {
   DayCompletions,
@@ -142,6 +143,8 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
 
   const setEntry = useCallback(
     (habit: Habit, entry: QuestEntry) => {
+      // Un-ticking a past day is an honest correction: a Heart act.
+      if (!entry.done && completions[habit.id]?.done && selectedDate < today) sayAmbient('untick')
       setData((d) => ({ ...d, dayCompletions: { ...d.dayCompletions, [habit.id]: entry } }))
       let nextLog = logRef.current
       if (habit.legacy_key) {
@@ -152,7 +155,7 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
       if (mode === 'db') save(() => submitTick(habit.id, selectedDate, entry))
       else if (mode === 'legacy' && habit.legacy_key) save(() => upsertDailyLog(selectedDate, nextLog))
     },
-    [mode, onLogChange, save, selectedDate, submitTick]
+    [mode, onLogChange, save, selectedDate, submitTick, completions, today]
   )
 
   useLocalHabitImport(mode === 'db', selectedDate, today, setData)

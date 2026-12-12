@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PillarScoreCard } from './pillar-score-card'
 import { CORE_PILLARS, calculateDailyScore } from '@/lib/habits'
+import { HARD_DAY_MAX_SCORE } from '@/lib/companion'
+import { sayAmbient } from '@/components/game/ambient'
 import { upsertDailyLog } from '@/app/dashboard/actions'
 import type { DailyLog } from '@/types/habit'
 import { cn } from '@/lib/utils'
@@ -26,9 +28,15 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
 
   const handlePillarChange = useCallback(
     (fields: Partial<DailyLog>) => {
-      const next = { ...logRef.current, ...fields } as DailyLog
+      const prev = logRef.current
+      const next = { ...prev, ...fields } as DailyLog
       logRef.current = next
       onLogChange(next)
+
+      // Rating all five on a bad day is a Heart act.
+      const scored = (l: DailyLog) => CORE_PILLARS.every((p) => (l[p.dbKey] as number | null) != null)
+      const sum = CORE_PILLARS.reduce((s, p) => s + ((next[p.dbKey] as number) || 0), 0)
+      if (!scored(prev) && scored(next) && sum <= HARD_DAY_MAX_SCORE) sayAmbient('hardDay')
 
       if (isDemo) return
 
