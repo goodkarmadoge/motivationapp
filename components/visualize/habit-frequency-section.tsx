@@ -3,6 +3,7 @@
 import { ALL_HABITS } from '@/lib/habits'
 import { HabitIcon } from '@/components/ui/habit-icons'
 import { Ring } from '@/components/ui/ring'
+import { SectionHeading } from '@/components/ui/section-heading'
 import { BUILT_IN_DOMAINS } from '@/lib/quests'
 import { DOMAIN_COLORS, GOLD } from '@/lib/palette'
 import type { DailyLog } from '@/types/habit'
@@ -38,10 +39,7 @@ export function HabitFrequencySection({ logs, range }: HabitFrequencySectionProp
 
   return (
     <section className="mb-8">
-      <div className="mb-4 flex items-baseline justify-between animate-fade-up">
-        <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88">Habit Totals</h2>
-        <span className="text-[11px] text-white/35">last {label}</span>
-      </div>
+      <SectionHeading title="Habit totals" hint={`Days done in the last ${label}`} />
 
       <ul className="grid grid-cols-3 gap-2">
         {frequencies.map(({ habit, count }, i) => {

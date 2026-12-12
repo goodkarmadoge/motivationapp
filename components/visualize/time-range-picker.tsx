@@ -1,6 +1,6 @@
 'use client'
 
-import { cn } from '@/lib/utils'
+import { Segmented } from '@/components/ui/segmented'
 import { addDays } from '@/lib/game'
 
 export type TimeRange = 'week' | 'month' | 'quarter' | 'year'
@@ -18,25 +18,7 @@ const OPTIONS: { value: TimeRange; label: string }[] = [
 ]
 
 export function TimeRangePicker({ value, onChange }: TimeRangePickerProps) {
-  return (
-    <div className="flex gap-0.5 p-1 bg-white/[0.04] border border-white/[0.06] rounded-lg w-fit">
-      {OPTIONS.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          className={cn(
-            'px-3 py-1 text-[11px] font-semibold tracking-wide rounded-md transition-all duration-150',
-            value === opt.value
-              ? 'bg-white/[0.1] text-white/88'
-              : 'text-white/40 hover:text-white/70'
-          )}
-        >
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  )
+  return <Segmented value={value} options={OPTIONS} onChange={onChange} label="Trend window" />
 }
 
 export function getRangeStartDate(range: TimeRange, today: string): string {

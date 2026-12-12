@@ -13,7 +13,7 @@ function PillarBar({ label, value, color }: { label: string; value: number; colo
   return (
     <div className="flex items-center gap-3">
       <span className="text-[10px] font-semibold text-white/35 uppercase tracking-[0.15em] w-[64px] shrink-0">{label}</span>
-      <div className="flex-1 h-[3px] rounded-full bg-white/[0.07] overflow-hidden">
+      <div className="flex-1 h-[3px] rounded-full bg-[#C8A96E]/10 overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-700"
           style={{ width: `${((value - 1) / 4) * 100}%`, backgroundColor: color }}
@@ -91,11 +91,11 @@ export function AiInsightCard({ today }: AiInsightCardProps) {
     <section className="mb-8 animate-fade-up">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
-        <h2 className="text-[1.05rem] font-semibold tracking-tight text-white/88 leading-tight">AI Insight</h2>
+        <h2 className="journal-title text-lg leading-tight">Karma’s read</h2>
         {insight && !generating && (
           <button
             onClick={handleRegenerate}
-            className="journal-label hover:text-white/70 transition-colors mt-1 border border-white/[0.08] rounded-lg px-3 py-1.5"
+            className="journal-label hover:text-[#F6EBCB] transition-colors mt-1 border border-[#C8A96E]/20 rounded-full px-3 py-1.5"
           >
             Refresh
           </button>

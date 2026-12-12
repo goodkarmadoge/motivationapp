@@ -52,7 +52,7 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
       {loading ? (
         <div className="space-y-4 animate-pulse">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-32 bg-white/[0.04] rounded-2xl" />
+            <div key={i} className="journal-card h-32" />
           ))}
         </div>
       ) : (
@@ -60,7 +60,7 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
           <AiInsightCard today={today} />
           <HabitFrequencySection logs={logs} range={range} />
           <PillarChart logs={logs} />
-          <HabitHeatmap logs={allLogs} />
+          <HabitHeatmap logs={allLogs} today={today} />
           <DataTable logs={allLogs} onLogsChange={setAllLogs} />
         </>
       )}
