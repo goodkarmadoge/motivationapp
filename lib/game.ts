@@ -123,6 +123,8 @@ interface ComputeInput {
   seasonStart?: string
   /** Numbers perks change (lib/trailcraft perkEffects). Defaults to RULES. */
   tuning?: { maxFreezes?: number; recoverDays?: number }
+  /** XP earned outside quests (Trophies), by day. */
+  extraXp?: Record<string, number>
 }
 
 interface Run {
@@ -167,7 +169,7 @@ function runOn(runs: Run[], date: string): Run | null {
   return null
 }
 
-export function computeGameState({ habits, summaries, programs, today, seasonStart, tuning }: ComputeInput): GameState {
+export function computeGameState({ habits, summaries, programs, today, seasonStart, tuning, extraXp }: ComputeInput): GameState {
   const maxFreezes = tuning?.maxFreezes ?? RULES.maxFreezes
   const recoverDays = tuning?.recoverDays ?? RULES.recoverDays
   const runs: Run[] = [...programs]
@@ -194,6 +196,8 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
   let todayTarget = 0
   let todayCounts = false
   let drops: PendingDrop[] = []
+  const countedDays: string[] = []
+  const programsCompleted: string[] = []
 
   let xpBeforeSeason = 0
   const start = firstDay(summaries, programs, today)
@@ -212,7 +216,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     // An unrecovered drop is gone for good once its window has passed.
     drops = drops.filter((d) => date <= d.recoverBy)
 
-    xp += day.baseXp
+    xp += day.baseXp + (extraXp?.[date] ?? 0)
     if (total > 0 && day.done >= total) xp += RULES.perfectDayXp
 
     if (isToday) {
@@ -223,6 +227,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     }
 
     if (counts) {
+      countedDays.push(date)
       streak += 1
       best = Math.max(best, streak)
       xp += Math.min(streak, RULES.streakXpCapDays) * RULES.streakXpPerDay
@@ -269,6 +274,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
         : date === lastDayOf(run) && (!isToday || counts)
       if (done) {
         run.completedOn = date
+        programsCompleted.push(date)
         xp += Math.round((RULES.programCompleteXp * run.daysHit) / p.length_days)
       }
     }
@@ -292,6 +298,8 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     todayCounts,
     program: currentProgram(runs, today, todayCounts),
     pendingDrop: pendingTotal(drops.filter((d) => d.recoverBy >= today)),
+    countedDays,
+    programsCompleted,
   }
 }
 
