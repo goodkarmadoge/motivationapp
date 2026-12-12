@@ -400,9 +400,9 @@ async function loadHistory(userId: string, today: string): Promise<CharacterHist
   const [weekly, reflections] = await Promise.all([
     supabase
       .from('weekly_logs')
-      .select('week_start, had_social_event, did_pickleball_cardio, planned_hosted_event, gym_4_plus_times')
+      .select('week_start:week_start_date, had_social_event, did_pickleball_cardio, planned_hosted_event, gym_4_plus_times')
       .eq('user_id', userId)
-      .gte('week_start', windowStart),
+      .gte('week_start_date', windowStart),
     supabase
       .from('daily_logs')
       .select('log_date')
@@ -734,7 +734,7 @@ async function loadHeartActs(userId: string): Promise<HeartActs> {
       .neq('evening_reflection', ''),
     supabase
       .from('weekly_logs')
-      .select('week_start', head)
+      .select('id', head)
       .eq('user_id', userId)
       .not('weekly_recap_note', 'is', null)
       .neq('weekly_recap_note', ''),
