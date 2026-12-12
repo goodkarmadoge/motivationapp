@@ -152,6 +152,10 @@ interface HabitIconProps {
   className?: string
 }
 
+export function hasHabitIcon(habitKey: string): boolean {
+  return habitKey in HABIT_ICONS
+}
+
 export function HabitIcon({ habitKey, className }: HabitIconProps) {
   const Icon = HABIT_ICONS[habitKey]
   if (!Icon) return null

@@ -34,10 +34,14 @@ const TABS: { value: Tab; label: string }[] = [
 
 export function TabNav({ active, onChange }: TabNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-white/[0.06]"
-      style={{ backgroundColor: 'rgba(12,12,12,0.96)', backdropFilter: 'blur(12px)' }}
+    <nav
+      className="fixed inset-x-0 bottom-0 z-50 px-4"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
-      <div className="max-w-[430px] mx-auto flex">
+      <div
+        className="mx-auto flex max-w-[400px] gap-1 rounded-[1.75rem] border border-white/[0.08] p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.7)]"
+        style={{ backgroundColor: 'rgba(24,24,24,0.92)', backdropFilter: 'blur(16px)' }}
+      >
         {TABS.map((tab) => {
           const isActive = active === tab.value
           return (
@@ -46,21 +50,15 @@ export function TabNav({ active, onChange }: TabNavProps) {
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onChange(tab.value)}
               className={cn(
-                'relative flex-1 flex flex-col items-center justify-center gap-1.5 py-3 min-h-[56px]',
-                'transition-colors duration-150',
-                isActive ? 'text-white/88' : 'text-white/25 hover:text-white/45'
+                'flex flex-1 flex-col items-center justify-center gap-1 rounded-[1.35rem] py-2 min-h-[52px]',
+                'transition-all duration-200',
+                isActive ? 'bg-[#C8A96E]/[0.16] text-[#E3CB92]' : 'text-white/35 hover:text-white/60'
               )}
             >
               <Icon active={isActive} d={ICONS[tab.value]} />
-              <span className={cn(
-                'text-[9px] uppercase tracking-widest',
-                isActive ? 'font-semibold' : 'font-medium'
-              )}>
+              <span className={cn('text-[9px] uppercase tracking-widest', isActive ? 'font-semibold' : 'font-medium')}>
                 {tab.label}
               </span>
-              {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-[1.5px] bg-white/40 rounded-full" />
-              )}
             </button>
           )
         })}

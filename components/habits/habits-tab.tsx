@@ -49,7 +49,6 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
   const required = quests.filter((q) => !q.optional)
   const total = required.length
   const done = required.filter((q) => completions[q.id]?.done).length
-  const pct = total > 0 ? done / total : 0
 
   // The server does not know the user's clock, so the greeting is a
   // neutral one in the server HTML and the local one after hydration.
@@ -103,12 +102,6 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
           </button>
         </div>
 
-        <div className="h-px w-full bg-white/[0.06] rounded-full mb-6 overflow-hidden animate-fade-up" style={{ animationDelay: '60ms' }}>
-          <div
-            className="h-full rounded-full transition-all duration-700 ease-out"
-            style={{ width: `${pct * 100}%`, backgroundColor: pct >= 1 ? '#C8A96E' : 'rgba(255,255,255,0.3)' }}
-          />
-        </div>
 
         {game.mode === 'legacy' && (
           <p className="mb-6 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-xs leading-relaxed text-amber-200/80">
@@ -133,6 +126,7 @@ export function HabitsTab({ game, log, today, onLogChange, isDemo }: HabitsTabPr
           <div key={key}>
             <QuestSection
               title={title}
+              time={key}
               quests={list}
               completions={completions}
               bonusFor={game.bonusFor}

@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.5.1] — 2026-12-12
+
+### Fixed
+- **Signed-in dashboard stuck in legacy mode** ("XP, streaks and programs are not being saved yet"). This had been happening since 0.4.0. The character history read `weekly_logs.week_start`, but the column is `week_start_date`, so every `getGameData` call failed.
+- The thin HUD line at the top was see-through, so the level card showed through it when scrolled. It is now solid, with safe-area padding.
+
+### Changed: visual refresh
+The new look draws on habit and fitness trackers (WHOOP, Apple Fitness, Garmin Connect, Gymshark66, Tiimo, timespent).
+- **Colour system** (`lib/palette.ts`): one accent per domain, matching the pillar colours.
+  - **Quest cards** get a coloured icon tile, a round check and a colour wash when done.
+  - **Attribute bars** take the colour of the domain that feeds them.
+- **Today rings:** quests toward the day's bar, XP toward the next level, and the streak (or program day).
+- **Week strip:** the last seven days as small rings. A tick means the day counted. Tap a day to open it.
+- **Morning, Afternoon and Evening** headers are tinted chips with an icon.
+- **Floating pill tab bar.** The active tab is highlighted in gold.
+
+---
+
 ## [0.5.0] — 2026-12-12
 
 Phase 2 of the Motivation Game: Companion. Karma reacts when you pet her, learns tricks as Bond grows, and sometimes brings a gift by morning.
