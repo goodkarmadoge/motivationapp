@@ -2,7 +2,7 @@
 
 import { ALL_HABITS } from '@/lib/habits'
 import { HabitIcon } from '@/components/ui/habit-icons'
-import { Ring } from '@/components/ui/ring'
+import { Bar } from '@/components/ui/bar'
 import { SectionHeading } from '@/components/ui/section-heading'
 import { BUILT_IN_DOMAINS } from '@/lib/quests'
 import { DOMAIN_COLORS, GOLD } from '@/lib/palette'
@@ -41,31 +41,23 @@ export function HabitFrequencySection({ logs, range }: HabitFrequencySectionProp
     <section className="mb-8">
       <SectionHeading title="Habit totals" hint={`Days done in the last ${label}`} />
 
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="rpg-card space-y-2.5 p-4">
         {frequencies.map(({ habit, count }, i) => {
           const domain = BUILT_IN_DOMAINS[habit.key]
           const color = domain ? DOMAIN_COLORS[domain] : GOLD
           return (
-            <li
-              key={habit.key}
-              className="flex flex-col items-center gap-2 rpg-tile px-2 py-3.5 animate-fade-up"
-              style={{ animationDelay: `${i * 30}ms` }}
-            >
-              <Ring
-                value={count / Math.max(totalDays, 1)}
-                color={color}
-                size={60}
-                stroke={5}
-                label={`${habit.label}: ${count} of ${totalDays} days`}
-              >
-                <span className="text-lg font-semibold tabular-nums leading-none" style={{ color: count > 0 ? color : 'rgba(255,255,255,0.2)' }}>
-                  {count}
+            <li key={habit.key} className="animate-fade-up" style={{ animationDelay: `${i * 30}ms` }}>
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="flex min-w-0 items-center gap-1.5 text-white/60">
+                  <HabitIcon habitKey={habit.key} className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{habit.label}</span>
                 </span>
-              </Ring>
-              <span className="flex w-full items-center justify-center gap-1 text-[10px] text-white/50">
-                <HabitIcon habitKey={habit.key} className="h-3 w-3 shrink-0" />
-                <span className="truncate">{habit.label}</span>
-              </span>
+                <span className="shrink-0 font-display text-sm font-black tabular-nums" style={{ color: count > 0 ? color : 'rgba(255,255,255,0.2)' }}>
+                  {count}
+                  <span className="font-mono text-[10px] font-normal text-white/30">/{totalDays}</span>
+                </span>
+              </div>
+              <Bar value={count / Math.max(totalDays, 1)} color={color} height={5} className="mt-1" label={`${habit.label}: ${count} of ${totalDays} days`} />
             </li>
           )
         })}

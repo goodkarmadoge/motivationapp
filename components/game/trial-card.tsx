@@ -1,11 +1,10 @@
 'use client'
 
+import { Bar } from '@/components/ui/bar'
 import { DEEDS_RULES } from '@/lib/deeds'
 import type { Feats } from './use-feats'
 
 const GOLD = '#FF6B1A'
-const R = 26
-const C = 2 * Math.PI * R
 
 function TrophyIcon({ color }: { color: string }) {
   return (
@@ -16,7 +15,7 @@ function TrophyIcon({ color }: { color: string }) {
   )
 }
 
-/** This week's trial: a ring that fills toward the goal, then a Trophy to claim. */
+/** This week's trial: a bar that fills toward the goal, then a Trophy to claim. */
 export function TrialCard({ feats }: { feats: Feats }) {
   const { trial } = feats
   if (!feats.enabled || !trial) return null
@@ -25,25 +24,8 @@ export function TrialCard({ feats }: { feats: Feats }) {
 
   return (
     <section className="mb-6 flex items-center gap-4 rpg-card p-4 animate-fade-up">
-      <div className="relative h-16 w-16 flex-shrink-0">
-        <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden>
-          <circle cx="32" cy="32" r={R} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={6} />
-          <circle
-            cx="32"
-            cy="32"
-            r={R}
-            fill="none"
-            stroke={color}
-            strokeWidth={6}
-            strokeLinecap="round"
-            strokeDasharray={C}
-            strokeDashoffset={C * (1 - pct)}
-            className="transition-[stroke-dashoffset] duration-700"
-          />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center">
-          {trial.done ? <TrophyIcon color={GOLD} /> : <span className="text-sm font-bold tabular-nums text-white/85">{trial.progress}<span className="text-white/35">/{trial.goal}</span></span>}
-        </span>
+      <div className="flex h-14 w-14 flex-shrink-0 flex-col items-center justify-center rounded-lg border-[1.5px]" style={{ borderColor: color }}>
+        {trial.done ? <TrophyIcon color={GOLD} /> : <span className="font-display text-base font-black tabular-nums text-white/85">{trial.progress}<span className="text-xs text-white/35">/{trial.goal}</span></span>}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -51,6 +33,7 @@ export function TrialCard({ feats }: { feats: Feats }) {
           <span className="text-[10px] tabular-nums text-white/30">+{DEEDS_RULES.trophyXp} XP</span>
         </div>
         <p className="mt-0.5 text-sm font-semibold text-white/85">{trial.name}</p>
+        <Bar value={pct} color={color} segments={trial.goal <= 14 ? trial.goal : undefined} height={6} className="mt-1.5" label={`${trial.progress} of ${trial.goal}`} />
         {feats.claimed ? (
           <p className="mt-0.5 text-xs leading-snug text-[#F3EAD8]/80">{trial.flavour}</p>
         ) : (

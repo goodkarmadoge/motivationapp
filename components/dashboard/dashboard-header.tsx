@@ -1,14 +1,14 @@
 'use client'
 
 import { MotivationWordmark } from '@/components/ui/motivation-logo'
-import { Ring } from '@/components/ui/ring'
+import { Bar } from '@/components/ui/bar'
 import { GOLD, RING_COLORS } from '@/lib/palette'
 import type { GameState } from '@/types/game'
 
 interface DashboardHeaderProps {
   date: string
   state: GameState
-  /** Hide the level medallion (HUD set to off). */
+  /** Hide the level and XP bar (HUD set to off). */
   hideLevel?: boolean
 }
 
@@ -28,7 +28,7 @@ function Shield() {
   )
 }
 
-/** Wordmark and date on the left; level medallion, streak and freezes on the right. */
+/** Wordmark and date on the left; level and its XP bar, streak and freezes on the right. */
 export function DashboardHeader({ date, state, hideLevel }: DashboardHeaderProps) {
   const label = new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
   const pct = state.xpForLevel > 0 ? state.xpIntoLevel / state.xpForLevel : 0
@@ -55,15 +55,12 @@ export function DashboardHeader({ date, state, hideLevel }: DashboardHeaderProps
               {state.freezes}
             </span>
           )}
-          <Ring
-            value={pct}
-            color={GOLD}
-            size={44}
-            stroke={4}
-            label={`Level ${state.level}: ${state.xpIntoLevel} of ${state.xpForLevel} XP`}
-          >
-            <span className="text-base font-semibold tabular-nums leading-none text-[#F3EAD8]">{state.level}</span>
-          </Ring>
+          <div className="w-[60px]" title={`${state.xpIntoLevel} of ${state.xpForLevel} XP`}>
+            <p className="flex items-baseline justify-between font-mono text-[10px] font-semibold tracking-[0.12em] text-white/40">
+              LV<span className="font-display text-base font-black tabular-nums leading-none text-[#F3EAD8]">{state.level}</span>
+            </p>
+            <Bar value={pct} color={GOLD} height={4} className="mt-1" label={`Level ${state.level}: ${state.xpIntoLevel} of ${state.xpForLevel} XP`} />
+          </div>
         </div>
       )}
     </header>

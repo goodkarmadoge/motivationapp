@@ -22,7 +22,7 @@ import { TrialCard } from '@/components/game/trial-card'
 import { DaySummaryCard } from '@/components/game/day-summary-card'
 import { SeasonRecapCard } from '@/components/game/season-recap-card'
 import { AmbientLine } from '@/components/game/ambient-line'
-import { TodayRings } from '@/components/habits/today-rings'
+import { TodayBars } from '@/components/habits/today-bars'
 import { WeekStrip } from '@/components/habits/week-strip'
 import { HeroTab } from '@/components/hero/hero-tab'
 import { useLocalDay } from './use-local-day'
@@ -104,7 +104,7 @@ export function DashboardShell({
               after={
                 selectedDate === today && (
                   <>
-                    <TodayRings state={game.state} />
+                    <TodayBars state={game.state} />
                     <DaySummaryCard game={game} character={character} feats={feats} today={today} />
                     <SeasonRecapCard feats={feats} dismissible />
                     <KarmaCard game={game} companion={companion} isToday />

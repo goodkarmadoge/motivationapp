@@ -141,7 +141,8 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 
 ### Visual style (Life RPG)
 - Surfaces: `rpg-card` (page sections), `rpg-tile` (small tiles), `rpg-label` (mono spaced capitals), `rpg-hint` (one-line mono hint), `rpg-title` (wide heavy display), `rpg-chip` (boxed chip with a hard offset shadow), all in `app/globals.css`. Use these instead of new border/background mixes.
-- Shared pieces: `SectionHeading`, `Segmented` (boxed tabs: picked one filled bone) in `components/ui`. Quests are wide cards with a streak badge, a meta row and a square check box.
+- Shared pieces: `SectionHeading`, `Segmented` (boxed tabs: picked one filled bone), `Bar` (progress, smooth or segmented; use bars, not rings), `SceneArt` (painted backdrop) in `components/ui`. Quests are wide cards with painted art (`lib/quest-art.ts`, `public/quests`), a streak badge, a meta row and a square check box.
+- Art in `public/quests` and `public/art` is generated with Higgsfield in one style: moody painted anime, ember-orange light, near-black shadows, subject on the right, the left third dark. 960×540 WebP.
 - Brand: Karma's head (`public/brand/mark.svg`, from a Higgsfield vector concept) via `MotivationLogoMark` / `MotivationWordmark`. Icons in `public/icons` (any, maskable, apple-touch, favicon) are rendered from `public/brand/*.svg`; re-render them if the mark changes.
 
 ### Colors

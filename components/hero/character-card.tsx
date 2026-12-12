@@ -1,6 +1,7 @@
 'use client'
 
-import { Ring } from '@/components/ui/ring'
+import { Bar } from '@/components/ui/bar'
+import { SceneArt } from '@/components/ui/scene-art'
 import { diffDays } from '@/lib/game'
 import type { Character } from '@/components/game/use-character'
 import type { Game } from '@/components/game/use-game'
@@ -21,7 +22,7 @@ const TIER_HEX: Record<number, string> = {
   6: '#F3EAD8',
 }
 
-/** Class and level inside a ring that fills with season XP toward the next rank. */
+/** Class and level, with a bar that fills with season XP toward the next rank. */
 export function CharacterCard({ game, character, today }: CharacterCardProps) {
   const { rank } = character
   const { seasonXp, level } = game.state
@@ -32,21 +33,15 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
 
   return (
     <section
-      className="mb-5 flex items-center gap-5 rpg-card p-5 animate-fade-up"
-      style={{ background: `radial-gradient(120% 90% at 0% 0%, ${color}1f 0%, rgba(255,255,255,0.015) 60%)` }}
-    >
-      <Ring
-        value={pct}
-        color={color}
-        size={96}
-        stroke={6}
-        label={rank.next ? `${rank.name}: ${seasonXp} of ${nextMin} season XP to ${rank.next.name}` : `${rank.name}: top rank`}
-      >
-        <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/35">Lv</span>
-        <span className="text-3xl font-semibold tabular-nums leading-none" style={{ color }}>
+      className="relative mb-5 overflow-hidden rpg-card p-5 animate-fade-up">
+      <SceneArt scene="ranger" />
+      <div className="relative flex min-h-[96px] items-center gap-5">
+      <div className="flex h-[76px] w-[76px] shrink-0 flex-col items-center justify-center rounded-lg border-[1.5px]" style={{ borderColor: color, boxShadow: `3px 3px 0 ${color}40` }}>
+        <span className="rpg-label !text-[9px]">Lv</span>
+        <span className="font-display text-3xl font-black tabular-nums leading-none" style={{ color }}>
           {level}
         </span>
-      </Ring>
+      </div>
       <div className="min-w-0">
         <h2 className="rpg-title text-[26px]">Ranger</h2>
         <p className="mt-1 text-sm font-semibold" style={{ color }}>
@@ -57,6 +52,18 @@ export function CharacterCard({ game, character, today }: CharacterCardProps) {
           Season {game.season.number} · {daysLeft}d left
         </p>
       </div>
+      </div>
+      <Bar
+        value={pct}
+        color={color}
+        segments={12}
+        height={7}
+        className="relative mt-4"
+        label={rank.next ? `${rank.name}: ${seasonXp} of ${nextMin} season XP to ${rank.next.name}` : `${rank.name}: top rank`}
+      />
+      <p className="relative mt-1.5 text-right font-mono text-[10px] tabular-nums text-white/35">
+        {rank.next ? `${Math.max(nextMin - seasonXp, 0)} season XP to ${rank.next.name}` : 'Top rank'}
+      </p>
     </section>
   )
 }

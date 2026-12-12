@@ -1,4 +1,4 @@
-const CACHE = 'motivation-v3';
+const CACHE = 'motivation-v4';
 
 self.addEventListener('install', (event) => {
   // Pre-cache the app shell so offline launch works

@@ -7,6 +7,7 @@ import { PillarChart } from './pillar-chart'
 import { HabitHeatmap } from './habit-heatmap'
 import { DataTable } from './data-table'
 import { AiInsightCard } from './ai-insight-card'
+import { SceneArt } from '@/components/ui/scene-art'
 import { getDateRange, getAllLogs } from '@/app/dashboard/actions'
 import type { DailyLog } from '@/types/habit'
 import type { TimeRange } from './time-range-picker'
@@ -41,6 +42,13 @@ export function VisualizeTab({ today, isDemo, seasons }: VisualizeTabProps) {
 
   return (
     <div>
+      <header className="relative mb-6 h-28 overflow-hidden rpg-card animate-fade-up">
+        <SceneArt scene="chronicle" wide strength={0.8} />
+        <div className="absolute bottom-3 left-4">
+          <h2 className="rpg-title text-[1.75rem] leading-none">Chronicle</h2>
+          <p className="rpg-hint mt-1">Your trail so far, in numbers.</p>
+        </div>
+      </header>
       {seasons}
       <div className="flex items-center justify-between mb-6 animate-fade-up">
         <p className="rpg-label">

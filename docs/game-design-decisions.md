@@ -101,5 +101,6 @@ Any further art (more poses, animation, transparent cut-outs) needs sign-off bef
 | Traits | Derek asked for the traditional set from his reference: Wisdom, Confidence, Strength, Discipline, Focus. Domains map Stillness→Wisdom, Company and Devotion→Confidence, Court and Trail→Strength, Hearth→Discipline, Desk→Focus; reading also feeds Wisdom. |
 | Bond and Devotion | Not shown as traits any more. Bond (Walk Karma) is kept behind the scenes for gift luck; the Warriors quest feeds Confidence at its own 2–3-a-week pace. |
 | Numbers | A lifetime rating (10 a point) so the numbers grow like the reference, with a 7-day ▲ gain; the 66-day 1–20 score stays as "form". Nothing new is stored. |
-| Style | Taken from the reference's patterns (wide heavy type, one hot accent, boxed tabs, wide quest cards, rating rows), not its branding or art. Quest art is the quest's own icon; illustrated art per quest could come later from Higgsfield if wanted. |
+| Style | Taken from the reference's patterns (wide heavy type, one hot accent, boxed tabs, wide quest cards, rating rows), not its branding or art. Quest and scene art is our own, painted with Higgsfield in one style (moody anime, ember light, dark left third for text); the reference's art is not used. |
 | Accent | Ember `#FF6B1A` replaces gold for XP, level and rank. Domain, pillar and trait colours stay. |
+| Progress | Derek prefers progress bars to rings: every ring, and the pillar wheel, is a bar. |

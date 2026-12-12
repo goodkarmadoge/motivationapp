@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { questXp } from '@/lib/game'
 import { HabitIcon, hasHabitIcon } from '@/components/ui/habit-icons'
 import { alpha, habitColor } from '@/lib/palette'
+import { questArt } from '@/lib/quest-art'
 import type { Habit, QuestEntry } from '@/types/game'
 
 interface QuestCardProps {
@@ -39,6 +40,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
   const xp = questXp(habit, done ? entry.count : null, bonus)
   const color = habitColor(habit)
   const iconKey = habit.icon_key ?? ''
+  const art = questArt(habit)
   const progress = isCount ? (done ? entry.count ?? 1 : 0) / COUNT_MAX : done ? 1 : 0
 
   function toggle() {
@@ -60,7 +62,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
         }
       }}
       className={cn(
-        'relative cursor-pointer select-none overflow-hidden rounded-xl border-[1.5px] px-4 pb-4 pt-3 animate-fade-up',
+        'relative min-h-[118px] cursor-pointer select-none overflow-hidden rounded-xl border-[1.5px] px-4 pb-4 pt-3 animate-fade-up',
         'transition-all duration-200 active:translate-x-px active:translate-y-px',
       )}
       style={{
@@ -70,14 +72,29 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
         boxShadow: done ? `3px 3px 0 ${alpha(color, 0.35)}` : '3px 3px 0 rgba(255,255,255,0.06)',
       }}
     >
-      {/* The quest's art: its icon, large and faint, at the right. */}
-      <div className="pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2" style={{ color: alpha(color, done ? 0.4 : 0.22) }} aria-hidden="true">
-        {hasHabitIcon(iconKey) ? (
-          <HabitIcon habitKey={iconKey} className="h-28 w-28" />
-        ) : (
-          <span className="rpg-title block text-[7rem] leading-none !text-current">{habit.name.trim().charAt(0).toUpperCase()}</span>
-        )}
-      </div>
+      {/* The quest's art: a painted scene at the right, faded into the card; else its icon, large and faint. */}
+      {art ? (
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={art}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn('absolute inset-y-0 right-0 h-full w-[78%] object-cover object-right transition-[opacity,filter] duration-300', done ? 'opacity-90' : 'opacity-60 saturate-[0.8]')}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #161412 22%, rgba(22,20,18,0.85) 45%, rgba(22,20,18,0.25) 78%, rgba(22,20,18,0.1) 100%)' }} />
+          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${alpha(color, done ? 0.28 : 0.1)}, transparent 60%)` }} />
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2" style={{ color: alpha(color, done ? 0.4 : 0.22) }} aria-hidden="true">
+          {hasHabitIcon(iconKey) ? (
+            <HabitIcon habitKey={iconKey} className="h-28 w-28" />
+          ) : (
+            <span className="rpg-title block text-[7rem] leading-none !text-current">{habit.name.trim().charAt(0).toUpperCase()}</span>
+          )}
+        </div>
+      )}
 
       <div className="relative flex items-center justify-between">
         <span
@@ -114,7 +131,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
 
       <div className="relative mt-2 flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h4 className={cn('rpg-title text-[1.35rem] leading-tight', done && '!text-white')}>{habit.name}</h4>
+          <h4 className={cn('rpg-title text-[1.35rem] leading-tight [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]', done && '!text-white')}>{habit.name}</h4>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-white/55">
             <span>{habit.optional ? 'Optional' : TIME_LABEL[habit.time_of_day]}</span>
             <span className="text-white/20">|</span>

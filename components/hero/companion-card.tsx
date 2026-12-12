@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { COMPANION, TRICKS, TRINKETS, trinketFor } from '@/lib/companion'
 import { DOMAIN_COLORS } from '@/lib/palette'
+import { SceneArt } from '@/components/ui/scene-art'
 import type { Companion } from '@/components/game/use-companion'
 
 interface CompanionCardProps {
@@ -22,7 +23,10 @@ export function CompanionCard({ companion, bond }: CompanionCardProps) {
   }
 
   return (
-    <section className="mb-5 rpg-card p-4">
+    <section className="mb-5 overflow-hidden rpg-card p-4">
+      <div className="relative -mx-4 -mt-4 mb-3 h-28">
+        <SceneArt scene="karma" wide strength={0.85} />
+      </div>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="rpg-label">Companion</h3>
         {!editing && companion.enabled && (

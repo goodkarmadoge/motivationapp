@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PillarScoreCard } from './pillar-score-card'
-import { PillarWheel } from './pillar-wheel'
+import { PillarBars } from './pillar-bars'
 import { CORE_PILLARS, calculateDailyScore } from '@/lib/habits'
 import { HARD_DAY_MAX_SCORE } from '@/lib/companion'
 import { sayAmbient } from '@/components/game/ambient'
@@ -63,7 +63,7 @@ export function CoreScoresTab({ log, today, onLogChange, isDemo }: CoreScoresTab
   return (
     <div>
       <h2 className="mb-4 rpg-title text-2xl animate-fade-up">How are you feeling?</h2>
-      <PillarWheel log={log} score={score} max={max} />
+      <PillarBars log={log} score={score} max={max} />
 
       {/* Pillar score cards */}
       <div className="flex flex-col gap-2 mb-6">
