@@ -24,6 +24,7 @@ import type {
   Habit,
   ProfileSettings,
   Program,
+  ProgramMode,
   QuestEntry,
 } from '@/types/game'
 
@@ -65,7 +66,7 @@ export interface Game {
   addHabit: (input: HabitInput) => Promise<void>
   editHabit: (habit: Habit, input: HabitInput) => Promise<void>
   removeHabit: (habit: Habit) => Promise<void>
-  startProgram: (hardMode: boolean) => Promise<void>
+  startProgram: (mode: ProgramMode) => Promise<void>
   abandonProgram: () => Promise<void>
 }
 
@@ -203,14 +204,14 @@ export function useGame({ initial, isDemo, selectedDate, today, log, onLogChange
   )
 
   const startProgram = useCallback(
-    async (hardMode: boolean) => {
+    async (programMode: ProgramMode) => {
       const current = state.program
       const finished =
         current?.completed && current.completedOn ? { id: current.id, completedOn: current.completedOn } : undefined
       const program: Program =
         mode === 'db'
-          ? await startProgramAction(hardMode, today, finished)
-          : localProgram(hardMode, today)
+          ? await startProgramAction(programMode, today, finished)
+          : localProgram(programMode, today)
       setData((d) => ({
         ...d,
         programs: [

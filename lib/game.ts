@@ -1,5 +1,5 @@
 // Game rules: XP, levels, streaks, streak freezes, the 66-day program
-// and Hard Mode. Everything here is a pure function of the stored data
+// and its modes (Normal, Hard Mode with drop and recover, Last Stand). Everything here is a pure function of the stored data
 // (habits, per-day summaries, programs), so the game state can never
 // drift from the completion history. No imports besides types — keep
 // it that way so it runs in tests, on the server and in the browser.
@@ -8,7 +8,9 @@ import type {
   DaySummary,
   GameState,
   Habit,
+  PendingDrop,
   Program,
+  ProgramMode,
   ProgramProgress,
   SummaryMap,
 } from '../types/game'
@@ -28,8 +30,12 @@ export const RULES = {
   maxFreezes: 2,
   /** Normal mode: share of the day's quests needed for the day to count. */
   normalBar: 0.5,
-  /** Hard Mode: XP lost for a missed day (never below zero). */
-  hardMissPenalty: 50,
+  /** Hard Mode: XP dropped on a missed day (never below zero). */
+  hardDropXp: 50,
+  /** Hard Mode: days after a miss on which hitting the bar wins the drop back. */
+  recoverDays: 1,
+  /** Last Stand: lives a run starts with. */
+  lastStandLives: 6,
   /** Bonus for finishing a program, scaled by days hit. */
   programCompleteXp: 500,
   programLength: 66,
@@ -82,6 +88,16 @@ export function dayTarget(total: number, hardMode: boolean): number {
   return hardMode ? total : Math.max(1, Math.ceil(total * RULES.normalBar))
 }
 
+/** A program's mode. Rows from before migration 008 only have `hard_mode`. */
+export function programMode(p: Pick<Program, 'mode' | 'hard_mode'>): ProgramMode {
+  return p.mode ?? (p.hard_mode ? 'hard' : 'normal')
+}
+
+/** Lives a Last Stand run starts with. */
+export function programLives(p: Pick<Program, 'lives'>): number {
+  return p.lives ?? RULES.lastStandLives
+}
+
 // ── Levels ──────────────────────────────────────────────────────────
 // Level L starts at 50·L·(L−1) XP: 0, 100, 300, 600, 1000 …
 // so level L takes 100·L XP to clear.
@@ -112,6 +128,10 @@ interface Run {
   daysHit: number
   restarts: number
   completedOn: string | null
+  /** Last Stand: lives left, and the date and day number the last one was lost. */
+  livesLeft: number
+  fallenOn: string | null
+  fallenOnDay: number | null
 }
 
 const EMPTY_DAY: DaySummary = { done: 0, baseXp: 0 }
@@ -135,7 +155,8 @@ function runOn(runs: Run[], date: string): Run | null {
     if (date < p.start_date) continue
     if (p.ended_on !== null && date > p.ended_on) continue
     if (r.completedOn !== null && date > r.completedOn) continue
-    if (!p.hard_mode && date > lastDayOf(r)) continue
+    if (r.fallenOn !== null && date > r.fallenOn) continue
+    if (programMode(p) !== 'hard' && date > lastDayOf(r)) continue
     return r
   }
   return null
@@ -144,7 +165,16 @@ function runOn(runs: Run[], date: string): Run | null {
 export function computeGameState({ habits, summaries, programs, today, seasonStart }: ComputeInput): GameState {
   const runs: Run[] = [...programs]
     .sort((a, b) => b.start_date.localeCompare(a.start_date))
-    .map((program) => ({ program, run: 0, daysHit: 0, restarts: 0, completedOn: null }))
+    .map((program) => ({
+      program,
+      run: 0,
+      daysHit: 0,
+      restarts: 0,
+      completedOn: null,
+      livesLeft: programLives(program),
+      fallenOn: null,
+      fallenOnDay: null,
+    }))
 
   let xp = 0
   let streak = 0
@@ -155,6 +185,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
   let todayTotal = 0
   let todayTarget = 0
   let todayCounts = false
+  let drop: PendingDrop | null = null
 
   let xpBeforeSeason = 0
   const start = firstDay(summaries, programs, today)
@@ -163,10 +194,14 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     const day = summaries[date] ?? EMPTY_DAY
     const total = requiredHabitsOn(habits, date).length
     const run = runOn(runs, date)
-    const hard = run?.program.hard_mode ?? false
+    const mode = run ? programMode(run.program) : 'normal'
+    const hard = mode === 'hard'
     const target = dayTarget(total, hard)
     const counts = total > 0 && day.done >= target
     const isToday = date === today
+
+    // An unrecovered drop is gone for good once its window has passed.
+    if (drop && date > drop.recoverBy) drop = null
 
     xp += day.baseXp
     if (total > 0 && day.done >= total) xp += RULES.perfectDayXp
@@ -183,19 +218,32 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
       best = Math.max(best, streak)
       xp += Math.min(streak, RULES.streakXpCapDays) * RULES.streakXpPerDay
       xp += RULES.milestones[streak] ?? 0
-      if (!hard && streak % RULES.freezeEvery === 0 && freezes < RULES.maxFreezes) freezes += 1
+      if (mode === 'normal' && streak % RULES.freezeEvery === 0 && freezes < RULES.maxFreezes) freezes += 1
       if (run) {
         run.run += 1
         run.daysHit += 1
       }
+      if (drop) {
+        xp += drop.amount
+        drop = null
+      }
     } else if (total > 0 && !isToday) {
       // A finished day that missed the bar. Today is still in progress.
-      if (hard) {
-        xp = Math.max(0, xp - RULES.hardMissPenalty)
+      if (hard && run) {
+        // The drop is left on this day. A drop still pending from the day
+        // before is replaced: missing twice in a row loses it for good.
+        const amount = Math.min(xp, RULES.hardDropXp)
+        xp -= amount
+        drop = amount > 0 ? { amount, missedOn: date, recoverBy: addDays(date, RULES.recoverDays) } : null
         streak = 0
-        if (run) {
-          run.run = 0
-          run.restarts += 1
+        run.run = 0
+        run.restarts += 1
+      } else if (mode === 'last_stand' && run) {
+        streak = 0
+        run.livesLeft = Math.max(0, run.livesLeft - 1)
+        if (run.livesLeft === 0) {
+          run.fallenOn = date
+          run.fallenOnDay = diffDays(run.program.start_date, date) + 1
         }
       } else if (freezes > 0 && streak > 0) {
         freezes -= 1
@@ -206,10 +254,10 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     }
 
     // Program completion: Hard Mode needs `length` counted days in a row;
-    // normal mode completes once its last calendar day is over or met.
-    if (run && run.completedOn === null) {
+    // Normal and Last Stand complete once the last calendar day is over or met.
+    if (run && run.completedOn === null && run.fallenOn === null) {
       const p = run.program
-      const done = p.hard_mode
+      const done = hard
         ? run.run >= p.length_days
         : date === lastDayOf(run) && (!isToday || counts)
       if (done) {
@@ -236,6 +284,7 @@ export function computeGameState({ habits, summaries, programs, today, seasonSta
     todayTarget,
     todayCounts,
     program: currentProgram(runs, today, todayCounts),
+    pendingDrop: drop && drop.recoverBy >= today ? drop : null,
   }
 }
 
@@ -244,20 +293,27 @@ function currentProgram(runs: Run[], today: string, todayCounts: boolean): Progr
   const r = runs.find((x) => x.program.status === 'active' && x.program.start_date <= today)
   if (!r) return null
   const p = r.program
+  const mode = programMode(p)
   const completed = r.completedOn !== null
   let day: number
   if (completed) day = p.length_days
-  else if (p.hard_mode) day = r.run + (todayCounts ? 0 : 1)
+  else if (r.fallenOnDay !== null) day = r.fallenOnDay
+  else if (mode === 'hard') day = r.run + (todayCounts ? 0 : 1)
   else day = diffDays(p.start_date, today) + 1
+  const lastStand = mode === 'last_stand'
   return {
     id: p.id,
     name: p.name,
-    hardMode: p.hard_mode,
+    mode,
+    hardMode: mode === 'hard',
     length: p.length_days,
     day: Math.min(Math.max(day, 1), p.length_days),
     daysHit: r.daysHit,
     restarts: r.restarts,
     completed,
     completedOn: r.completedOn,
+    lives: lastStand ? programLives(p) : null,
+    livesLeft: lastStand ? r.livesLeft : null,
+    fallenOnDay: r.fallenOnDay,
   }
 }

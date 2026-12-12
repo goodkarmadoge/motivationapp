@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.6.0] — 2026-12-12
+
+Phase 3a of the Motivation Game: program modes. A program run is now played in Normal, Last Stand or Hard Mode.
+
+### Added
+- **Migration `008_program_modes.sql`:** `programs.mode` (`normal`, `hard`, `last_stand`) and `programs.lives`. Existing Hard Mode runs become `mode = 'hard'`. `hard_mode` stays, kept equal to `mode = 'hard'`.
+- **Last Stand:** half the day's quests, no freezes. A missed day costs one of 6 lives. At zero the run has fallen, recorded as "fell on day N", and normal rules apply again. XP is never taken away.
+- **Program card:** three start options with their rules; Last Stand shows its lives as hearts; a fallen run offers a new start.
+
+### Changed
+- **Hard Mode v2** replaces the flat penalty. A missed day drops 50 XP (never below zero) and the run goes back to day 1. Hitting every quest the next day wins the 50 back. Missing again loses it for good. The card shows a drop that can still be won back.
+- `RULES.hardMissPenalty` is now `RULES.hardDropXp`; new `RULES.recoverDays` (1) and `RULES.lastStandLives` (6).
+- If migration 008 has not run, programs are read the old way (`hard_mode`) instead of failing; starting a Last Stand run needs the migration.
+
+### Tests
+- The flat-penalty test is rewritten to drop and recover. New: recovery the next day, a drop lost after two misses, a drop expiring, old rows read as Hard Mode, lives lost, lives reaching zero, Last Stand never taking XP.
+
+---
+
 ## [0.5.1] — 2026-12-12
 
 ### Fixed

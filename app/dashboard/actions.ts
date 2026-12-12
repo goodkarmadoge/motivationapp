@@ -2,7 +2,7 @@
 
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { isValidTimeZone, scoreDailyLogUpdate, weekStartISO, writesPillars } from '@/lib/habits'
-import { addDays, computeGameState, dayTarget, questXp, requiredHabitsOn } from '@/lib/game'
+import { RULES, addDays, computeGameState, dayTarget, questXp, requiredHabitsOn } from '@/lib/game'
 import { DEFAULT_HABIT_SEEDS, DEVOTION_SEED, legacyLogFields } from '@/lib/quests'
 import {
   CHARACTER,
@@ -35,6 +35,7 @@ import type {
   HudMode,
   ProfileSettings,
   Program,
+  ProgramMode,
   QuestEntry,
   SummaryMap,
   TextScale,
@@ -258,7 +259,23 @@ export async function syncStepsFromGarmin(date: string): Promise<{ steps: number
 const HABIT_COLUMNS =
   'id, legacy_key, name, icon_key, time_of_day, type, xp_value, sort_order, active_from, archived_on, domain, tags, optional'
 const PROFILE_COLUMNS = 'sworn_foes, home_grounds, hud_mode, text_scale'
-const PROGRAM_COLUMNS = 'id, name, start_date, length_days, hard_mode, status, ended_on'
+const PROGRAM_COLUMNS = 'id, name, start_date, length_days, hard_mode, mode, lives, status, ended_on'
+/** Columns before migration 008; mode is then read from hard_mode. */
+const PROGRAM_COLUMNS_V1 = 'id, name, start_date, length_days, hard_mode, status, ended_on'
+const PROGRAM_MODES: readonly ProgramMode[] = ['normal', 'hard', 'last_stand']
+
+/** The user's programs; falls back to the pre-008 columns if `mode` is missing. */
+async function loadPrograms(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  userId: string
+): Promise<Program[]> {
+  const res = await supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId)
+  if (!res.error) return (res.data ?? []) as Program[]
+  if (res.error.code !== '42703') throw res.error
+  const old = await supabase.from('programs').select(PROGRAM_COLUMNS_V1).eq('user_id', userId)
+  if (old.error) throw old.error
+  return (old.data ?? []) as Program[]
+}
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const PAGE = 1000
 
@@ -329,7 +346,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
   }
 
   const [programs, completions, summaries, profile, history, companion] = await Promise.all([
-    supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId),
+    loadPrograms(supabase, userId),
     supabase
       .from('habit_completions')
       .select('habit_id, done, count')
@@ -340,7 +357,6 @@ export async function getGameData(selectedDate: string, today: string): Promise<
     loadHistory(userId, today),
     loadCompanion(userId).catch(() => null),
   ])
-  if (programs.error) throw programs.error
   if (completions.error) throw completions.error
 
   const dayCompletions: DayCompletions = {}
@@ -350,7 +366,7 @@ export async function getGameData(selectedDate: string, today: string): Promise<
 
   return {
     habits: (habits ?? []) as Habit[],
-    programs: (programs.data ?? []) as Program[],
+    programs,
     summaries,
     dayCompletions,
     profile,
@@ -606,11 +622,12 @@ export async function importLocalHabits(items: LocalHabitImport[], today: string
 
 /** Starts a new program today. Any run still marked active is closed first. */
 export async function startProgram(
-  hardMode: boolean,
+  mode: ProgramMode,
   today: string,
   finished?: { id: string; completedOn: string }
 ): Promise<Program> {
   assertDate(today)
+  if (!PROGRAM_MODES.includes(mode)) throw new Error('Unknown program mode')
   const supabase = await createServerSupabaseClient()
   const userId = await getUserId()
 
@@ -631,7 +648,13 @@ export async function startProgram(
 
   const { data, error } = await supabase
     .from('programs')
-    .insert({ user_id: userId, start_date: today, hard_mode: hardMode })
+    .insert({
+      user_id: userId,
+      start_date: today,
+      hard_mode: mode === 'hard',
+      mode,
+      lives: mode === 'last_stand' ? RULES.lastStandLives : null,
+    })
     .select(PROGRAM_COLUMNS)
     .single()
   if (error) throw error
@@ -669,14 +692,13 @@ async function currentLevel(today: string): Promise<number> {
   const userId = await getUserId()
   const [habits, programs, summaries] = await Promise.all([
     supabase.from('habits').select(HABIT_COLUMNS).eq('user_id', userId),
-    supabase.from('programs').select(PROGRAM_COLUMNS).eq('user_id', userId),
+    loadPrograms(supabase, userId),
     loadSummaries(userId),
   ])
   if (habits.error) throw habits.error
-  if (programs.error) throw programs.error
   return computeGameState({
     habits: (habits.data ?? []) as Habit[],
-    programs: (programs.data ?? []) as Program[],
+    programs,
     summaries,
     today,
   }).level

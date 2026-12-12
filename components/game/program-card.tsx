@@ -2,17 +2,22 @@
 
 import { useState } from 'react'
 import { RULES } from '@/lib/game'
-import type { GameState } from '@/types/game'
+import type { GameState, ProgramMode } from '@/types/game'
+import { ProgramStart } from './program-start'
 
 interface ProgramCardProps {
   state: GameState
-  onStart: (hardMode: boolean) => Promise<void>
+  onStart: (mode: ProgramMode) => Promise<void>
   onAbandon: () => Promise<void>
 }
 
 const LABEL = 'text-[10px] font-semibold uppercase tracking-[0.2em] text-white/28'
-const BUTTON =
-  'rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-40'
+const MODE_TAG: Record<ProgramMode, string | null> = {
+  normal: null,
+  hard: 'text-rose-400/80',
+  last_stand: 'text-amber-300/80',
+}
+const MODE_NAME: Record<ProgramMode, string> = { normal: 'Normal', hard: 'Hard Mode', last_stand: 'Last Stand' }
 
 /** The 66-day program: start it, see the day you are on, or end it. */
 export function ProgramCard({ state, onStart, onAbandon }: ProgramCardProps) {
@@ -34,35 +39,21 @@ export function ProgramCard({ state, onStart, onAbandon }: ProgramCardProps) {
     }
   }
 
-  const startButtons = (
-    <div className="mt-3 grid grid-cols-2 gap-2">
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => run(() => onStart(false))}
-        className={`${BUTTON} border-[#C8A96E]/40 bg-[#C8A96E]/15 text-[#C8A96E] hover:bg-[#C8A96E]/20`}
-      >
-        Start today
-      </button>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => run(() => onStart(true))}
-        className={`${BUTTON} border-white/[0.1] bg-white/[0.04] text-white/60 hover:border-white/[0.2] hover:text-white/85`}
-      >
-        Start in Hard Mode
-      </button>
-    </div>
-  )
+  const startButtons = <ProgramStart busy={busy} onStart={(mode) => run(() => onStart(mode))} />
 
-  if (!program || program.completed) {
+  const fallen = program?.fallenOnDay != null
+  if (!program || program.completed || fallen) {
     return (
       <section className="mb-8 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 animate-fade-up">
-        <p className={LABEL}>{program ? 'Program complete' : `${RULES.programLength}-day program`}</p>
+        <p className={LABEL}>
+          {fallen ? 'The run has fallen' : program ? 'Program complete' : `${RULES.programLength}-day program`}
+        </p>
         <p className="mt-2 text-sm leading-relaxed text-white/55">
-          {program
+          {fallen
+            ? `${program.name} fell on day ${program.fallenOnDay}, with ${program.daysHit} days hit. Every one of them still counts. Go again?`
+            : program
             ? `You finished ${program.name}: ${program.daysHit} of ${program.length} days hit. Ready for another run?`
-            : 'Commit to 66 days of your quests. Hit at least half each day for it to count. Hard Mode needs every quest, and a missed day costs 50 XP and sends you back to day 1.'}
+            : `Commit to ${RULES.programLength} days of your quests. Pick how hard the run should be.`}
         </p>
         {startButtons}
         {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
@@ -79,7 +70,9 @@ export function ProgramCard({ state, onStart, onAbandon }: ProgramCardProps) {
         <div>
           <p className={LABEL}>
             {program.name}
-            {program.hardMode && <span className="ml-2 text-rose-400/80">Hard Mode</span>}
+            {MODE_TAG[program.mode] && (
+              <span className={`ml-2 ${MODE_TAG[program.mode]}`}>{MODE_NAME[program.mode]}</span>
+            )}
           </p>
           <p className="mt-1.5 text-2xl font-semibold tabular-nums leading-none text-white/88">
             Day {program.day}
@@ -95,8 +88,23 @@ export function ProgramCard({ state, onStart, onAbandon }: ProgramCardProps) {
               {program.restarts} {program.restarts === 1 ? 'restart' : 'restarts'}
             </p>
           )}
+          {program.lives !== null && program.livesLeft !== null && (
+            <p className="mt-1 flex justify-end gap-0.5" aria-label={`${program.livesLeft} of ${program.lives} lives left`}>
+              {Array.from({ length: program.lives }, (_, i) => (
+                <span key={i} className={i < (program.livesLeft ?? 0) ? 'text-amber-300' : 'text-white/15'} aria-hidden>
+                  ♥
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </div>
+
+      {state.pendingDrop && (
+        <p className="mt-3 rounded-lg border border-rose-400/20 bg-rose-400/[0.06] px-3 py-2 text-[11px] leading-snug text-rose-200/90">
+          {state.pendingDrop.amount} XP dropped on a missed day. Hit every quest today to win it back.
+        </p>
+      )}
 
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
         <div className="h-full rounded-full bg-[#C8A96E] transition-all duration-700 ease-out" style={{ width: `${pct * 100}%` }} />
