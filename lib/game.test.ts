@@ -10,6 +10,7 @@ import {
   levelStartXp,
   programMode,
   questXp,
+  todayBonusXp,
 } from './game'
 import type { Habit, Program, SummaryMap } from '../types/game'
 import { localDateISO } from './habits'
@@ -386,4 +387,15 @@ test('day boundary: a streak follows the local day, not the UTC day', () => {
   // just ticked is not counted yet.
   const utc = computeGameState({ habits, summaries, programs: [], today: '2026-12-10' })
   assert.equal(utc.currentStreak, 1)
+})
+
+test('todayBonusXp: streak and milestone once the day counts, plus a perfect day', () => {
+  const base = { todayCounts: false, currentStreak: 0, todayDone: 3, todayTotal: 6 }
+  assert.equal(todayBonusXp(base), 0)
+  assert.equal(todayBonusXp({ ...base, todayCounts: true, currentStreak: 1 }), RULES.streakXpPerDay)
+  assert.equal(
+    todayBonusXp({ ...base, todayCounts: true, currentStreak: 7, todayDone: 6 }),
+    7 * RULES.streakXpPerDay + RULES.milestones[7] + RULES.perfectDayXp,
+  )
+  assert.equal(todayBonusXp({ ...base, todayCounts: true, currentStreak: 40 }), RULES.streakXpCapDays * RULES.streakXpPerDay)
 })

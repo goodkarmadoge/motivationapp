@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.11.0] — 2026-12-12
+
+Motion and the Hero banner, after Derek's screen recording of the reference app.
+
+### Added
+- **Hero banner on Quests,** under the day line: the Ranger (a new painted bust with breathing embers, Higgsfield), the level as a big bone numeral with an ink-and-ember extrusion, a 12-block XP bar, "N XP to Lvl X", an ember "+N today" tag (quest XP plus today's streak, milestone and perfect-day bonus), the five traits' form with small bars, and the rank. Tap › to open the Hero sheet.
+- **Level up:** when the level rises, "Level up" lights under the name, the numeral pops in and the card glows for a few seconds.
+- **XP card:** the old pill is now a bone card that drops from the top, counts the total XP up, shows the change (or "Level N!") and names the trait the quest fed with its new rating, then lifts away. Reduced-motion users get a plain fade.
+- `todayBonusXp` rule (with a test). A second bust (`ranger-bust-alt.webp`) is saved for a later look choice.
+
+---
+
 ## [0.10.0] — 2026-12-12
 
 A "Life RPG" look and a new set of stats, after Derek's reference screens.

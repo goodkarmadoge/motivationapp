@@ -12,6 +12,8 @@ import { GoalsTab } from '@/components/goals/goals-tab'
 import { Hud } from '@/components/game/hud'
 import { KarmaCard } from '@/components/game/karma-card'
 import { XpToast } from '@/components/game/xp-toast'
+import { HeroBanner } from '@/components/habits/hero-banner'
+import { todayBonusXp } from '@/lib/game'
 import { useGame } from '@/components/game/use-game'
 import { useCharacter } from '@/components/game/use-character'
 import { useCompanion } from '@/components/game/use-companion'
@@ -101,6 +103,14 @@ export function DashboardShell({
               today={today}
               onLogChange={setLog}
               isDemo={isDemo}
+              banner={
+                <HeroBanner
+                  state={game.state}
+                  character={character}
+                  xpToday={(game.summaries[selectedDate]?.baseXp ?? 0) + (selectedDate === today ? todayBonusXp(game.state) : 0)}
+                  onOpen={() => setActiveTab('hero')}
+                />
+              }
               after={
                 selectedDate === today && (
                   <>
@@ -142,7 +152,7 @@ export function DashboardShell({
         {activeTab === 'chronicle' && <VisualizeTab today={today} isDemo={isDemo} seasons={<SeasonRecapCard feats={feats} />} />}
       </div>
       <AmbientLine line={companion.ambient} />
-      <XpToast totalXp={game.state.totalXp} level={game.state.level} />
+      <XpToast totalXp={game.state.totalXp} level={game.state.level} ratings={character.ratings} />
       <TabNav active={activeTab} onChange={setActiveTab} />
     </div>
   )

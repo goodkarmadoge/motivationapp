@@ -74,6 +74,20 @@ export function activeHabitsOn(habits: Habit[], date: string): Habit[] {
 }
 
 /**
+ * Today's day-level bonus XP: the streak bonus and any milestone once the day
+ * counts, and the perfect-day bonus. Quest XP is on top of this.
+ */
+export function todayBonusXp(s: Pick<GameState, 'todayCounts' | 'currentStreak' | 'todayDone' | 'todayTotal'>): number {
+  let xp = 0
+  if (s.todayCounts) {
+    xp += Math.min(s.currentStreak, RULES.streakXpCapDays) * RULES.streakXpPerDay
+    xp += RULES.milestones[s.currentStreak] ?? 0
+  }
+  if (s.todayTotal > 0 && s.todayDone >= s.todayTotal) xp += RULES.perfectDayXp
+  return xp
+}
+
+/**
  * XP a single quest pays when ticked. `bonus` is the character bonus
  * (Sworn Foe, Home Ground, mastery) from lib/character.ts, fixed at
  * completion time like the rest of the award.
