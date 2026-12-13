@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { questXp } from '@/lib/game'
-import { HabitIcon, hasHabitIcon } from '@/components/ui/habit-icons'
 import { alpha, habitColor } from '@/lib/palette'
-import { questArt } from '@/lib/quest-art'
+import { QuestCardArt } from './quest-card-art'
+import { QuestBurst } from './quest-burst'
 import type { Habit, QuestEntry } from '@/types/game'
 
 interface QuestCardProps {
@@ -35,16 +35,22 @@ function Flame({ className }: { className?: string }) {
 /** One daily quest as a wide card: tap to complete, pick a count, or edit from the menu. */
 export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0, streak = 0, index = 0 }: QuestCardProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  // Bumped on each tick (or count raised) to replay the celebration.
+  const [burst, setBurst] = useState(0)
   const done = entry.done
   const isCount = habit.type === 'count'
   const xp = questXp(habit, done ? entry.count : null, bonus)
   const color = habitColor(habit)
-  const iconKey = habit.icon_key ?? ''
-  const art = questArt(habit)
   const progress = isCount ? (done ? entry.count ?? 1 : 0) / COUNT_MAX : done ? 1 : 0
+
+  function celebrate() {
+    setBurst((b) => b + 1)
+    navigator.vibrate?.(12)
+  }
 
   function toggle() {
     if (menuOpen) return setMenuOpen(false)
+    if (!done) celebrate()
     onChange(done ? { done: false, count: null } : { done: true, count: isCount ? 1 : null })
   }
 
@@ -72,29 +78,7 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
         boxShadow: done ? `3px 3px 0 ${alpha(color, 0.35)}` : '3px 3px 0 rgba(255,255,255,0.06)',
       }}
     >
-      {/* The quest's art: a painted scene at the right, faded into the card; else its icon, large and faint. */}
-      {art ? (
-        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={art}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={cn('absolute inset-y-0 right-0 h-full w-[78%] object-cover object-right transition-[opacity,filter] duration-300', done ? 'opacity-90' : 'opacity-60 saturate-[0.8]')}
-          />
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, #161412 22%, rgba(22,20,18,0.85) 45%, rgba(22,20,18,0.25) 78%, rgba(22,20,18,0.1) 100%)' }} />
-          <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${alpha(color, done ? 0.28 : 0.1)}, transparent 60%)` }} />
-        </div>
-      ) : (
-        <div className="pointer-events-none absolute -right-3 top-1/2 -translate-y-1/2" style={{ color: alpha(color, done ? 0.4 : 0.22) }} aria-hidden="true">
-          {hasHabitIcon(iconKey) ? (
-            <HabitIcon habitKey={iconKey} className="h-28 w-28" />
-          ) : (
-            <span className="rpg-title block text-[7rem] leading-none !text-current">{habit.name.trim().charAt(0).toUpperCase()}</span>
-          )}
-        </div>
-      )}
+      <QuestCardArt habit={habit} color={color} done={done} />
 
       <div className="relative flex items-center justify-between">
         <span
@@ -153,7 +137,10 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
                   key={n}
                   type="button"
                   aria-label={`${n} for ${habit.name}`}
-                  onClick={() => onChange({ done: true, count: n })}
+                  onClick={() => {
+                    if (n > (entry.count ?? 0)) celebrate()
+                    onChange({ done: true, count: n })
+                  }}
                   className="h-7 w-8 rounded-md border text-xs font-bold transition-all active:scale-95"
                   style={
                     entry.count === n
@@ -168,21 +155,35 @@ export function QuestCard({ habit, entry, onChange, onEdit, onRemove, bonus = 0,
           )}
         </div>
 
-        {/* The check box. */}
-        <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-all duration-200"
-          style={{
-            backgroundColor: done ? '#F3EAD8' : 'rgba(243,234,216,0.08)',
-            borderColor: done ? '#F3EAD8' : 'rgba(243,234,216,0.35)',
-            boxShadow: '2px 2px 0 rgba(0,0,0,0.45)',
-          }}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke={done ? '#0B0A09' : 'rgba(243,234,216,0.35)'} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={cn('h-5 w-5', done && 'check-draw')}>
-            <path d="M5 13l4 4L19 7" />
-          </svg>
+        {/* The check box, with the burst around it. */}
+        <span className="relative shrink-0">
+          <span
+            key={burst}
+            className={cn('flex h-11 w-11 items-center justify-center rounded-md border-[1.5px] transition-all duration-200', burst > 0 && done && 'check-pop')}
+            style={{
+              backgroundColor: done ? '#F3EAD8' : 'rgba(243,234,216,0.08)',
+              borderColor: done ? '#F3EAD8' : 'rgba(243,234,216,0.35)',
+              boxShadow: '2px 2px 0 rgba(0,0,0,0.45)',
+            }}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke={done ? '#0B0A09' : 'rgba(243,234,216,0.35)'} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={cn('h-5 w-5', done && 'check-draw')}>
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          {burst > 0 && done && <QuestBurst key={burst} color={color} xp={xp} />}
         </span>
       </div>
+
+      {/* A band of light crosses the card as it completes. */}
+      {burst > 0 && done && (
+        <span
+          key={`sweep-${burst}`}
+          className="card-sweep pointer-events-none absolute inset-0"
+          style={{ background: `linear-gradient(105deg, transparent 30%, rgba(243,234,216,0.16) 45%, ${alpha(color, 0.18)} 53%, transparent 68%)` }}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Progress along the foot of the card. */}
       <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[0.05]" aria-hidden="true">

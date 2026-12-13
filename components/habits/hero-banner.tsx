@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Bar } from '@/components/ui/bar'
-import { ATTRIBUTES } from '@/lib/character'
+import { ATTRIBUTES, CHARACTER, abilityFill, formatModifier } from '@/lib/character'
 import { ATTRIBUTE_COLORS, EMBER } from '@/lib/palette'
 import { cn } from '@/lib/utils'
 import type { Character } from '@/components/game/use-character'
@@ -21,7 +21,7 @@ interface HeroBannerProps {
   onOpen?: () => void
 }
 
-/** The Ranger at the top of Quests: level, XP to the next one, today's XP, the five traits and the rank. */
+/** The Ranger at the top of Quests: level, XP to the next one, today's XP, the six ability scores and the rank. */
 export function HeroBanner({ state, character, xpToday, onOpen }: HeroBannerProps) {
   const { level, xpIntoLevel, xpForLevel } = state
   const [seenLevel, setSeenLevel] = useState(level)
@@ -103,15 +103,15 @@ export function HeroBanner({ state, character, xpToday, onOpen }: HeroBannerProp
         </div>
 
         <div className="mt-4 flex items-end justify-between gap-3">
-          <ul className="grid flex-1 grid-cols-5 gap-2">
+          <ul className="grid flex-1 grid-cols-6 gap-1.5">
             {ATTRIBUTES.map((a) => {
-              const form = character.attributes[a.key] ?? 1
+              const score = character.attributes[a.key] ?? CHARACTER.minAttr
               return (
-                <li key={a.key} title={`${a.label}: form ${form} of 20`}>
+                <li key={a.key} title={`${a.label} ${score} (${formatModifier(score)})`}>
                   <p className="font-mono text-[9px] font-bold uppercase tracking-wider text-white/55">
-                    {a.label.slice(0, 3)} <span className="text-white/90">{form}</span>
+                    {a.abbr} <span className="text-white/90">{score}</span>
                   </p>
-                  <Bar value={form / 20} color={ATTRIBUTE_COLORS[a.key]} height={4} className="mt-1" />
+                  <Bar value={abilityFill(score)} color={ATTRIBUTE_COLORS[a.key]} height={4} className="mt-1" />
                 </li>
               )
             })}

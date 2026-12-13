@@ -1,14 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ATTRIBUTES, type Attribute } from '@/lib/character'
+import { ATTRIBUTES, CHARACTER, formatModifier, type Attribute } from '@/lib/character'
 import { ATTRIBUTE_COLORS } from '@/lib/palette'
 
 interface XpToastProps {
   totalXp: number
   level: number
-  /** Lifetime rating per trait, to name the one a quest just fed. */
-  ratings?: Partial<Record<Attribute, { rating: number }>>
+  /** Score and lifetime points per ability, to name the one a quest just fed. */
+  ratings?: Partial<Record<Attribute, { lifetime: number; score: number }>>
 }
 
 interface Toast {
@@ -16,21 +16,21 @@ interface Toast {
   from: number
   to: number
   levelUp: number | null
-  trait: { key: Attribute; rating: number } | null
+  trait: { key: Attribute; score: number; rose: boolean } | null
 }
 
 const SHOW_MS = 2600
 const COUNT_MS = 700
 
-/** The trait whose rating rose the most between two snapshots, if any. */
+/** The ability the latest quest fed most (lifetime points rose the most), if any. */
 function risenTrait(before: XpToastProps['ratings'], after: XpToastProps['ratings']): Toast['trait'] {
   let best: Toast['trait'] = null
   let gain = 0
   for (const { key } of ATTRIBUTES) {
-    const d = (after?.[key]?.rating ?? 0) - (before?.[key]?.rating ?? 0)
+    const d = (after?.[key]?.lifetime ?? 0) - (before?.[key]?.lifetime ?? 0)
     if (d > gain) {
       gain = d
-      best = { key, rating: after?.[key]?.rating ?? 0 }
+      best = { key, score: after?.[key]?.score ?? CHARACTER.minAttr, rose: (after?.[key]?.score ?? 0) > (before?.[key]?.score ?? 0) }
     }
   }
   return best
@@ -54,7 +54,7 @@ function useCountUp(from: number, to: number, run: number): number {
   return from === to ? to : value
 }
 
-/** When XP changes, an "XP earned" card drops from the top, counts up, names the trait that grew, then lifts away. */
+/** When XP changes, an "XP earned" card drops from the top, counts up, names the ability it fed, then lifts away. */
 export function XpToast({ totalXp, level, ratings }: XpToastProps) {
   const prev = useRef({ totalXp, level, ratings })
   const [toast, setToast] = useState<Toast | null>(null)
@@ -109,7 +109,10 @@ export function XpToast({ totalXp, level, ratings }: XpToastProps) {
                 <span className="h-2 w-2 rounded-[2px]" style={{ background: ATTRIBUTE_COLORS[toast.trait.key] }} aria-hidden="true" />
                 {label}
               </span>
-              <span className="font-display font-black tabular-nums">{toast.trait.rating.toLocaleString()}</span>
+              <span className="font-display font-black tabular-nums">
+                {toast.trait.rose && <span className="mr-1.5 text-[11px] text-[#10b981]">▲ up</span>}
+                {toast.trait.score} <span className="text-black/45">({formatModifier(toast.trait.score)})</span>
+              </span>
             </>
           ) : (
             <span className="text-black/50">{gained ? 'Keep going.' : 'Taken back.'}</span>

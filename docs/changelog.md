@@ -4,6 +4,30 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.13.0] — 2026-12-13
+
+A new app icon, and the Hero's traits become the six D&D abilities.
+
+### Changed
+- **App icon:** Karma's head in ink and bone on an ember tile replaces the purple circle Android showed. The icons live at new paths (`/icons/v2/`), the manifest has an `id`, and the service worker fetches the manifest from the network, so an installed app picks the new icon up on its next update check.
+- **Six D&D abilities replace the five traits:** Strength (Court: the gym and sport; gym weeks), Dexterity (Trail: walks and steps; pickleball and cardio weeks), Constitution (Hearth quests and water), Intelligence (Desk: deep work and reading), Wisdom (Stillness, reading, evening reflections) and Charisma (Company, social and hosted weeks, game days followed). Each scores **8 to 20** (20 is max) from how steadily you fed it over 66 days, with its D&D modifier (8 → −1, 20 → +5).
+- **Hero: "Ability Scores"** in place of "Your Rating": each ability's abbreviation and name, a 12-block bar from 8 to 20, the score and modifier, and ▲ for quests that fed it this week. The All-time/Form toggle is gone. The Quests banner shows all six (STR … CHA), and the XP card names the ability a quest fed with its score and modifier.
+
+---
+
+## [0.12.0] — 2026-12-13
+
+Completion motion: ticking a quest, finishing a block and finishing the day each get their own moment.
+
+### Added
+- **Tick a quest:** the check box presses in and springs back as the tick draws, a square pulse and ten sparks (ember, bone and the quest's colour) burst from it, "+N XP" floats up, a band of light crosses the card and the progress line fills. A short haptic tap where the phone supports it. Raising a count (2 or 3 cups) replays it.
+- **Leaving To-dos:** a ticked quest stays on the To-dos list for about a second while it celebrates, then slides right and folds away, taking its gap with it, instead of vanishing.
+- **Finish a block:** when Morning, Afternoon or Evening is all done, a glow runs along its heading line.
+- **Finish the day:** the first time today counts, and again when every quest is done, embers rise from the foot of the screen and a stamp lands in the middle ("Today counts" / "Perfect day", with the program day or streak), then fades. It never blocks taps.
+- Every animation is off (or a plain fade) under reduced motion.
+
+---
+
 ## [0.11.0] — 2026-12-12
 
 Motion and the Hero banner, after Derek's screen recording of the reference app.

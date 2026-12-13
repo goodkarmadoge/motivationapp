@@ -12,6 +12,7 @@ import { GoalsTab } from '@/components/goals/goals-tab'
 import { Hud } from '@/components/game/hud'
 import { KarmaCard } from '@/components/game/karma-card'
 import { XpToast } from '@/components/game/xp-toast'
+import { DayCelebration } from '@/components/game/day-celebration'
 import { HeroBanner } from '@/components/habits/hero-banner'
 import { todayBonusXp } from '@/lib/game'
 import { useGame } from '@/components/game/use-game'
@@ -153,6 +154,7 @@ export function DashboardShell({
       </div>
       <AmbientLine line={companion.ambient} />
       <XpToast totalXp={game.state.totalXp} level={game.state.level} ratings={character.ratings} />
+      <DayCelebration state={game.state} />
       <TabNav active={activeTab} onChange={setActiveTab} />
     </div>
   )

@@ -27,13 +27,14 @@ export const TIME_COLORS: Record<TimeOfDay, string> = {
   evening: '#818CF8',
 }
 
-/** One colour per trait, as on the Hero sheet. */
+/** One colour per ability, as on the Hero sheet. */
 export const ATTRIBUTE_COLORS: Record<Attribute, string> = {
-  wisdom: '#A78BFA',
-  confidence: '#34D399',
   strength: '#F87171',
-  discipline: '#60A5FA',
-  focus: '#22D3EE',
+  dexterity: '#34D399',
+  constitution: '#FBBF24',
+  intelligence: '#60A5FA',
+  wisdom: '#A78BFA',
+  charisma: '#F472B6',
 }
 
 /** Ring colours for the Today row. */
