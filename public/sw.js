@@ -1,4 +1,4 @@
-const CACHE = 'motivation-v5';
+const CACHE = 'motivation-v6';
 
 self.addEventListener('install', (event) => {
   // Pre-cache the app shell so offline launch works
@@ -29,6 +29,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
   // The manifest always comes from the network, so icon and name changes reach installed apps.
   if (url.pathname === '/manifest.json') return;
+  // Page data (React Server Component payloads) is always fresh: caching it served old days and old builds.
+  if (url.searchParams.has('_rsc') || request.headers.get('RSC') === '1') return;
 
   if (request.mode === 'navigate') {
     // Navigation: network-first, fall back to cached shell

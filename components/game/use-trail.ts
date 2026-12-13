@@ -34,6 +34,29 @@ export interface Trail {
   respec: () => Promise<void>
 }
 
+/** A server call that never answers (a dropped connection, a new deploy) gives up after this. */
+const ACTION_TIMEOUT_MS = 12000
+/** The die tumbles at least this long, so a fast answer still reads as a roll. */
+const MIN_TUMBLE_MS = 650
+
+function withTimeout<T>(p: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('No answer from the trail. Tap to try again.')), ACTION_TIMEOUT_MS)
+    p.then(
+      (v) => {
+        clearTimeout(timer)
+        resolve(v)
+      },
+      (e) => {
+        clearTimeout(timer)
+        reject(e)
+      }
+    )
+  })
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
 function d20(): number {
   return 1 + Math.floor(Math.random() * TRAILCRAFT.die)
 }
@@ -86,7 +109,7 @@ export function useTrail(game: Game, today: string): Trail {
     setBusy(true)
     setError(null)
     try {
-      await fn()
+      await withTimeout(fn())
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong')
     } finally {
@@ -99,7 +122,11 @@ export function useTrail(game: Game, today: string): Trail {
       run(async () => {
         if (day?.roll) return
         const modifier = modifiers.reduce((s, m) => s + m.value, 0)
-        putDay(local ? { roll: d20(), modifier, rerolls: 0, sparksSpent: 0, freeReroll: false } : await rollToday(today))
+        const [next] = await Promise.all([
+          local ? Promise.resolve({ roll: d20(), modifier, rerolls: 0, sparksSpent: 0, freeReroll: false }) : rollToday(today),
+          pause(MIN_TUMBLE_MS),
+        ])
+        putDay(next)
       }),
     [run, day, modifiers, putDay, local, today]
   )
@@ -108,8 +135,12 @@ export function useTrail(game: Game, today: string): Trail {
     (free: boolean) =>
       run(async () => {
         if (!day?.roll) return
-        if (!local) return putDay(await rerollToday(today, free))
+        if (!local) {
+          const [next] = await Promise.all([rerollToday(today, free), pause(MIN_TUMBLE_MS)])
+          return putDay(next)
+        }
         if (free ? freeRerolls < 1 : sparks < TRAILCRAFT.rerollCost) throw new Error('Nothing to spend')
+        await pause(MIN_TUMBLE_MS)
         putDay({
           ...day,
           roll: d20(),
