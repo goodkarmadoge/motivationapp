@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.12.0] — 2026-12-13
+
+Completion motion: ticking a quest, finishing a block and finishing the day each get their own moment.
+
+### Added
+- **Tick a quest:** the check box presses in and springs back as the tick draws, a square pulse and ten sparks (ember, bone and the quest's colour) burst from it, "+N XP" floats up, a band of light crosses the card and the progress line fills. A short haptic tap where the phone supports it. Raising a count (2 or 3 cups) replays it.
+- **Leaving To-dos:** a ticked quest stays on the To-dos list for about a second while it celebrates, then slides right and folds away, taking its gap with it, instead of vanishing.
+- **Finish a block:** when Morning, Afternoon or Evening is all done, a glow runs along its heading line.
+- **Finish the day:** the first time today counts, and again when every quest is done, embers rise from the foot of the screen and a stamp lands in the middle ("Today counts" / "Perfect day", with the program day or streak), then fades. It never blocks taps.
+- Every animation is off (or a plain fade) under reduced motion.
+
+---
+
 ## [0.11.0] — 2026-12-12
 
 Motion and the Hero banner, after Derek's screen recording of the reference app.

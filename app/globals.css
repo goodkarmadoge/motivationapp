@@ -244,3 +244,82 @@
   color: #F3EAD8;
   text-shadow: 2px 2px 0 #0B0A09, 4px 4px 0 #FF6B1A, 5px 5px 0 #0B0A09, 7px 7px 14px rgba(0, 0, 0, 0.6);
 }
+
+/* ── Quest complete: press, pulse, sparks, +XP, a light sweep, then the card folds away ── */
+@keyframes checkPop {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.78); }
+  65% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+@keyframes checkPulse {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+@keyframes spark {
+  0% { transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(0.2); opacity: 0; }
+}
+@keyframes xpFloat {
+  0% { transform: translate(-50%, 4px) scale(0.85); opacity: 0; }
+  20% { transform: translate(-50%, -6px) scale(1.05); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -38px) scale(1); opacity: 0; }
+}
+@keyframes cardSweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(110%); }
+}
+@keyframes cardGlow {
+  0% { box-shadow: 0 0 0 0 var(--glow); }
+  40% { box-shadow: 0 0 0 4px var(--glow), 0 0 28px 2px var(--glow); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes questLeave {
+  0%, 62% { max-height: 260px; opacity: 1; transform: translateX(0); }
+  85% { opacity: 0; transform: translateX(28px); }
+  100% { max-height: 0; opacity: 0; transform: translateX(28px); }
+}
+@keyframes sectionFlare {
+  0% { opacity: 0; transform: scaleX(0); }
+  40% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+.check-pop { animation: checkPop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.check-pulse { animation: checkPulse 0.65s ease-out forwards; }
+.spark { animation: spark 0.75s cubic-bezier(0.15, 0.8, 0.3, 1) forwards; }
+.xp-float { animation: xpFloat 1s ease-out forwards; }
+.card-sweep { animation: cardSweep 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.card-glow { animation: cardGlow 0.9s ease-out; }
+.quest-leave { animation: questLeave 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards; overflow: hidden; }
+.section-flare { animation: sectionFlare 1.2s ease-out forwards; transform-origin: left; }
+
+/* ── The day counts: embers rise and a stamp lands ── */
+@keyframes emberRise {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(var(--x), -78vh) scale(0.3); opacity: 0; }
+}
+@keyframes stampIn {
+  0% { transform: scale(1.9) rotate(-8deg); opacity: 0; filter: blur(6px); }
+  45% { transform: scale(0.94) rotate(-3deg); opacity: 1; filter: blur(0); }
+  60% { transform: scale(1.03) rotate(-3deg); }
+  75%, 88% { transform: scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-3deg); opacity: 0; }
+}
+@keyframes veil {
+  0% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ember-rise { animation: emberRise var(--t) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay) forwards; opacity: 0; }
+.stamp-in { animation: stampIn 2.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+.veil { animation: veil 2.6s ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .check-pop, .check-pulse, .spark, .xp-float, .card-sweep, .card-glow, .section-flare, .ember-rise { animation: none; opacity: 0; }
+  .card-glow { opacity: 1; }
+  .quest-leave { animation: questLeave 0.6s linear forwards; }
+  .stamp-in { animation: veil 2s ease-out forwards; transform: rotate(-3deg); }
+}
