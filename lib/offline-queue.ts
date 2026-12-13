@@ -5,6 +5,7 @@
 // layer below them is a thin wrapper used only in the browser.
 
 import type { QuestEntry } from '../types/game'
+import { looksStale } from './stale-client'
 
 export interface QueuedTick {
   /** `${habitId}|${date}` — one entry per habit per day. */
@@ -31,7 +32,8 @@ export function mergeTick(queue: QueuedTick[], tick: QueuedTick): QueuedTick[] {
  * Anything else is a server answer, and retrying will not change it.
  */
 export function isNetworkFailure(err: unknown, online: boolean): boolean {
-  return !online || err instanceof TypeError
+  // A page left open across a deploy calls server actions the server no longer has: keep the tick and retry.
+  return !online || err instanceof TypeError || looksStale(err)
 }
 
 // ── IndexedDB ───────────────────────────────────────────────────────

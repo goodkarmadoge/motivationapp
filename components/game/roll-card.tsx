@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { TRAILCRAFT, type RollResult } from '@/lib/trailcraft'
 import type { Habit } from '@/types/game'
 import type { Trail } from './use-trail'
@@ -14,14 +15,26 @@ const RESULT_STYLE: Record<RollResult, { color: string; line: (quest: string) =>
   critical: { color: GOLD, line: (q) => `Double XP on ${q}` },
 }
 
-/** A d20 drawn as a hexagon with its inner triangle. */
+/** A d20 drawn as a hexagon with its inner triangle. While rolling it tumbles through faces, then lands with a pop. */
 function Die({ value, color, rolling }: { value: number | null; color: string; rolling: boolean }) {
+  const [face, setFace] = useState<number | null>(null)
+  useEffect(() => {
+    if (!rolling) return
+    const id = window.setInterval(() => setFace(1 + Math.floor(Math.random() * TRAILCRAFT.die)), 70)
+    return () => window.clearInterval(id)
+  }, [rolling])
+  const shown = rolling ? (face ?? '?') : (value ?? '?')
   return (
-    <svg viewBox="0 0 64 64" className={`h-16 w-16 flex-shrink-0 ${rolling ? 'motion-safe:animate-spin' : ''}`} aria-hidden>
+    <svg
+      key={rolling ? 'rolling' : `landed-${value}`}
+      viewBox="0 0 64 64"
+      className={`h-16 w-16 flex-shrink-0 ${rolling ? 'die-tumble' : value !== null ? 'die-land' : ''}`}
+      aria-hidden
+    >
       <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill={`${color}1f`} stroke={color} strokeWidth={2} strokeLinejoin="round" />
       <polygon points="32,14 50,44 14,44" fill="none" stroke={color} strokeOpacity={0.35} strokeWidth={1.25} strokeLinejoin="round" />
-      <text x="32" y="38" textAnchor="middle" fontSize={value === null ? 16 : 17} fontWeight={700} fill={value === null ? color : '#fff'}>
-        {value ?? '?'}
+      <text x="32" y="38" textAnchor="middle" fontSize={17} fontWeight={700} fill={value === null && !rolling ? color : '#fff'}>
+        {shown}
       </text>
     </svg>
   )

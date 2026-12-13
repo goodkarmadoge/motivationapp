@@ -566,17 +566,20 @@ async function rescoreDay(userId: string, date: string): Promise<void> {
     .eq('log_date', date)
     .eq('done', true)
   if (error) throw error
-  for (const row of data ?? []) {
-    const habit = (Array.isArray(row.habits) ? row.habits[0] : row.habits) as AwardHabit
-    const xp = await awardFor(userId, habit, date, (row.count as number | null) ?? null)
-    const res = await supabase
-      .from('habit_completions')
-      .update({ xp_awarded: xp })
-      .eq('user_id', userId)
-      .eq('habit_id', row.habit_id as string)
-      .eq('log_date', date)
-    if (res.error) throw res.error
-  }
+  // In parallel: a full day re-paid one quest at a time kept the roll waiting.
+  await Promise.all(
+    (data ?? []).map(async (row) => {
+      const habit = (Array.isArray(row.habits) ? row.habits[0] : row.habits) as AwardHabit
+      const xp = await awardFor(userId, habit, date, (row.count as number | null) ?? null)
+      const res = await supabase
+        .from('habit_completions')
+        .update({ xp_awarded: xp })
+        .eq('user_id', userId)
+        .eq('habit_id', row.habit_id as string)
+        .eq('log_date', date)
+      if (res.error) throw res.error
+    })
+  )
 }
 
 export async function createHabit(input: HabitInput, today: string): Promise<Habit> {

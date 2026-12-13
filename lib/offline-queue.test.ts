@@ -29,6 +29,8 @@ test('last write per habit and day wins', () => {
 test('only network failures stay queued', () => {
   assert.equal(isNetworkFailure(new Error('Not authenticated'), false), true) // offline
   assert.equal(isNetworkFailure(new TypeError('Failed to fetch'), true), true)
+  // A page left open across a deploy: its server action is gone; keep the tick for after the reload.
+  assert.equal(isNetworkFailure(new Error('Server Action "abc" was not found on the server.'), true), true)
   assert.equal(isNetworkFailure(new Error('Not authenticated'), true), false)
 })
 

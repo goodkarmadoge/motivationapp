@@ -13,6 +13,7 @@ import {
   type QueuedTick,
 } from '@/lib/offline-queue'
 import type { QuestEntry } from '@/types/game'
+import { reloadIfStale } from '@/lib/stale-client'
 
 export interface OfflineQuests {
   /** Ticks saved on this device that have not reached the server yet. */
@@ -52,7 +53,11 @@ export function useOfflineQuests(enabled: boolean): OfflineQuests {
           await setQuestCompletion(t.habitId, t.date, t.entry)
           await drop(t)
         } catch (err) {
-          if (isNetworkFailure(err, navigator.onLine)) break
+          if (isNetworkFailure(err, navigator.onLine)) {
+            // Online but the call failed: likely a new deploy. Stored ticks replay after the reload.
+            if (useIdb && navigator.onLine) reloadIfStale(err)
+            break
+          }
           await drop(t) // the server refused it; retrying will not help
           refused = err
         }
@@ -63,7 +68,7 @@ export function useOfflineQuests(enabled: boolean): OfflineQuests {
     const next = chain.current.then(run)
     chain.current = next.catch(() => {})
     return next
-  }, [read, drop])
+  }, [read, drop, useIdb])
 
   const submit = useCallback(
     async (habitId: string, date: string, entry: QuestEntry) => {
