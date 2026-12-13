@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.13.0] — 2026-12-13
+
+A new app icon, and the Hero's traits become the six D&D abilities.
+
+### Changed
+- **App icon:** Karma's head in ink and bone on an ember tile replaces the purple circle Android showed. The icons live at new paths (`/icons/v2/`), the manifest has an `id`, and the service worker fetches the manifest from the network, so an installed app picks the new icon up on its next update check.
+- **Six D&D abilities replace the five traits:** Strength (Court: the gym and sport; gym weeks), Dexterity (Trail: walks and steps; pickleball and cardio weeks), Constitution (Hearth quests and water), Intelligence (Desk: deep work and reading), Wisdom (Stillness, reading, evening reflections) and Charisma (Company, social and hosted weeks, game days followed). Each scores **8 to 20** (20 is max) from how steadily you fed it over 66 days, with its D&D modifier (8 → −1, 20 → +5).
+- **Hero: "Ability Scores"** in place of "Your Rating": each ability's abbreviation and name, a 12-block bar from 8 to 20, the score and modifier, and ▲ for quests that fed it this week. The All-time/Form toggle is gone. The Quests banner shows all six (STR … CHA), and the XP card names the ability a quest fed with its score and modifier.
+
+---
+
 ## [0.12.0] — 2026-12-13
 
 Completion motion: ticking a quest, finishing a block and finishing the day each get their own moment.

@@ -65,7 +65,7 @@ export function useCharacter(game: Game, selectedDate: string, today: string): C
       today,
     }
     const ratings = traitRatings(input)
-    const attributes = Object.fromEntries(Object.entries(ratings).map(([k, r]) => [k, r.form])) as Record<Attribute, number>
+    const attributes = Object.fromEntries(Object.entries(ratings).map(([k, r]) => [k, r.score])) as Record<Attribute, number>
     return { ratings, attributes, bond: computeBond(input) }
   }, [data.habits, data.history, rows, today])
 

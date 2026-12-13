@@ -9,12 +9,15 @@ import { addDays, diffDays } from './game'
 export const CHARACTER = {
   /** Attributes read this many days of history, today included. */
   windowDays: 66,
-  /** Share of days that earns a 20: doing a domain's quests on ~70% of days. */
+  /** Share of days that earns a 20: doing an ability's quests on ~70% of days. */
   targetShare: 0.7,
   /** Devotion follows game days, not every day: ~2–3 games a week earns a 20. */
   devotionShare: 0.35,
-  minAttr: 1,
+  /** Ability scores run 8 (untrained) to 20 (max), as in D&D. */
+  minAttr: 8,
   maxAttr: 20,
+  /** Bond (Karma's tricks and gift luck) keeps its own 1–20 scale. */
+  minBond: 1,
   /** A count quest weighs its count, up to this. */
   maxCountWeight: 3,
   /** Points one true weekly-recap flag is worth. */
@@ -29,9 +32,7 @@ export const CHARACTER = {
   maxTagLength: 24,
   /** A new habit's target counts at least this many days, so one tick can't max a stat. */
   minTargetDays: 14,
-  /** Rating points per trait point (one plain quest done = 10). */
-  ratingPerPoint: 10,
-  /** "This week" for the rating's gain arrow. */
+  /** "This week" for an ability's gain arrow. */
   ratingWeekDays: 7,
 } as const
 
@@ -48,35 +49,58 @@ export const DOMAINS: Record<Domain, { label: string; blurb: string }> = {
 /** Home Grounds unlock in this order (decided: Hearth, then Court at level 6). */
 export const HOME_GROUND_PATH: Domain[] = ['hearth', 'court']
 
-/** The five traits on the Hero sheet. */
-export type Attribute = 'wisdom' | 'confidence' | 'strength' | 'discipline' | 'focus'
+/** The six D&D abilities on the Hero sheet. */
+export type Attribute = 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma'
 
-export const ATTRIBUTES: { key: Attribute; label: string; blurb: string }[] = [
-  { key: 'wisdom', label: 'Wisdom', blurb: 'Stillness quests, reading and evening reflections.' },
-  { key: 'confidence', label: 'Confidence', blurb: 'Company quests, social and hosted weeks, game days followed.' },
-  { key: 'strength', label: 'Strength', blurb: 'Court and Trail quests; gym and cardio weeks.' },
-  { key: 'discipline', label: 'Discipline', blurb: 'Hearth quests: the kitchen and the small daily things. Cooking counts extra.' },
-  { key: 'focus', label: 'Focus', blurb: 'Desk quests: deep work and reading.' },
+export const ATTRIBUTES: { key: Attribute; label: string; abbr: string; blurb: string }[] = [
+  { key: 'strength', label: 'Strength', abbr: 'STR', blurb: 'Court quests: the gym and sport. Gym weeks (4+ sessions) count extra.' },
+  { key: 'dexterity', label: 'Dexterity', abbr: 'DEX', blurb: 'Trail quests: walks and steps. Pickleball and cardio weeks count extra.' },
+  { key: 'constitution', label: 'Constitution', abbr: 'CON', blurb: 'Hearth quests and water: meals, cooking, the small daily things.' },
+  { key: 'intelligence', label: 'Intelligence', abbr: 'INT', blurb: 'Desk quests: deep work and reading.' },
+  { key: 'wisdom', label: 'Wisdom', abbr: 'WIS', blurb: 'Stillness quests, reading and evening reflections.' },
+  { key: 'charisma', label: 'Charisma', abbr: 'CHA', blurb: 'Company quests, social and hosted weeks, game days followed.' },
 ]
 
-/** What a quest feeds: the five traits, plus Bond, which only Karma reads (gift luck). */
-export type Channel = Attribute | 'bond'
-const CHANNELS: Channel[] = ['wisdom', 'confidence', 'strength', 'discipline', 'focus', 'bond']
-
-const DOMAIN_ATTRIBUTE: Record<Domain, Attribute> = {
-  hearth: 'discipline',
-  court: 'strength',
-  trail: 'strength',
-  desk: 'focus',
-  stillness: 'wisdom',
-  company: 'confidence',
-  devotion: 'confidence',
+/** The D&D modifier for a score: 8 → −1, 10 → 0, 20 → +5. */
+export function abilityModifier(score: number): number {
+  return Math.floor((score - 10) / 2)
 }
 
-/** Walking Karma feeds Bond as well as Strength. */
-const BOND_LEGACY_KEY = 'habit_walk_karma'
-/** Reading feeds Wisdom as well as Focus. */
-const WISDOM_LEGACY_KEY = 'habit_read_podcast'
+/** A modifier as shown on a sheet: "+2", "−1", "+0". */
+export function formatModifier(score: number): string {
+  const m = abilityModifier(score)
+  return m < 0 ? `\u2212${-m}` : `+${m}`
+}
+
+/** How full an ability's bar is: 8 → 0, 20 → 1. */
+export function abilityFill(score: number): number {
+  const { minAttr, maxAttr } = CHARACTER
+  return Math.min(Math.max((score - minAttr) / (maxAttr - minAttr), 0), 1)
+}
+
+/** What a quest feeds: the six abilities, plus Bond, which only Karma reads (gift luck). */
+export type Channel = Attribute | 'bond'
+const CHANNELS: Channel[] = ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma', 'bond']
+
+const DOMAIN_ATTRIBUTE: Record<Domain, Attribute> = {
+  hearth: 'constitution',
+  court: 'strength',
+  trail: 'dexterity',
+  desk: 'intelligence',
+  stillness: 'wisdom',
+  company: 'charisma',
+  devotion: 'charisma',
+}
+
+/** Built-in quests that feed another channel than their domain's. */
+const LEGACY_CHANNELS: Record<string, { replace?: Attribute; add?: Channel }> = {
+  /** Drinking water is Constitution, though it sits on the Trail. */
+  habit_drink_water: { replace: 'constitution' },
+  /** Walking Karma feeds Bond as well as Dexterity. */
+  habit_walk_karma: { add: 'bond' },
+  /** Reading feeds Wisdom as well as Intelligence. */
+  habit_read_podcast: { add: 'wisdom' },
+}
 
 export const MASTERY_THRESHOLDS = [1, 7, 21, 45, 66, 150, 365] as const
 
@@ -128,11 +152,12 @@ export function completionWeight(habit: Pick<Habit, 'type'>, count: number | nul
   return Math.min(Math.max(count ?? 1, 1), CHARACTER.maxCountWeight)
 }
 
-/** 1 + 19 × points / target, rounded and clamped to 1..20. */
-export function attributeScore(points: number, target: number): number {
-  if (target <= 0) return CHARACTER.minAttr
-  const raw = 1 + Math.round((19 * points) / target)
-  return Math.min(Math.max(raw, CHARACTER.minAttr), CHARACTER.maxAttr)
+/** min + (20 − min) × points / target, rounded and clamped to min..20 (min 8 for abilities). */
+export function attributeScore(points: number, target: number, min: number = CHARACTER.minAttr): number {
+  const max = CHARACTER.maxAttr
+  if (target <= 0) return min
+  const raw = min + Math.round(((max - min) * points) / target)
+  return Math.min(Math.max(raw, min), max)
 }
 
 /** Days of the window (ending today) on which the habit was active. */
@@ -142,16 +167,17 @@ function activeDaysInWindow(habit: Habit, windowStart: string, today: string): n
   return end < from ? 0 : diffDays(from, end) + 1
 }
 
-/** The traits a quest feeds (Bond is not a trait; see channelsOf). */
+/** The abilities a quest feeds (Bond is not an ability; see channelsOf). */
 export function attributesOf(habit: Habit): Attribute[] {
   return channelsOf(habit).filter((c): c is Attribute => c !== 'bond')
 }
 
 function channelsOf(habit: Habit): Channel[] {
   const out: Channel[] = []
-  if (habit.domain) out.push(DOMAIN_ATTRIBUTE[habit.domain])
-  if (habit.legacy_key === BOND_LEGACY_KEY) out.push('bond')
-  if (habit.legacy_key === WISDOM_LEGACY_KEY && !out.includes('wisdom')) out.push('wisdom')
+  const extra = habit.legacy_key ? LEGACY_CHANNELS[habit.legacy_key] : undefined
+  if (extra?.replace) out.push(extra.replace)
+  else if (habit.domain) out.push(DOMAIN_ATTRIBUTE[habit.domain])
+  if (extra?.add && !out.includes(extra.add)) out.push(extra.add)
   return out
 }
 
@@ -174,13 +200,14 @@ function channelPoints(input: AttributesInput, from: string, to: string): Record
   const recaps = weekly.filter((w) => inRange(w.week_start))
   const flagPoints = (key: keyof Omit<WeeklyFlags, 'week_start'>) =>
     recaps.filter((w) => w[key]).length * CHARACTER.weeklyFlagPoints
-  points.strength += flagPoints('did_pickleball_cardio') + flagPoints('gym_4_plus_times')
-  points.confidence += flagPoints('had_social_event') + flagPoints('planned_hosted_event')
+  points.strength += flagPoints('gym_4_plus_times')
+  points.dexterity += flagPoints('did_pickleball_cardio')
+  points.charisma += flagPoints('had_social_event') + flagPoints('planned_hosted_event')
   points.wisdom += new Set(reflectionDays.filter(inRange)).size
   return points
 }
 
-/** Every channel's 1–20 score over the last 66 days. */
+/** Every channel's 8–20 score over the last 66 days. */
 function channelScores(input: AttributesInput): Record<Channel, number> {
   const { habits, today } = input
   const windowStart = addDays(today, -(CHARACTER.windowDays - 1))
@@ -195,19 +222,20 @@ function channelScores(input: AttributesInput): Record<Channel, number> {
   }
   const weeks = Math.ceil(CHARACTER.windowDays / 7)
   const flagTarget = weeks * CHARACTER.targetShare * CHARACTER.weeklyFlagPoints
-  target.strength += 2 * flagTarget
-  target.confidence += 2 * flagTarget
+  target.strength += flagTarget
+  target.dexterity += flagTarget
+  target.charisma += 2 * flagTarget
   target.wisdom += CHARACTER.windowDays * CHARACTER.targetShare
 
   const out = zero()
-  for (const ch of CHANNELS) out[ch] = attributeScore(points[ch], target[ch])
+  for (const ch of CHANNELS) out[ch] = attributeScore(points[ch], target[ch], ch === 'bond' ? CHARACTER.minBond : CHARACTER.minAttr)
   return out
 }
 
-/** Form: each trait 1–20 over the last 66 days. */
+/** Each ability's score, 8–20, from the last 66 days. */
 export function computeAttributes(input: AttributesInput): Record<Attribute, number> {
   const s = channelScores(input)
-  return { wisdom: s.wisdom, confidence: s.confidence, strength: s.strength, discipline: s.discipline, focus: s.focus }
+  return Object.fromEntries(ATTRIBUTES.map((a) => [a.key, s[a.key]])) as Record<Attribute, number>
 }
 
 /** Bond (Walk Karma, 1–20 over 66 days): Karma's gift luck reads it. Not shown as a trait. */
@@ -216,26 +244,22 @@ export function computeBond(input: AttributesInput): number {
 }
 
 export interface TraitRating {
-  /** Lifetime rating: every point ever earned × ratingPerPoint. Never goes down. */
-  rating: number
-  /** Rating gained in the last 7 days, today included. */
+  /** The ability score, 8–20, from the last 66 days. */
+  score: number
+  /** Quests that fed it in the last 7 days, today included. */
   gained: number
-  /** 1–20 over the last 66 days. */
-  form: number
+  /** Every point ever earned. Never goes down; the XP card reads it to name the ability a quest fed. */
+  lifetime: number
 }
 
-/** The Hero sheet: lifetime rating, this week's gain and current form per trait. */
+/** The Hero sheet: each ability's score, this week's feed and lifetime points. */
 export function traitRatings(input: AttributesInput): Record<Attribute, TraitRating> {
   const all = channelPoints(input, '0000-01-01', input.today)
   const week = channelPoints(input, addDays(input.today, -(CHARACTER.ratingWeekDays - 1)), input.today)
-  const form = computeAttributes(input)
+  const score = computeAttributes(input)
   const out = {} as Record<Attribute, TraitRating>
   for (const a of ATTRIBUTES) {
-    out[a.key] = {
-      rating: Math.round(all[a.key] * CHARACTER.ratingPerPoint),
-      gained: Math.round(week[a.key] * CHARACTER.ratingPerPoint),
-      form: form[a.key],
-    }
+    out[a.key] = { score: score[a.key], gained: Math.round(week[a.key]), lifetime: all[a.key] }
   }
   return out
 }

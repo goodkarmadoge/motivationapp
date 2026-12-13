@@ -1,4 +1,4 @@
-const CACHE = 'motivation-v4';
+const CACHE = 'motivation-v5';
 
 self.addEventListener('install', (event) => {
   // Pre-cache the app shell so offline launch works
@@ -27,6 +27,8 @@ self.addEventListener('fetch', (event) => {
   // Skip API routes and auth routes — always hit the network
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
+  // The manifest always comes from the network, so icon and name changes reach installed apps.
+  if (url.pathname === '/manifest.json') return;
 
   if (request.mode === 'navigate') {
     // Navigation: network-first, fall back to cached shell
