@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 - **The d20 could spin forever.** The roll was saved, but the card waited on an answer that never came back. A roll now gives up after 12 seconds with "No answer from the trail. Tap to try again." Rolling again is safe, because a second roll returns the stored one. On the server, quests already done are re-paid in parallel, so a full day no longer slows the roll.
+- **"Failed to fetch" after a deploy.** A page left open while a new version deploys calls server actions the server no longer has. The roll and quest ticks now spot this (`lib/stale-client.ts`) and reload once, at most once a minute and only when online. Quest ticks stay in the offline queue and replay after the reload instead of being dropped.
 - **The service worker no longer caches page data** (React Server Component payloads). It had served them cache-first, so a refresh or a date change could show an old day or an old build. Cache `motivation-v6`.
 
 ### Changed

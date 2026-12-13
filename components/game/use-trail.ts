@@ -13,6 +13,7 @@ import {
   type RollModifier,
   type RollOutcome,
 } from '@/lib/trailcraft'
+import { reloadIfStale } from '@/lib/stale-client'
 import type { TrailDay } from '@/types/game'
 import type { Game } from './use-game'
 
@@ -111,6 +112,10 @@ export function useTrail(game: Game, today: string): Trail {
     try {
       await withTimeout(fn())
     } catch (e) {
+      if (reloadIfStale(e)) {
+        setError('The app updated. Reloading…')
+        return
+      }
       setError(e instanceof Error ? e.message : 'Something went wrong')
     } finally {
       setBusy(false)
