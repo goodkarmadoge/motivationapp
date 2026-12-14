@@ -82,7 +82,7 @@ test('roll modifiers: +1 per Home Ground set yesterday, +1 if rested', () => {
     today: START,
   })
   assert.deepEqual(mods, [
-    { label: 'Hearth set', value: 1 },
+    { label: 'Kitchen set', value: 1 },
     { label: 'Rested', value: 1 },
   ])
   const half = rollModifiers({ habits: HABITS, homeGrounds: ['hearth'], yesterdayDone: new Set(['coffee']), yesterdayCounted: false, today: START })

@@ -5,6 +5,7 @@
 
 import type { Domain, Habit, HistoryRow } from '../types/game'
 import { addDays, isHabitActiveOn, requiredHabitsOn } from './game'
+import { DOMAINS } from './character'
 import { weekStartISO } from './habits'
 
 export const TRAILCRAFT = {
@@ -159,7 +160,7 @@ export function rollModifiers(input: {
 }): RollModifier[] {
   const yesterday = addDays(input.today, -1)
   const mods: RollModifier[] = homeGroundSets(input.habits, input.yesterdayDone, input.homeGrounds, yesterday).map(
-    (d) => ({ label: `${d[0].toUpperCase()}${d.slice(1)} set`, value: 1 })
+    (d) => ({ label: `${DOMAINS[d].label} set`, value: 1 })
   )
   if (input.yesterdayCounted) mods.push({ label: 'Rested', value: 1 })
   return mods

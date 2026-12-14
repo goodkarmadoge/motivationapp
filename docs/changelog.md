@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ---
 
+## [0.13.2] — 2026-12-14
+
+### Changed
+- **Plain names for quest areas.** The fantasy domain names were never explained, so they now read Kitchen (was Hearth), Gym (Court), Outdoors (Trail), Work (Desk), Mind (Stillness), Social (Company) and Fandom (Devotion). This covers the ability descriptions, Home Ground, roll modifiers ("Kitchen set"), the "Kitchen Week" trial and the "Home Cook" deed (was Hearthkeeper). Only the names changed: the stored keys (`hearth`, `court`…) are the same, so no data changed.
+
+---
+
 ## [0.13.1] — 2026-12-13
 
 ### Fixed

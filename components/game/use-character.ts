@@ -86,7 +86,7 @@ export function useCharacter(game: Game, selectedDate: string, today: string): C
     [setData, profile]
   )
 
-  // Home Grounds follow the level (Hearth, then Court at 6). Store them
+  // Home Grounds follow the level (Kitchen, then Gym at 6). Store them
   // when a new one is earned so the server prices quests the same way.
   const earned = homeGroundsForLevel(state.level)
   const earnedKey = earned.join(',')

@@ -97,7 +97,7 @@ test('a broken run starts again for Unbroken but not for Wayfarer', () => {
   assert.equal(longestRun(counted, MON, addDays(MON, 20)), 5)
 })
 
-test('Hearthkeeper counts Hearth quests; one-off deeds come from unlocks', () => {
+test('Home Cook counts Kitchen quests; one-off deeds come from unlocks', () => {
   const completions = days(MON, 25).map((d) => ({ habitId: 'coffee', date: d, count: null }))
   const deeds = computeDeeds(deedInput({ completions, oneOffs: { 'deed:ate-the-map': MON } }))
   assert.equal(deeds.find((d) => d.key === 'hearthkeeper')!.tier, 1)
