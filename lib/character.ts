@@ -37,28 +37,28 @@ export const CHARACTER = {
 } as const
 
 export const DOMAINS: Record<Domain, { label: string; blurb: string }> = {
-  hearth: { label: 'Hearth', blurb: 'Food, coffee, the kitchen.' },
-  court: { label: 'Court', blurb: 'Training and sport.' },
-  trail: { label: 'Trail', blurb: 'Walks, steps, water.' },
-  desk: { label: 'Desk', blurb: 'Deep work and reading.' },
-  stillness: { label: 'Stillness', blurb: 'Meditation and reflection.' },
-  company: { label: 'Company', blurb: 'Friends and hosting.' },
-  devotion: { label: 'Devotion', blurb: 'Following your team.' },
+  hearth: { label: 'Kitchen', blurb: 'Food, coffee, cooking.' },
+  court: { label: 'Gym', blurb: 'Training and sport.' },
+  trail: { label: 'Outdoors', blurb: 'Walks and steps.' },
+  desk: { label: 'Work', blurb: 'Deep work and reading.' },
+  stillness: { label: 'Mind', blurb: 'Meditation and reflection.' },
+  company: { label: 'Social', blurb: 'Friends and hosting.' },
+  devotion: { label: 'Fandom', blurb: 'Following your team.' },
 }
 
-/** Home Grounds unlock in this order (decided: Hearth, then Court at level 6). */
+/** Home Grounds unlock in this order (decided: Kitchen, then Gym at level 6). */
 export const HOME_GROUND_PATH: Domain[] = ['hearth', 'court']
 
 /** The six D&D abilities on the Hero sheet. */
 export type Attribute = 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma'
 
 export const ATTRIBUTES: { key: Attribute; label: string; abbr: string; blurb: string }[] = [
-  { key: 'strength', label: 'Strength', abbr: 'STR', blurb: 'Court quests: the gym and sport. Gym weeks (4+ sessions) count extra.' },
-  { key: 'dexterity', label: 'Dexterity', abbr: 'DEX', blurb: 'Trail quests: walks and steps. Pickleball and cardio weeks count extra.' },
-  { key: 'constitution', label: 'Constitution', abbr: 'CON', blurb: 'Hearth quests and water: meals, cooking, the small daily things.' },
-  { key: 'intelligence', label: 'Intelligence', abbr: 'INT', blurb: 'Desk quests: deep work and reading.' },
-  { key: 'wisdom', label: 'Wisdom', abbr: 'WIS', blurb: 'Stillness quests, reading and evening reflections.' },
-  { key: 'charisma', label: 'Charisma', abbr: 'CHA', blurb: 'Company quests, social and hosted weeks, game days followed.' },
+  { key: 'strength', label: 'Strength', abbr: 'STR', blurb: 'Gym quests: training and sport. Weeks with 4+ gym sessions count extra.' },
+  { key: 'dexterity', label: 'Dexterity', abbr: 'DEX', blurb: 'Outdoors quests: walks and steps. Pickleball and cardio weeks count extra.' },
+  { key: 'constitution', label: 'Constitution', abbr: 'CON', blurb: 'Kitchen quests and water: meals, coffee, cooking.' },
+  { key: 'intelligence', label: 'Intelligence', abbr: 'INT', blurb: 'Work quests: deep work and reading.' },
+  { key: 'wisdom', label: 'Wisdom', abbr: 'WIS', blurb: 'Mind quests: meditation, plus reading and evening reflections.' },
+  { key: 'charisma', label: 'Charisma', abbr: 'CHA', blurb: 'Social quests, social and hosting weeks, and Fandom game days.' },
 ]
 
 /** The D&D modifier for a score: 8 → −1, 10 → 0, 20 → +5. */

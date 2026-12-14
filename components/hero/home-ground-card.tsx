@@ -4,7 +4,7 @@ import { CHARACTER, DOMAINS, HOME_GROUND_PATH } from '@/lib/character'
 import { DOMAIN_COLORS } from '@/lib/palette'
 import type { Character } from '@/components/game/use-character'
 
-/** Home Grounds: Hearth from level 1, Court from level 6. Each quest there earns +1 XP. */
+/** Home Grounds: Kitchen from level 1, Gym from level 6. Each quest there earns +1 XP. */
 export function HomeGroundCard({ character }: { character: Character }) {
   const owned = character.profile.homeGrounds
   return (

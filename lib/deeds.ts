@@ -100,7 +100,7 @@ export const TRIALS: TrialDef[] = [
   { key: 'long_roads', name: 'Long Roads', goal: 5, task: 'Hit 10K steps on 5 days', flavour: 'A worn bootlace, tied in a knot only you can undo.', needs: ['habit_10k_steps'], measure: legacyTotal('habit_10k_steps', false) },
   { key: 'deep_work', name: 'Deep Work', goal: 12, task: 'Log 12 hours of focus', flavour: 'A pencil worn to the ferrule. The rest went into the work.', needs: ['habit_focus_work'], measure: legacyTotal('habit_focus_work', true) },
   { key: 'still_water', name: 'Still Water', goal: 6, task: 'Meditate on 6 days', flavour: 'A smooth grey stone. 0417 is scratched on the back.', needs: ['habit_meditation'], measure: legacyTotal('habit_meditation', false) },
-  { key: 'hearth_week', name: 'Hearth Week', goal: 15, task: 'Finish 15 Hearth quests', flavour: 'A mug with a hairline crack. It still holds the good coffee.', domain: 'hearth', measure: domainTotal('hearth') },
+  { key: 'hearth_week', name: 'Kitchen Week', goal: 15, task: 'Finish 15 Kitchen quests', flavour: 'A mug with a hairline crack. It still holds the good coffee.', domain: 'hearth', measure: domainTotal('hearth') },
   { key: 'clean_sweep', name: 'Clean Sweep', goal: 3, task: 'Finish every quest on 3 days', flavour: 'A broom bristle, kept for luck. Nobody asks.', measure: daysAtShare('all') },
   { key: 'seven_for_seven', name: 'Seven Fires', goal: 7, task: 'Make every day count this week', flavour: 'Seven stones from seven campfires, still faintly warm.', measure: daysAtShare('half') },
 ]
@@ -182,7 +182,7 @@ export const TIERED_DEEDS: DeedDef[] = [
   { key: 'wayfarer', name: 'Wayfarer', unit: 'days counted', tiers: [7, 30, 100] },
   { key: 'unbroken', name: 'Unbroken', unit: 'days in a row', tiers: [7, 21, 66] },
   { key: 'many_paths', name: 'Many Paths', unit: 'quests done', tiers: [100, 500, 2000] },
-  { key: 'hearthkeeper', name: 'Hearthkeeper', unit: 'Hearth quests', tiers: [25, 100, 365] },
+  { key: 'hearthkeeper', name: 'Home Cook', unit: 'Kitchen quests', tiers: [25, 100, 365] },
   { key: 'finisher', name: 'Finisher', unit: 'programs finished', tiers: [1, 3, 5] },
   { key: 'trophy_hunter', name: 'Trophy Hunter', unit: 'trophies', tiers: [1, 4, 12] },
 ]

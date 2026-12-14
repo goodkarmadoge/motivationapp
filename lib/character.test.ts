@@ -234,7 +234,7 @@ test('optional quests never count toward the day bar', () => {
   assert.equal(s.todayCounts, true)
 })
 
-test('slots and Home Grounds: Hearth, then Court at level 6', () => {
+test('slots and Home Grounds: Kitchen, then Gym at level 6', () => {
   assert.equal(slotsForLevel(1), 1)
   assert.equal(slotsForLevel(6), 2)
   assert.equal(slotsForLevel(10), 3)

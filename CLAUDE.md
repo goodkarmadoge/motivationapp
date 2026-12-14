@@ -147,7 +147,7 @@ Habits are daily quests that earn XP, with levels, streaks, streak freezes, a 66
 - Brand: Karma's head (`public/brand/mark.svg`, from a Higgsfield vector concept) via `MotivationLogoMark` / `MotivationWordmark`. App icons in `public/icons/v2` (any, maskable, apple-touch, favicon-32) and `public/favicon.svg` are rendered from `public/brand/icon-v2-*.svg`: Karma's head in ink and bone on an ember tile. If the icon changes, render it to a new folder (`v3`) and update `manifest.json` and `app/layout.tsx`, so installed apps fetch it afresh.
 
 ### Colors
-Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Hearth amber, Court rose, Trail emerald, Desk violet, Stillness sky, Company pink, Devotion gold. Ember `#FF6B1A` (`EMBER`, also exported as `GOLD`) is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.
+Domain accents (quest cards, attribute bars) come from `lib/palette.ts` and match the pillar colours below: Kitchen (`hearth`) amber, Gym (`court`) rose, Outdoors (`trail`) emerald, Work (`desk`) violet, Mind (`stillness`) sky, Social (`company`) pink, Fandom (`devotion`) gold. Users see the plain names (`DOMAINS` in `lib/character.ts`); the keys in brackets are stored in `habits.domain` and stay as they are. Ember `#FF6B1A` (`EMBER`, also exported as `GOLD`) is XP, levels and rank. Use `habitColor()` / `alpha()` rather than new hex values.
 
 #### Core Pillar Colors
 ```
